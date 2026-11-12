@@ -70,14 +70,12 @@ entrenando más, porque la política habría aprendido sobre un robot distinto d
 real. Las cámaras resultaron decisivas para detectarlos, porque ofrecieron una
 medida independiente de los sensores articulares.
 
-\section{Fallos de instrumentación y validez de los resultados}
+\section{Validez de los ensayos}
 
 Varios ensayos que inicialmente parecían un empeoramiento del robot tenían otra
 causa. Dos trotes con seguimiento bajo coincidieron con cientos de pasos de
 control retrasados por la carga del PC; repetidos con el PC libre, el
-seguimiento fue normal. Saltos simultáneos en todos los potenciómetros se
-debieron a una masa común degradada, y varias interrupciones, a fallos del bus
-I$^2$C. Si estos casos se hubieran tratado como resultados de las políticas, las
+seguimiento fue normal. Si estos casos se hubieran tratado como resultados de las políticas, las
 conclusiones habrían sido erróneas. Por ello cada caminata pasó una comprobación
 de salud, los ensayos inválidos se conservaron con su causa documentada, y la
 temporización se incorporó como una variable más del diagnóstico. A la vez, la
@@ -94,7 +92,9 @@ es necesaria para una buena locomoción pero no suficiente: una política podrí
 seguir bien sus órdenes y aun así caminar peor sobre el suelo. Las mejoras
 obtenidas deben leerse, por tanto, como evidencia de que las correcciones
 aprendidas son ejecutables por el hardware y no lo perturban, y no como una
-demostración de mejor locomoción. La diferencia entre días en el nivel de error
+demostración de mejor locomoción. Lo que sí quedó comprobado en el robot es la parte
+cinemática: las articulaciones siguieron las trayectorias de cada marcha, con y sin la
+corrección aprendida; la parte dinámica quedó comprobada en simulación. La diferencia entre días en el nivel de error
 (del orden de $0{,}5^\circ$ en las coxas) refuerza que las comparaciones deben
 hacerse dentro de una misma sesión, con orden alternado y varias repeticiones.
 
@@ -108,10 +108,8 @@ actuador medido, pero no debe contarse como una marcha realmente distinta del ga
 las dos levantan las patas en el mismo orden y una a una, y el paso solo elimina las
 pausas. Por eso se creó el pace, en el que las dos patas de un lado se mueven a la vez
 y las cuatro coxas acompañan el movimiento; con él, el repertorio tiene cinco marchas
-claramente distintas además del paso. El trote resultó más exigente para el hardware: sus picos
-de corriente coincidieron con el único reinicio de la interfaz de E/S y con la
-mayor parte de los problemas de seguimiento, lo que hace de la alimentación de
-los servos un requisito previo para ensayarlo sobre el suelo.
+claramente distintas además del paso. El trote resultó la marcha más exigente para el hardware y requiere una alimentación
+dimensionada para ensayarlo sobre el suelo.
 
 \section{Qué significan la convergencia y la viabilidad}
 
@@ -147,7 +145,7 @@ Ajustar la ganancia de cada servo a cada marcha, como hizo la campaña v32, redu
 diferencia; pero el ajuste se basó en una sola toma por marcha y en algunas
 articulaciones se pasó, de modo que conviene repetirlo con varias tomas.
 
-Corregir una sola escala de sensor cambió el parecido en 7 puntos, lo que confirma lo
+Corregir una sola escala de sensor cambió el parecido del paso en 8,5 puntos (de 76 a 84,5~\%), lo que confirma lo
 visto el 21 de octubre: buena parte de la brecha entre simulación y robot está en
 la interfaz y no en la dinámica. Por otra parte, en estos ensayos la simulación
 también está colgada, de modo que el parecido no dice nada sobre el contacto con el

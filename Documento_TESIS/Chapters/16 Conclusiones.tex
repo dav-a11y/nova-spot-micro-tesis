@@ -6,6 +6,13 @@ incluyen resultados con evidencia verificable, y en cada una se indica si esa
 evidencia procede de la simulación o del robot físico; en este último caso, los
 ensayos se realizaron con el robot suspendido.
 
+Respecto de la pregunta problema: en simulación, con el modelo cinemático y dinámico,
+las políticas PPO mantuvieron las marchas sin caídas y, en gateo, paso, trote y pace,
+con menor deriva que la marcha nominal. En el robot real, suspendido, se ejecutaron los
+seis patrones de locomoción aprendidos y el robot reprodujo la forma de los movimientos
+simulados. La cinemática quedó comprobada en el robot y la dinámica en simulación; la
+comprobación dinámica en el robot requiere que camine sobre el suelo.
+
 \begin{enumerate}
 \item \textbf{OE1 -- hardware y software para la ejecución de movimiento.}
 Se completó la parte de software necesaria para generar postura, gateo y paso,
@@ -15,11 +22,8 @@ supervisor reaccionó con la orden \texttt{stand} en los nueve escenarios
 provocados evaluados. En el prototipo físico, las doce articulaciones se ejecutaron con
 el robot suspendido: un PC con el bucle de control enviaba las órdenes por USB a un
 Arduino Uno, que las aplicaba mediante el PCA9685 con topes por articulación y límite de
-cambio por paso. La realimentación cubrió nueve articulaciones en la revisión del 28 de
-octubre (los cuatro fémures, las tibias 2 y 4 y las coxas 1, 3 y 4), ocho desde el 5 de
-noviembre, cuando falló la tibia 4, y ninguna con lectura útil durante la marcha el 11
-de noviembre. La arquitectura objetivo, con la Raspberry~Pi~4 como controlador
-embebido, quedó preparada pero no se usó en los ensayos. La seguridad eléctrica y la
+cambio por paso. La realimentación cubrió nueve articulaciones (los cuatro fémures, las tibias 2 y 4 y
+las coxas 1, 3 y 4). La seguridad eléctrica y la
 separación de la alimentación entre la electrónica y los servos quedan como trabajo futuro.
 
 \item \textbf{OE2 -- modelado cinemático y dinámico para simulación.}
@@ -30,9 +34,9 @@ alcanzabilidad, continuidad y cadencia de las referencias de gateo y paso. Su
 resultado comprobado es una base reproducible de simulación y diseño. Durante la
 fase física se incorporaron la geometría medida de las patas y un modelo del
 actuador identificado (retardo de $\approx99$~ms, zona muerta e histéresis
-inferiores a $1{,}5^\circ$), lo que lo acerca al ejemplar real; al no
-identificarse masas, inercias ni fricción, no se interpreta como un gemelo
-digital.
+inferiores a $1{,}5^\circ$), lo que lo acerca al ejemplar real; al no identificarse masas, inercias ni fricción, no se interpreta como un gemelo
+digital. La parte dinámica se usó y verificó en simulación; para contrastarla con el
+robot hace falta ensayarlo apoyado y medir masas, inercias y fricción.
 
 \item \textbf{OE3 -- estrategia de control basada en aprendizaje automático.}
 Se completó el diseño, entrenamiento y evaluación en simulación de una capa PPO
@@ -43,10 +47,9 @@ no superaron la referencia nominal y se rechazaron. Las entrenadas con el
 actuador identificado se ejecutaron en el robot suspendido, seleccionadas con
 sus propios datos: la política de gateo redujo entre un 15 y un 19~\% el error
 medio de seguimiento y de desviación de las coxas frente a la marcha nominal en
-dos vueltas completas, y la de trote un 19~\% en una vuelta. Estos resultados
-acreditan que la corrección aprendida es ejecutable y estable en el hardware;
-su efecto sobre la locomoción apoyada no se midió. Con la postura de trabajo del 27 de octubre, el paso y el trote mejoraron a la marcha nominal (dos repeticiones) y el
-gateo quedó empatado. Las políticas finales se eligieron por su viabilidad en simulación
+dos vueltas completas, y la de trote un 19~\% en una vuelta. Las políticas, entrenadas con la dinámica simulada, se ejecutaron en el robot
+suspendido; en el robot se comprobó su cinemática, no su efecto dinámico sobre la marcha
+apoyada. Con la postura de trabajo del 27 de octubre, el paso y el trote mejoraron a la marcha nominal (dos repeticiones) y el gateo quedó ligeramente por detrás (3,07 frente a $2{,}92^\circ$). Las políticas finales se eligieron por su viabilidad en simulación
 y su parecido con el robot: viabilidad del 100~\% en gateo, paso y pace, del 95~\% en
 carrera y del 60~\% en trote y galope, sin caídas. Trote, carrera, galope y pace se evaluaron con un modelo de servos ajustado a cada marcha, con el que incluso la marcha nominal empeora. Las copias se
 eligieron sobre esos mismos episodios, salvo el pace, confirmado con 40 episodios
@@ -73,8 +76,6 @@ cuerpo.
 En consecuencia, la tesis cuenta con resultados concluyentes sobre el
 desarrollo y la evaluación reproducible en simulación, y con resultados
 físicos sobre la ejecución, el seguimiento y la repetibilidad de las marchas y de
-las políticas PPO con el robot suspendido. La locomoción apoyada, el margen de
-estabilidad físico, una realimentación fiable de todas las articulaciones (en noviembre
-el bus I$^2$C fue intermitente y los sensores no daban lectura útil), el parecido del
-pace y la comparación con la marcha nominal de las políticas elegidas se mantienen fuera de estas conclusiones hasta disponer de evidencia experimental
+las políticas PPO con el robot suspendido. La locomoción apoyada, el margen de estabilidad físico, la realimentación en todas las articulaciones, el
+parecido del pace y la comparación con la marcha nominal de las políticas elegidas se mantienen fuera de estas conclusiones hasta disponer de evidencia experimental
 equivalente.

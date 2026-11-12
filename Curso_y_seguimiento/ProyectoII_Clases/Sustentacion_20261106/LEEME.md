@@ -11,7 +11,8 @@
   - `pace_v34_variantes/`: el pace desde cero (semilla 9501) y la 9517 con la banda original de ±5 %.
   - `convergencia_v31_v33_20261105/`: la convergencia por marcha de las campañas v31 y v33 (5-nov), con su LEEME.
   - `pace_v34_9517/`: líneas de convergencia puestas a mano por el usuario (1,1 M de pasos, 2 400 episodios,
-    5 000 épocas y 1,25 M para el castigo).
+    5 000 épocas y 1,25 M para el castigo). El 12-nov se rehicieron con el episodio (2 511) y la época (5 360)
+    que corresponden a 1,1 M de pasos, para que las cuatro líneas marquen el mismo punto.
   - `gateo_v33_desde_cero/`, `trote_v33_desde_cero/` y `galope_v33_desde_cero/`: entrenamientos v33 desde cero
     (semilla 9900), con la línea calculada por el criterio de ±3 %. El usuario las aprobó y no quiere reentrenar.
 - `scripts/`:

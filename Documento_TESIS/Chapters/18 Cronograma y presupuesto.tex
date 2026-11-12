@@ -6,7 +6,7 @@ se actualizó semanalmente según la evidencia obtenida y los bloqueos encontrad
 de esta versión estaban desarrolladas las líneas base de simulación, la
 integración de monitoreo, la instrumentación y calibración del robot, la
 identificación del actuador, el entrenamiento de las políticas PPO y su
-evaluación con el robot suspendido. La seguridad eléctrica, la migración del bucle de control a la Raspberry~Pi y la evaluación de la locomoción apoyada quedaron como trabajo futuro.
+evaluación con el robot suspendido. La seguridad eléctrica y la evaluación de la locomoción apoyada quedaron como trabajo futuro.
 
 \section{Cronograma planificado}
 
@@ -62,7 +62,8 @@ Los equipos del laboratorio de robótica (osciloscopio, fuente de laboratorio,
 estación de soldadura, computadores y la propia plataforma cuadrúpeda) son
 infraestructura institucional, por lo que no se incluyó su costo ni se asignó
 un prorrateo; si se adoptara, se calcularía según el número de estudiantes o
-proyectos que usan los equipos durante su vida útil.
+proyectos que usan los equipos durante su vida útil. La
+Tabla~\ref{tab:costos_materiales} recoge los costos directos estimados.
 
 \begin{table}[H]
 \centering
@@ -86,20 +87,14 @@ proyectos que usan los equipos durante su vida útil.
 \end{tabular}
 \end{table}
 
-El resumen del anteproyecto reportó un total general de 2\,029\,270~COP, sin
-costos prorrateados, que no coincide con la suma de los ítems listados
-(1\,591\,800~COP); la diferencia de 437\,470~COP no está desglosada. Para los
-doce sensores DS18B20 se registró un único valor (5\,500~COP), sin indicar si es
-unitario o total.
-
 \section{Conciliación con los componentes utilizados}
 
-La plataforma ejecutada se apartó de esa lista. Los ensayos se hicieron con un PC y un
-Arduino Uno como interfaz de E/S; para la arquitectura objetivo se preparó una
-Raspberry~Pi~4 en lugar de la Raspberry~Pi~5 presupuestada; los servomotores son MG996R; la PCB y los sensores de temperatura no forman parte
-de la plataforma ensayada, y se añadieron
-potenciómetros y encoders magnéticos AS5600 con su multiplexor TCA9548A, el
-multiplexor analógico CD74HC4067 y el Arduino Uno. La lista completa, con el
+La plataforma ejecutada se apartó de esa lista. Todo el sistema físico se implementó
+con un PC y un Arduino Uno como interfaz con los servos y los sensores, en lugar de la
+Raspberry~Pi~5 presupuestada; los servomotores son MG996R; la PCB y los sensores de
+temperatura no forman parte de la plataforma ensayada, y se añadieron potenciómetros y
+encoders magnéticos AS5600 con su multiplexor TCA9548A y el multiplexor analógico
+CD74HC4067. La lista completa, con el
 estado de cada componente (en uso, en inventario o por adquirir), está en el
 anexo (Tabla~\ref{tab:lista-materiales}). El presupuesto anterior se conserva
 como antecedente y no se presenta como costo final ejecutado; la conciliación

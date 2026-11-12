@@ -17,8 +17,9 @@ jacobianos y descripciones URDF/SDF y MJCF.
 supervisor, fase de marcha, contacto, IMU y margen de estabilidad nominal.
 \item Se implementaron y evaluaron en simulación postura, marcha paso y gateo.
 En esa etapa, el galope del controlador ROS~2 se conservó únicamente como experimento opcional, deshabilitado por defecto y excluido de los criterios principales; en la fase física se entrenó como política PPO (capítulo~\ref{cap:ppo-fisico}).
-\item Se preparó la Raspberry Pi como controlador embebido, se verificó
-comunicación DDS e I$^2$C y se realizaron pruebas progresivas del PCA9685.
+\item Se implementó el sistema físico con un PC, que ejecuta el bucle de control, y un
+Arduino Uno conectado por USB, que gobierna los doce servos mediante el PCA9685 y lee
+los sensores articulares.
 \item Se instrumentaron las articulaciones con potenciómetros y encoders
 magnéticos, se identificó el actuador real y se ejecutaron marchas nominales y
 políticas PPO en el robot suspendido, con registro sincronizado de sensores y
@@ -39,10 +40,10 @@ simulación la verifica el supervisor independiente de ROS~2, y en el robot fís
 limitan el programa de control y los topes del firmware.
 
 Se identificaron la geometría de las patas y el actuador (retardo, zona
-muerta, histéresis y saturación), pero no las masas, inercias ni la fricción, por lo que el modelo se considera nominal y no un gemelo digital. El margen de estabilidad calculado en simulación no se presentó como
-medición física. El seguimiento articular real se midió con los sensores
-añadidos, salvo en las articulaciones sin sensor operativo (las tibias 1 y 3 y, desde el 5 de
-noviembre, la tibia 4), cuya posición se tomó igual a la orden.
+muerta, histéresis y saturación), pero no las masas, inercias ni la fricción, por lo que el modelo se considera nominal y no un gemelo digital. Aun así, el modelo
+dinámico se usó en toda la simulación y en todo el entrenamiento de las políticas. El margen de estabilidad calculado en simulación no se presentó como
+medición física. El seguimiento articular real se midió con los sensores añadidos; en las
+articulaciones no instrumentadas, la posición se tomó igual a la orden.
 
 La primera estrategia PPO, entrenada con el modelo nominal, no demostró la
 mejora requerida y no fue aceptada para transferencia. Las estrategias
@@ -102,16 +103,16 @@ lo efectivamente obtenido.
 \small
 \caption[Productos esperados en el anteproyecto y estado al cierre de esta versión.]{Productos esperados en el anteproyecto y estado al cierre de esta versión. Fuente: elaboración propia a partir del anteproyecto y de los capítulos de resultados.}
 \label{tab:productos-anteproyecto}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.34\textwidth}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}}
 \toprule
 \textbf{Producto esperado} & \textbf{Estado} & \textbf{Evidencia y alcance} \\
 \midrule
 Informe técnico final & Obtenido & Este documento y la bitácora de continuidad del repositorio. \\
 Modelos cinemático y dinámico formales con jacobianos & Obtenido & Capítulo~\ref{cap:modelo}; dinámica nominal sin identificación de masas e inercias. \\
-Arquitectura electrónica: diagramas, computador embebido, actuadores y sensores & Parcial & Ensayos con PC y Arduino Uno; esquema propuesto (anexo), Raspberry~Pi preparada y sensores articulares integrados; la seguridad eléctrica y la migración del bucle a la Raspberry~Pi quedan como trabajo futuro. \\
+Arquitectura electrónica: diagramas, computador embebido, actuadores y sensores & Parcial & Ensayos con PC y Arduino Uno, con sensores articulares integrados; la seguridad eléctrica y la migración a un computador embebido quedan como trabajo futuro. \\
 Código fuente documentado de postura, marchas y política & Obtenido & Repositorio Git con controladores, entornos, entrenamiento y ejecución en el robot. \\
 Prototipo funcional con comparación con y sin capa aprendida & Parcial & Marchas y políticas ejecutadas y comparadas con el robot suspendido; la locomoción apoyada queda como trabajo futuro. \\
-Mecanismo de interacción humano--robot & Parcial & Panel gráfico de selección de marchas sobre ROS~2 en la Raspberry~Pi y vista de cámaras en vivo; sin interfaz integrada para la fase física. \\
+Mecanismo de interacción humano--robot & Parcial & Panel gráfico de selección de marchas sobre ROS~2 para la simulación y vista de cámaras en vivo en el PC; sin interfaz integrada para la fase física. \\
 Manual técnico de operación & Parcial & Protocolos y comandos de reproducción en los anexos y en el repositorio; el manual consolidado queda como trabajo futuro. \\
 \bottomrule
 \end{tabular}

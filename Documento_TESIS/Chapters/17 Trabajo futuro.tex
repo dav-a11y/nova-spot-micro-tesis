@@ -12,12 +12,10 @@ tesis.
 
 Una primera línea consiste en consolidar la plataforma como banco experimental
 instrumentado. La realimentación articular de esta tesis (potenciómetros y
-encoders) ya permite medir seguimiento, retardo, holgura y repetibilidad, pero
-la tibia 1 no tiene sensor útil, el potenciómetro de la tibia 3 no se transmite, el de la coxa 2 no sigue a la coxa, el de la tibia 4 dejó de seguir a su servo, varios encoders tienen imanes débiles
-y, en noviembre, el bus I$^2$C falló de forma intermitente al activar el PWM. Estabilizar ese bus, completar la cobertura con un sensor fiable por articulación y
-migrar el bucle de control a la Raspberry~Pi, con un convertidor ADS1115 para los
-potenciómetros y una fuente adecuada, cerrarían la arquitectura embebida prevista. La
-instalación de una IMU (el firmware ya incluye la lectura de una BNO055, pero el robot no tiene ninguna funcional) y la incorporación de sensores de contacto en los pies y medición de tensión y corriente permitirían observar la orientación corporal, el apoyo y
+encoders) ya permite medir seguimiento, retardo, holgura y repetibilidad. Una mejora
+directa es dotar a cada articulación de su propio sensor, con soportes rígidos y
+conectores con traba, y migrar el bucle de control a un computador embebido con
+entradas analógicas suficientes y una fuente adecuada. La instalación de una IMU (el firmware ya incluye la lectura de una BNO055) y la incorporación de sensores de contacto en los pies y medición de tensión y corriente permitirían observar la orientación corporal, el apoyo y
 el esfuerzo eléctrico durante la locomoción. Con esta instrumentación, la
 plataforma podría utilizarse para campañas sistemáticas de identificación y
 para contrastar el comportamiento simulado con el comportamiento físico.

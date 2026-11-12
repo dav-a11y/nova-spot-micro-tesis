@@ -104,13 +104,15 @@ def ensayos_robot():
                 validas += 1
         else:
             otras += 1
-    sesiones = []
-    for f in sorted((EXP / "camaras").glob("repetibilidad_*.csv")):
-        n = {}
-        for r in csv.DictReader(f.open()):
-            n[r["condicion"]] = int(r["n"])
-        if n:
-            sesiones.append((f.stem.removeprefix("repetibilidad_"), n))
+    # 12-nov: las repeticiones se cuentan en las carpetas de caminatas válidas
+    # (rep_<sesión>_<marcha>_<condición>_r<N>), no en repetibilidad_*.csv, que omite las
+    # condiciones con una sola repetición.
+    por_sesion = collections.defaultdict(collections.Counter)
+    for d in GRAB.iterdir():
+        m = re.fullmatch(r"rep_(.+)_([a-z]+_[a-z0-9]+)_r\d+", d.name)
+        if d.is_dir() and m and "_fallo" not in d.name:
+            por_sesion[m.group(1)][m.group(2)] += 1
+    sesiones = [(s, dict(sorted(n.items()))) for s, n in sorted(por_sesion.items())]
     return validas, fallo, otras, sesiones
 
 
@@ -157,10 +159,10 @@ def main():
           rf"\multicolumn{{4}}{{p{{0.9\textwidth}}}}{{\footnotesize «Distintas» descuenta las semillas que repitieron la misma ejecución (campañas del ciclo de mejora, error corregido el 22 de octubre). {incompletas} entrenamientos de octubre se detuvieron antes de su política final y se conservan solo con copias intermedias.}} \\",
           r"\bottomrule", r"\end{longtable}", r"}", "",
           r"\begin{table}[H]", r"\centering", r"\small",
-          r"\caption[Caminatas de comparación en el robot suspendido por sesión.]{Caminatas de comparación en el robot suspendido por sesión (repeticiones por condición). Fuente: \texttt{generar\_inventario\_resultados.py} sobre \texttt{Experimentos/camaras/grabaciones/} y los archivos \texttt{repetibilidad\_*.csv}.}",
+          r"\caption[Caminatas de comparación en el robot suspendido por sesión.]{Caminatas de comparación en el robot suspendido por sesión (repeticiones válidas por condición). Fuente: \texttt{generar\_inventario\_resultados.py} sobre las carpetas de caminatas de \texttt{Experimentos/camaras/grabaciones/}.}",
           r"\label{tab:inventario-ensayos}",
           r"\begin{tabular}{l>{\raggedright\arraybackslash}p{0.7\textwidth}}", r"\toprule",
-          r"Sesión & Condiciones (repeticiones analizadas) \\", r"\midrule"]
+          r"Sesión & Condiciones (repeticiones válidas) \\", r"\midrule"]
     for s, n in sesiones:
         L.append(rf"{tex(s)} & {tex(', '.join(f'{c} ({k})' for c, k in n.items()))} \\")
     L += [r"\midrule",

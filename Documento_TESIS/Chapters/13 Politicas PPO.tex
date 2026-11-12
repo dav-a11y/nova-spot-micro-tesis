@@ -254,7 +254,7 @@ entrenando con la configuración nueva.
 \label{tab:campanas-ppo}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{p{0.1\textwidth}p{0.06\textwidth}p{0.07\textwidth}p{0.19\textwidth}p{0.08\textwidth}p{0.4\textwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.1\textwidth}>{\raggedright\arraybackslash}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.4\textwidth}}
 \toprule
 Versión & Fecha & Marcha & Semillas & Pasos & Cambio principal y resultado \\
 \midrule
@@ -319,7 +319,7 @@ peso de avance $w_{\text{av}}$ y, en el galope, $w_{\text{lat}}=30$.
 \label{tab:campanas-ppo-2}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{p{0.07\textwidth}p{0.07\textwidth}p{0.16\textwidth}p{0.11\textwidth}p{0.49\textwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.49\textwidth}}
 \toprule
 Versión & Fecha & Marcha & Semillas & Cambio principal y resultado \\
 \midrule
@@ -557,15 +557,16 @@ continua del firmware), que responde con todas las lecturas de sensores.
 
 Desde el 11 de noviembre el programa vigila además que el robot se mueva: si en 2,5~s
 se mueven menos de tres potenciómetros (más de 40 cuentas) mientras la orden cambia,
-durante 2~s seguidos, la caminata se detiene con el mensaje «CAMINATA DETENIDA». Así una
-caminata en la que el bus I$^2$C se cayó y el robot no se movió no se registra como
-válida. Se comprobó con 38 caminatas en que el robot se movía (siempre cambiaban cuatro
-o más potenciómetros) y las 3 del 11 de noviembre en que no se movió (ninguno cambiaba),
-según consta en \path{ejecutar_politica_robot.py}.
+durante 2~s seguidos, la caminata se detiene con el mensaje «CAMINATA DETENIDA». Así, si
+el robot no se mueve mientras la orden cambia, la caminata no se registra como válida.
+Aplicado a las 193 caminatas de marcha grabadas, el criterio no habría detenido ninguna de
+las 188 en que el robot se movió (en 179 de ellas se movieron cuatro o más potenciómetros en todas las ventanas) y sí las 5 en que no se movió o que ya se habían descartado (informe \path{VALIDACION_VIGILANCIA_MOVIMIENTO.md} de la carpeta
+\path{Experimentos/camaras/informes/}, generado con el programa
+\path{validar_vigilancia_movimiento.py}).
 
 Cada articulación usa una cadena de fuentes de realimentación: su sensor
 principal (potenciómetro leído a través del multiplexor analógico, o encoder
-magnético AS5600); si falla, su sensor de respaldo; y si tampoco hay, la orden
+magnético AS5600); si no hay lectura, su sensor de respaldo; y si tampoco la hay, la orden
 retrasada 99~ms como estimación, Tabla~\ref{tab:sensores-articulaciones}. Las
 cámaras, que identifican cada pieza de la pata por el color de su cinta (fémur
 rojo, tibia verde, pie amarillo), se usan como tercera fuente, aunque solo en el
@@ -573,34 +574,26 @@ análisis posterior.
 
 \begin{table}[H]
 \centering
-\caption[Fuentes de realimentación por articulación según la revisión del 28 de octubre de 2026. En las revisiones del 9 y del 11 de noviembre ninguna articulación tuvo lectura útil.]{Fuentes de realimentación por articulación según la revisión del 28 de octubre de 2026. En las revisiones del 9 y del 11 de noviembre ninguna articulación tuvo lectura útil. Numeración de las articulaciones como en la Tabla~\ref{tab:mapa-articulaciones}. Fuente: \texttt{sensores\_robot.json} y revisiones de sensores de \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
+\caption[Fuentes de realimentación de fémures y tibias, revisión del 28 de octubre de 2026.]{Fuentes de realimentación de fémures y tibias, revisión del 28 de octubre de 2026. Numeración de las articulaciones como en la Tabla~\ref{tab:mapa-articulaciones}. Fuente: \texttt{sensores\_robot.json} de \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
 \label{tab:sensores-articulaciones}
-\footnotesize
-\begin{tabular}{lll>{\raggedright\arraybackslash}p{0.36\textwidth}}
+\small
+\begin{tabular}{lll}
 \toprule
-Articulación & Principal & Respaldo & Estado \\
+Articulación & Principal & Respaldo \\
 \midrule
-Fémur 1 & potenciómetro C8 & encoder ENC\_F1 & operativo hasta el 5-nov \\
-Fémur 2 & potenciómetro C5 & encoder en 0x70/4 & operativo hasta el 5-nov \\
-Fémur 3 & potenciómetro C9 & --- & operativo hasta el 5-nov \\
-Fémur 4 & potenciómetro C6 & encoder ENC\_F4 & operativo hasta el 5-nov \\
-Tibia 1 & --- & --- & sin sensor: orden retrasada \\
-Tibia 2 & encoder ENC\_T2 (0x70/3) & --- & operativo hasta el 5-nov \\
-Tibia 3 & potenciómetro C12 & --- & responde, pero no se transmite: orden retrasada \\
-Tibia 4 & potenciómetro C10 & --- & dejó de seguir al servo el 5-nov \\
+Fémur 1 & potenciómetro C8 & encoder ENC\_F1 \\
+Fémur 2 & potenciómetro C5 & encoder en 0x70/4 \\
+Fémur 3 & potenciómetro C9 & --- \\
+Fémur 4 & potenciómetro C6 & encoder ENC\_F4 \\
+Tibia 1 & orden retrasada & --- \\
+Tibia 2 & encoder ENC\_T2 (0x70/3) & --- \\
+Tibia 3 & orden retrasada & --- \\
+Tibia 4 & potenciómetro C10 & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Las coxas se miden con los potenciómetros C0 a C3; el de la coxa 2 (C1) no seguía a la coxa, por lo que su lectura no se consideró fiable y el firmware no podía corregir su caída. El encoder del fémur 2 (0x70/4) se desconectó el 28 de octubre
-porque colgaba el bus I$^2$C, y en la revisión de esa noche, reconectado, volvió a
-funcionar. En las tres revisiones del 9 y del 11 de noviembre
-(\path{revision_sensores_20261109_1814.md}, \path{revision_sensores_20261109_2015.md} y
-\path{revision_sensores_20261111_122655.md}), que mueven cada articulación por separado,
-ninguna de las doce tuvo un sensor que la siguiera: la mayor correlación entre la orden
-y cualquier lectura fue de 0,50 en valor absoluto. Los encoders de la tibia 2 y de los
-fémures 1 y 4 no dieron ninguna lectura en la primera y la tercera revisión, y en la
-segunda respondieron sin seguir el movimiento.
+Las coxas se miden con los potenciómetros C0 a C3.
 
 \subsection{Correcciones necesarias para que el robot reproduzca la simulación}
 

@@ -75,8 +75,8 @@ pending/.style={rectangle,draw,dashed,rounded corners,fill=orange!14,
 text width=3.4cm,minimum height=1.3cm,align=center,font=\small},
 guard/.style={diamond,draw,fill=red!10,aspect=2.2,inner sep=1pt,align=center,font=\small},
 arrow/.style={-latex,semithick}]
-\node[done] (ros) {ROS~2, SSH y DDS\\verificados};
-\node[done,right=of ros] (i2c) {Raspberry Pi y\\PCA9685 en 0x40};
+\node[done] (ros) {Controlador ROS~2\\en simulación};
+\node[done,right=of ros] (i2c) {PC, Arduino Uno y\\PCA9685 en 0x40};
 \node[done,right=of i2c] (cal) {Calibración de\\los 12 canales};
 \node[done,right=of cal] (suspended) {Marchas con el\\robot suspendido};
 \node[guard,below=of suspended] (gate) {¿Seguridad\\aprobada?};
@@ -157,14 +157,7 @@ discontinuidad. Un nodo de prueba usó tópicos aislados y conservó en JSON la
 activación, el motivo y la orden \texttt{stand}. Las entradas de contacto,
 vencimiento y margen se mantuvieron deshabilitadas por defecto, porque no se definió un rearme seguro ni se cuantificaron los falsos positivos.
 
-\section{Preparación del computador embebido}
-
-Se instaló Ubuntu 22.04.5 Desktop ARM64 en una Raspberry Pi~4 y se verificaron
-Wi-Fi, SSH y comunicación DDS con \texttt{ROS\_DOMAIN\_ID=42}. El espacio de trabajo se
-compiló en la Raspberry y se detectó el PCA9685 en la dirección I$^2$C 0x40. Se
-realizaron pruebas progresivas de canales con alimentación externa; estas
-pruebas no constituyeron calibración articular ni autorizaron una marcha
-física.
+\section{Montaje del prototipo}
 
 Dos servomotores fueron sustituidos y se reforzaron acoples mecánicos. Como en esa etapa faltaba completar e inspeccionar el ensamble, las mediciones geométricas parciales no se tomaron como caracterización definitiva; la geometría medida después se presenta en la Tabla~\ref{tab:geometria-real}.
 

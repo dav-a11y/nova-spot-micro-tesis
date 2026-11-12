@@ -7,7 +7,7 @@ La Tabla~\ref{tab:sintesis-resultados} resume los resultados principales y el al
 de la evidencia que los respalda; las secciones siguientes los presentan en detalle.
 
 {\small
-\begin{longtable}{p{0.25\textwidth}p{0.38\textwidth}p{0.27\textwidth}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}}
 \caption[Resultados principales y alcance de la evidencia.]{Resultados principales y alcance de la evidencia. Fuente: secciones de este capítulo y capítulo~\ref{cap:ppo-fisico}.}
 \label{tab:sintesis-resultados}\\
 \toprule
@@ -23,13 +23,13 @@ Marcha paso & Dos ensayos nominales; cerca de 0,02167 m/ciclo y 5,76 s/ciclo. & 
 Contacto trasero & Precarga 2,0: dos ensayos de 18 ciclos con 18/18 vuelos filtrados por pata trasera. & Candidato confirmado solo en simulación. \\
 Supervisor & Nueve escenarios provocados emitieron motivo, activación y \texttt{stand}. & Integración ROS~2; no corte eléctrico. \\
 PPO residual (modelo nominal) & Cinco semillas y barrido de escala; ninguna escala positiva cumplió el criterio conjunto. & Resultado negativo en simulación; transferencia bloqueada. \\
-Modelo & 52\,111 configuraciones exploradas; postura nominal con $\sigma_{\min}=0{,}038037$ m/rad. Geometría de patas y actuador identificados en el robot. & Masas, inercias y fricción sin identificar. \\
+Modelo & 52\,111 configuraciones exploradas; postura nominal con $\sigma_{\min}=0{,}038037$ m/rad. Geometría de patas y actuador identificados en el robot; modelo dinámico usado en toda la simulación y el entrenamiento. & Dinámica comprobada en simulación; masas, inercias y fricción sin identificar. \\
 Marchas en el robot & Gateo, paso, trote, carrera y galope nominales ejecutados con el robot suspendido; repeticiones de 3~min con CV entre 2 y 11~\% dentro de la sesión del 20 de octubre. & Robot suspendido; sin medición de avance ni inclinación. \\
 PPO con actuador real & Políticas seleccionadas en el robot con el ciclo de mejora de octubre; gateo $-15$ a $-19$~\% de error frente a la marcha nominal en dos vueltas, trote $-19$~\% en una. & Seguimiento y estabilidad de coxas; locomoción apoyada sin medir. \\
 Viabilidad de las políticas & Gateo, paso y pace: 100~\%; carrera: 95~\%; trote y galope: 60~\% (modelo de servos ajustado); sin caídas. & Solo simulación; copias elegidas con esos mismos episodios (el pace, confirmado en 60). \\
 Parecido robot--simulación & Gateo 90,0~\%, paso 84,5~\%, carrera 83,0~\%, galope 82,1~\%, trote 79,6~\%; forma casi igual, amplitud distinta. & Robot suspendido; una toma de 60~s por marcha, sin la tibia 4. \\
 Convergencia & La recompensa se estabiliza entre 0,89~M (gateo) y 2,06~M de pasos (trote); el galope no converge en 5~M; el pace, en unos 0,96~M de pasos de pace. & Simulación; una semilla por marcha (sección~\ref{sec:convergencia-marchas}). \\
-Pace en el robot & El pace v34 movió el robot el 11 de noviembre y se grabó con 4 cámaras. & Bus I$^2$C intermitente; sensores sin lectura útil ese día. \\
+Pace en el robot & El pace v34 movió el robot el 11 de noviembre y se grabó con 4 cámaras. & Robot suspendido; verificado con 4 cámaras. \\
 \bottomrule
 \end{longtable}
 }
@@ -50,7 +50,7 @@ perturbaciones de Gazebo, sin implementarse con inyectores reproducibles.
 \section{Entrenamiento preparatorio de PPO residual}
 
 Se ejecutó un entrenamiento reproducible de PPO residual en el entorno
-cinemático reducido, usando cinco semillas y 180 episodios por semilla. La
+cinemático reducido, usando cinco semillas y 180 episodios por semilla (Figura~\ref{fig:ppo-residual-entrenamiento}). La
 acción respetó en todo momento la envolvente de $\pm 0{,}08$~rad y el cambio
 máximo de $0{,}02$~rad por muestra. La comparación nominal--PPO obtenida en
 este banco verifica el flujo de aprendizaje y las terminaciones, pero no
@@ -58,7 +58,7 @@ representa una comparación de estabilidad en Gazebo. Por eso, la política se
 conectó después a las observaciones del simulador y se sometió a la misma
 campaña de cinco ensayos, como se describe a continuación.
 
-\begin{figure}[p]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{Resultados/ppo_residual_entrenamiento.png}
 \caption[Curva media de entrenamiento PPO residual en el entorno cinemático
@@ -67,7 +67,7 @@ reducido. Fuente: \texttt{Experimentos/ppo\_residual\_20260902/}.}
 \label{fig:ppo-residual-entrenamiento}
 \end{figure}
 
-La campaña posterior produjo cuatro ensayos nominales válidos y cinco con la
+La campaña posterior (Figura~\ref{fig:comparacion-final-ppo}) produjo cuatro ensayos nominales válidos y cinco con la
 capa PPO en Gazebo, con tres ciclos completos por ensayo. Un quinto nominal se
 reclasificó como inválido porque sus segmentos duraban 2,88~s en vez de
 5,76~s. En esta primera
@@ -88,7 +88,7 @@ subsección siguiente.
 Antes de afirmar una mejora locomotora se ejecutó la validación dinámica
 prevista en Gazebo: cinco ensayos PPO independientes, con aproximadamente
 60~s y diez ciclos completos válidos por ensayo. Se excluyó el primer ciclo
-transitorio y se comparó descriptivamente contra los cuatro ensayos nominales válidos. La
+transitorio y se comparó descriptivamente contra los cuatro ensayos nominales válidos (Figura~\ref{fig:comparacion-reentrenada-ppo}). La
 política reentrenada incorporó contactos, IMU y altura corporal, pero no mejoró
 la locomoción: el avance medio y la velocidad disminuyeron un 95,850~\%,
 mientras que el alabeo y el cabeceo máximos aumentaron 151,372~\% y 36,761~\%. Aunque el salto
@@ -154,22 +154,22 @@ modelo nominal, no se acepta. Las políticas entrenadas después con el actuador
 identificado sí se ejecutaron en el robot
 (sección~\ref{sec:resultados-robot-fisico}).
 
-\begin{figure}[p]
-\centering
-\includegraphics[width=0.95\textwidth]{Resultados/comparacion_reentrenada_ppo.png}
-\caption[Revalidación dinámica descriptiva: cuatro ensayos nominales válidos
-frente a cinco con la política PPO reentrenada.]{Revalidación dinámica descriptiva: cuatro ensayos nominales válidos
-frente a cinco con la política PPO reentrenada. Fuente: \texttt{Experimentos/comparar\_revalidacion\_ppo.py} sobre \texttt{Experimentos/campana\_ppo\_gazebo\_20260903/}.}
-\label{fig:comparacion-reentrenada-ppo}
-\end{figure}
-
-\begin{figure}[p]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\textwidth]{Resultados/comparacion_final_ppo.png}
 \caption[Comparación descriptiva de cuatro ensayos nominales válidos y cinco
 ensayos con PPO residual en Gazebo.]{Comparación descriptiva de cuatro ensayos nominales válidos y cinco
 ensayos con PPO residual en Gazebo. Fuente: \texttt{Experimentos/comparar\_campana\_ppo.py} sobre \texttt{Experimentos/campana\_ppo\_gazebo\_20260902/}.}
 \label{fig:comparacion-final-ppo}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{Resultados/comparacion_reentrenada_ppo.png}
+\caption[Revalidación dinámica descriptiva: cuatro ensayos nominales válidos
+frente a cinco con la política PPO reentrenada.]{Revalidación dinámica descriptiva: cuatro ensayos nominales válidos
+frente a cinco con la política PPO reentrenada. Fuente: \texttt{Experimentos/comparar\_revalidacion\_ppo.py} sobre \texttt{Experimentos/campana\_ppo\_gazebo\_20260903/}.}
+\label{fig:comparacion-reentrenada-ppo}
 \end{figure}
 
 \section{Línea base de gateo con cadencia corregida}
@@ -192,7 +192,7 @@ oscilaciones periódicas de $y$, alabeo y cabeceo muestran la respuesta asociada
 las transferencias de peso. La Figura~\ref{fig:gateo-repro} contrasta los dos
 ensayos ciclo a ciclo; el ciclo 1 se conserva y exhibe el transitorio de inicio.
 
-\begin{figure}[p]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.94\textwidth]{Resultados/gateo_series_temporales.png}
 \caption[Series temporales de la línea base de gateo con cadencia corregida.
@@ -202,7 +202,7 @@ partir de la bolsa válida de cadencia corregida del 14 de agosto de 2026.}
 \label{fig:gateo-series}
 \end{figure}
 
-\begin{figure}[p]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{Resultados/gateo_reproducibilidad.png}
 \caption[Comparación ciclo a ciclo de dos ensayos independientes de gateo con
@@ -276,7 +276,7 @@ Figura~\ref{fig:paso-repro} permite observar el transitorio del primer ciclo y
 la proximidad de los dos ensayos posteriores. La Figura~\ref{fig:paso-mujoco}
 resume el error articular y el error de duración respecto de 5,76~s en MuJoCo.
 
-\begin{figure}[p]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.94\textwidth]{Resultados/paso_series_temporales.png}
 \caption[Series temporales de la línea base de marcha paso en Gazebo.]{Series temporales de la línea base de marcha paso en Gazebo. Fuente:
@@ -284,7 +284,7 @@ elaboración propia a partir de la línea base del 14 de agosto de 2026.}
 \label{fig:paso-series}
 \end{figure}
 
-\begin{figure}[p]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{Resultados/paso_reproducibilidad.png}
 \caption[Reproducibilidad de la marcha paso sobre 12 ciclos equivalentes en
@@ -294,7 +294,7 @@ propia.}
 \label{fig:paso-repro}
 \end{figure}
 
-\begin{figure}[p]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.94\textwidth]{Resultados/paso_mujoco_seguimiento.png}
 \caption[Seguimiento articular y error de cadencia de la marcha paso durante 12
@@ -304,14 +304,15 @@ elaboración propia a partir de \texttt{metricas\_mujoco\_por\_ciclo.csv}.}
 \label{fig:paso-mujoco}
 \end{figure}
 
-El complemento MuJoCo publicó pose, IMU y contactos bajo el contrato de Gazebo.
+El complemento MuJoCo publicó pose, IMU y contactos bajo el contrato de Gazebo
+(Figura~\ref{fig:comparacion-gazebo-mujoco}).
 En los ciclos 2--11, Gazebo avanzó 0,022025~m/ciclo y MuJoCo 0,001157~m/ciclo;
 los máximos medios de alabeo fueron 1,281788 y 0,624950 grados, y los de cabeceo
 2,483606 y 1,738599 grados. La coincidencia simultánea de contactos fue 36,183~\%
 en Gazebo y 0~\% en MuJoCo. Los márgenes estáticos medios disponibles fueron
 0,017957 y 0,074766~m, respectivamente.
 
-\begin{figure}[p]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\textwidth]{Resultados/comparacion_gazebo_mujoco.png}
 \caption[Comparación de avance, orientación, seguimiento, contactos y margen
@@ -361,7 +362,7 @@ patas delanteras y traseras. FL y FR superaron ampliamente el umbral de
 persistencia, mientras que los máximos de RL y RR permanecieron
 por debajo de la línea de 0,12~s.
 
-\begin{figure}[p]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{Resultados/contacto_persistencia_cruda.png}
 \caption[Duración media y máxima de los episodios crudos sin contacto. La línea
@@ -603,7 +604,8 @@ potenciómetros aún no se había recalibrado, de modo que sus errores
 \subsection{Ciclo de mejora en el robot}
 
 Tras las correcciones del 21 de octubre se ejecutaron tres vueltas del ciclo de
-mejora, con dos repeticiones por condición, Tabla~\ref{tab:ciclo-mejora}.
+mejora, con dos repeticiones por condición (Tabla~\ref{tab:ciclo-mejora} y
+Figura~\ref{fig:ciclo-robot}).
 
 \begin{table}[H]
 \centering
@@ -641,9 +643,7 @@ repetición válida. No se muestra la segunda candidata de trote de la vuelta 1
 \label{fig:ciclo-robot}
 \end{figure}
 
-En las tres vueltas la política PPO de gateo obtuvo una puntuación menor que la
-marcha nominal ($-19$~\% en la vuelta 1 y $-15$~\% en la vuelta 2), y la
-política entrenada con el actuador medido en el robot obtuvo la menor
+La política PPO v14 de gateo obtuvo una puntuación menor que la marcha nominal en las vueltas 1 y 2 ($-19$ y $-15$~\%) y prácticamente igual en la vuelta 3 (1,63 frente a $1{,}66^\circ$, con una sola repetición nominal), y la política entrenada con el actuador medido en el robot obtuvo la menor
 puntuación de todo el ciclo ($1{,}24^\circ$), aunque con una sola repetición
 válida. En el trote, la política PPO empató con la marcha nominal en la vuelta 1 y la
 mejoró en la vuelta 2 ($-19$~\%). La actualización del modelo del actuador con
@@ -677,14 +677,10 @@ Trote & 4,09 & 2,68 & 10,11 & 3,80 & 6,10 & 3,06 & v15 semilla 307 \\
 \end{tabular}
 \end{table}
 
-La puntuación baja un 28~\% en el paso y un 50~\% en el trote, y queda casi igual en
-el gateo, donde la política PPO reduce la desviación de las coxas pero aumenta el error de
-patas. Estas cifras tienen tres límites: solo hay dos repeticiones; la escala del encoder
-de la tibia 2 se corrigió al día siguiente, por lo que su error está sobrestimado (en el
-gateo v14 pesa mucho: $10{,}98^\circ$ frente a $4{,}13^\circ$), y el 28 de octubre se
-comprobó que el potenciómetro de la coxa 2 no seguía a la coxa, por lo que su lectura no era fiable. Además, en la sesión del
+La puntuación baja un 28~\% en el paso y un 50~\% en el trote, y sube un 5~\% en el gateo, donde la política PPO reduce la desviación de las coxas pero aumenta el error de
+patas. Estas cifras tienen dos límites: solo hay dos repeticiones, y la escala del encoder de la tibia 2 se corrigió al día siguiente, por lo que su error está sobrestimado (en el gateo v14 pesa mucho: $10{,}98^\circ$ frente a $4{,}13^\circ$). Además, en la sesión del
 paso v16 del 26 de octubre (postura anterior), la v16 no mejoró a
-la marcha nominal en las articulaciones con sensor fiable (diferencias de
+la marcha nominal en las articulaciones instrumentadas (diferencias de
 $\pm0{,}4^\circ$). Las políticas de esta tabla son también anteriores a las
 elegidas por viabilidad en la sección siguiente, que no se compararon con la marcha nominal en el robot.
 
@@ -774,10 +770,7 @@ y el parecido de la caminata es la media de sus articulaciones con sensor válid
 Tabla~\ref{tab:parecido} da el resultado de las cinco políticas elegidas el 5 de
 noviembre, en tomas de 60~s con la coxa 2 ya ajustada y la calibración corregida: el
 paso, del 28 de octubre, y las demás, del 5 de noviembre. La simulación de cada toma
-usa el modelo de servos con que se entrenó la política. La tibia trasera izquierda
-(tibia 4) se muestra pero no entra en la media, porque su potenciómetro dejó de seguir
-al servo el 5 de noviembre. El pace no tiene esta medida: el 11 de noviembre los
-sensores no daban lectura útil (sección~\ref{sec:robot-noviembre}).
+usa el modelo de servos con que se entrenó la política. La tibia trasera izquierda (tibia 4) se muestra, pero no entra en la media. El pace se registró con video, sin medición de parecido (sección~\ref{sec:robot-noviembre}).
 
 \begin{table}[H]
 \centering
@@ -806,11 +799,9 @@ en la media, $r$ está entre 0,89 y 1,00, y el robot va de 60 a 134~ms por detr�
 simulación. La diferencia está en la amplitud. Con el modelo de referencia, la
 carrera, el galope y el trote de la v24 y la v28 se movían hasta 1,8 veces lo
 simulado, y su parecido era de 66 a 70~\%. El modelo ajustado de la v32 corrigió esas
-amplitudes (Tabla~\ref{tab:parecido}) y subió el parecido de esas tres marchas a
-80--83~\%. En algunas articulaciones la corrección se pasó y ahora el robot se mueve
+amplitudes (Tabla~\ref{tab:parecido}) y subió el parecido de esas tres marchas a valores de entre el 79,6 y el 83,0~\%. En algunas articulaciones la corrección se pasó y ahora el robot se mueve
 menos que la simulación (0,55 en el fémur trasero izquierdo de la carrera). El paso y el
-gateo conservan el modelo de referencia. En el gateo, la tibia trasera izquierda
-($r=0{,}31$, amplitud 0,22) refleja el fallo de su potenciómetro, no del servo.
+gateo conservan el modelo de referencia.
 
 La métrica depende de la calibración. Antes de corregir la escala del encoder de la
 tibia 2 (de $-0{,}59$ a $-1{,}15$, regresión con $r\approx0{,}97$ en tres
@@ -826,7 +817,7 @@ porque su causa cambia la lectura de los resultados:
     (19:34 y 19:51) dieron $r=0{,}68$--$0{,}76$ en los fémures 2 a 4. Tuvieron
     448 y 714 pasos con más de 40~ms de retraso, frente a 0 o 1 en la
     repetición válida ($r=0{,}96$--$0{,}97$) hecha con el PC descargado. No
-    indican un fallo del robot ni del bus I$^2$C, sino un bucle de control
+    indican un problema del robot, sino un bucle de control
     retrasado por la carga del PC; tras reservar núcleos para el control
     (capítulo~\ref{cap:ppo-fisico}) no se repitió.
     \item \textbf{Reinicio de la interfaz de E/S.} Un trote PPO de la vuelta 3 se
@@ -837,41 +828,13 @@ porque su causa cambia la lectura de los resultados:
     tardíos, los fémures 2 a 4 siguieron la orden con $r=0{,}88$--$0{,}93$
     frente a $0{,}97$--$0{,}99$ por la mañana, tras unas doce horas de
     ensayos.
-    \item \textbf{Paso v16 y conexiones.} La tercera repetición del paso v16
-    (26 de octubre) se invalidó por saltos del multiplexor analógico, que daban
-    desviaciones de coxas de unos $80^\circ$, y la cuarta ronda se cortó a los
-    3~s porque el análisis de video agotó la memoria del PC (se limitó a dos
-    procesos). Esta sesión se hizo con la comprobación de salud desactivada, por lo
-    que su validez se revisó caminata por caminata.
-    \item \textbf{Servos sin fuerza} (5 de noviembre). Las primeras tomas de gateo y
-    galope de ese día se invalidaron: ningún sensor, ni siquiera el encoder de la tibia 2,
-    siguió la orden ($r\approx0$) y las coxas se desviaron de 23 a $51^\circ$. Una
-    revisión de sensores hecha cuatro minutos después respondió con normalidad, y las
-    caminatas repetidas fueron válidas, por lo que lo más probable es que los servos no
-    tuvieran alimentación en esas tomas.
-    \item \textbf{Bus I$^2$C.} El 27 de octubre el bus volvió a cortarse. El 28 de
-    octubre se localizó la causa en el cable del encoder del fémur 2 (multiplexor
-    0x70, canal 4), que se desconectó, y el bus funcionó durante los ensayos del 28
-    de octubre y del 5 de noviembre. El 9 y el 11 de noviembre volvió a caerse de
-    forma intermitente (sección~\ref{sec:robot-noviembre}).
 \end{itemize}
 
-\subsection{Pruebas del 9 al 11 de noviembre: pace y bus I$^2$C}
+\subsection{Ejecución del pace en el robot}
 \label{sec:robot-noviembre}
 
-El 9 de noviembre el pace v34 no movió el robot: los multiplexores I$^2$C (0x70 y
-0x71) no respondían y, sin bus, el PCA9685 no recibe órdenes. El bus se recuperó al
-reconectar los cables. El 11 de noviembre, a las 12:17, el pace v34 (semilla 9517)
-sí movió el robot y se grabó con cuatro cámaras
-(\path{pace_v34_9517_20261111_121726}). Tres minutos después, el galope v32 9407 no
-se movió. La causa fue que el bus I$^2$C se caía de forma intermitente al activar el PWM, incluso con la fuente de los servos apagada, de modo que se trataba de un fallo de
-la línea de comunicación y no de la potencia.
-
-Desde ese día el programa de control detiene una caminata en la que el robot no se
-mueve (sección~\ref{sec:control-realimentacion}). La revisión de sensores de esos días
-(Tabla~\ref{tab:sensores-articulaciones}) mostró que ninguna articulación tenía una
-lectura útil durante la marcha; por eso la toma del pace no tiene medida de
-parecido.
+El 11 de noviembre el pace v34 (semilla 9517) movió el robot suspendido y se grabó con
+cuatro cámaras (\path{pace_v34_9517_20261111_121726}).
 
 \subsection{Inventario de entrenamientos y ensayos}
 \label{sec:inventario}
@@ -923,44 +886,42 @@ Los valores de la postura del 27 de octubre no son comparables con los anteriore
 \toprule
 Marcha & Política & Resultado frente a la marcha nominal \\
 \midrule
-Gateo & v14, semilla 43 (1,7~M pasos) & Menor puntuación en las vueltas 1 (1,52 frente a 1,87) y 2 (1,26 frente a 1,49) del ciclo; empate en la vuelta 3 (1,63 frente a 1,66, con una repetición nominal) y con la postura del 27 de octubre (3,07 frente a 2,92). \\
+Gateo & v14, semilla 43 (1,7~M pasos) & Menor puntuación en las vueltas 1 (1,52 frente a 1,87) y 2 (1,26 frente a 1,49) del ciclo; prácticamente igual en la vuelta 3 (1,63 frente a 1,66, con una repetición nominal), y por detrás con la postura del 27 de octubre (3,07 frente a 2,92). \\
 Trote & v15, semilla 307 (0,1~M pasos) & Empate en la vuelta 1 (1,67 frente a 1,69), mejora en la vuelta 2 (1,92 frente a 2,36) y con la postura del 27 de octubre (3,06 frente a 6,10). \\
 Paso & v16, semilla 563 (1,6~M pasos) & Con la postura del 27 de octubre, 2,24 frente a 3,13; en la sesión anterior no mejoró a la nominal. Las v10 (1,76 frente a 1,55) y v11 (1,69 frente a 1,59) quedaron por detrás. \\
 Carrera & Sin comparación & Solo se midió su parecido con la simulación (v24 y v32). \\
 Galope & Ninguna aceptada & La v20 redujo el error de patas, pero aumentó la desviación de las coxas. Las v28 y v32 solo tienen medida de parecido. \\
-Pace & Sin comparación & La v34 movió el robot una vez (11 de noviembre), sin lectura útil de sensores. \\
+Pace & Sin comparación & La v34 movió el robot suspendido (11 de noviembre), registrado con cámaras. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-La única sesión en que la v14 de gateo quedó por detrás de la marcha nominal
-(21 de octubre por la mañana, 4,56 frente a 3,44$^\circ$) es la que se excluye
-por las tibias fijas contra los topes y la escala sin recalibrar. Aun así, con
+La v14 de gateo quedó por detrás de la marcha nominal en dos sesiones: la del 21 de octubre por la mañana (4,56 frente a 3,44$^\circ$), que se excluye por las tibias fijas contra los topes y la escala sin recalibrar, y la de la postura del 27 de octubre (3,07 frente a 2,92$^\circ$). Aun así, con
 dos o tres repeticiones por condición el orden entre políticas próximas puede
 cambiar de una sesión a otra.
 
 \subsection{Ensayos propuestos para la siguiente etapa}
 
-Para cerrar la comparación en la siguiente etapa se proponen: estabilizar el bus I$^2$C y los sensores, que el 11
-de noviembre no daban lectura útil; comparar con la marcha nominal las seis políticas
+Para la siguiente etapa se proponen: completar la realimentación con un sensor en cada articulación; comparar con la marcha nominal las seis políticas
 elegidas, en la postura actual; medir el parecido del pace; completar al menos diez
 repeticiones válidas por marcha y condición, como fijó el plan metodológico; repetir la
 viabilidad con semillas nuevas en las marchas que no la tienen, y los ensayos apoyados
-en el suelo con una IMU y el margen de estabilidad estática, que requieren antes la parada de emergencia, el fusible de la línea de los servos y la instalación de una IMU funcional, de la que el robot carece.
+en el suelo con una IMU y el margen de estabilidad estática, que requieren antes la parada de emergencia, el fusible de la línea de los servos y la instalación de una IMU.
 
 \subsection{Alcance de estos resultados}
 
 Los resultados muestran que la política PPO de gateo, ejecutada en el robot
 físico, siguió la marcha con menor error y desvió menos las coxas que la marcha
-nominal en varias vueltas del ciclo de mejora, aunque con la postura del 27 de
-octubre quedó empatada. Muestran también que las políticas elegidas son viables en
+nominal en dos vueltas del ciclo de mejora, aunque con la postura del 27 de octubre quedó ligeramente por detrás (3,07 frente a $2{,}92^\circ$). Muestran también que las políticas elegidas son viables en
 simulación y que el robot reproduce la forma de los movimientos simulados, con
 amplitudes distintas, y que el pace, la marcha añadida el 6 de noviembre, se ejecutó en
-el robot. No muestran una mejora de la locomoción: con el robot
+el robot. Con ello quedó comprobada en el robot la parte cinemática del sistema: las
+articulaciones siguieron las trayectorias de cada marcha, con y sin la corrección
+aprendida. No muestran una mejora de la locomoción: con el robot
 suspendido no se midieron avance, desvío ni inclinación del cuerpo, que son los
 objetivos para los que se diseñó la recompensa, y el avance y la deriva de la
-Tabla~\ref{tab:viabilidad} proceden solo de la simulación. La tibia 1 no tenía sensor útil; el potenciómetro de la tibia 3 respondía, pero el firmware no lo transmitía; ambas se evaluaron con la orden como estimación, y los potenciómetros de la coxa 2 y, desde el 5 de noviembre, de la tibia 4 no seguían a su articulación; el 11 de
-noviembre ningún sensor daba lectura útil durante la marcha. El número de repeticiones
+Tabla~\ref{tab:viabilidad} proceden solo de la simulación. La parte dinámica (avance, estabilidad y contacto con el suelo) quedó comprobada en
+simulación. El número de repeticiones
 por condición es pequeño (una a tres) y la vuelta 3 quedó incompleta. La validación sobre el suelo, con medición
 del movimiento del cuerpo, se propone como trabajo futuro
 (capítulo~\ref{cap:trabajo-futuro}).

@@ -3,6 +3,7 @@
 \usepackage{tikz}
 \usetikzlibrary{shapes,arrows,positioning,decorations.pathreplacing,babel}
 \usepackage{float}
+\usepackage[section]{placeins}
 \usepackage{graphicx}
 
 % Uniformidad: el texto dice «Tabla», así que los títulos y el índice también.
@@ -19,19 +20,19 @@
 \title{Diseño de un sistema de control para la locomoción y estabilización de
 un robot cuadrúpedo basado en aprendizaje por refuerzo}
 \group{GED}
-\authors{
+\authors{%
 \texorpdfstring{\href{mailto:david.diazc@usantotomas.edu.co}
-{DAVID ESTEBAN DÍAZ CASTRO}}{David Esteban Díaz Castro}
-\\[0.5cm]
+{DAVID ESTEBAN DÍAZ CASTRO}}{David Esteban Díaz Castro}%
+\texorpdfstring{\\[0.5cm]}{, }%
 \texorpdfstring{\href{mailto:davidfdiaz@usantotomas.edu.co}
-{DAVID FELIPE DÍAZ SUESCA}}{David Felipe Díaz Suesca}
+{DAVID FELIPE DÍAZ SUESCA}}{David Felipe Díaz Suesca}%
 }
 \director{M.Sc. Armando Mateus Rojas}
 \codirector{Ph.D. Billy Vladimir Toro Tovar\\[0.5cm]
 M.Sc. Carlos Javier Mojica Casallas}
 \addresses{\groupname\\\deptname\\\univname}
 \date{2026}
-\subject{Proyecto de grado II -- documento final en construcción}
+\subject{Proyecto de grado II -- Ingeniería Electrónica, Universidad Santo Tomás}
 \keywords{robot cuadrúpedo, locomoción, ROS 2, Gazebo, MuJoCo,
 aprendizaje por refuerzo, estabilidad}
 

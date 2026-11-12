@@ -56,7 +56,13 @@ pueden evaluarse mejoras aprendidas.
 El aprendizaje por refuerzo constituye una línea complementaria. Se ha
 observado que políticas entrenadas con objetivos relacionados con locomoción y
 consumo energético pueden producir comportamientos coordinados y diferentes
-patrones de marcha~\cite{heess2017emergence,fu2021energy}. No obstante, la
+patrones de marcha~\cite{heess2017emergence,fu2021energy}. En cuadrúpedos reales, los
+trabajos de los últimos años han llevado políticas entrenadas en simulación a terreno
+irregular mediante un currículo de terrenos y un estudiante que aprende de un
+maestro~\cite{lee2020challenging}, han incorporado una adaptación rápida a cambios del
+robot y del entorno a partir del historial de estados y acciones~\cite{kumar2021rma}, y
+han reducido el entrenamiento a minutos con miles de robots simulados en
+paralelo~\cite{rudin2022minutes}. No obstante, la
 transferencia al robot físico exige controlar el dominio de entrenamiento, las
 acciones permitidas, los retardos, la saturación de actuadores y los mecanismos
 de seguridad.
