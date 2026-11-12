@@ -5,6 +5,23 @@
 \usepackage{float}
 \usepackage[section]{placeins}
 \usepackage{graphicx}
+\usepackage{etoolbox}
+\usepackage{enumitem}
+% 13-nov-2026: listas, títulos de capítulo y párrafos más compactos.
+\setlist{itemsep=0.4ex,parsep=0pt,topsep=0.8ex}
+% Las figuras pueden compartir página con el texto en lugar de quedar solas.
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\makeatletter
+\patchcmd{\@makechapterhead}{\vspace*{50\p@}}{\vspace*{10\p@}}{}{}
+\patchcmd{\@makechapterhead}{\vskip 40\p@}{\vskip 20\p@}{}{}
+\patchcmd{\@makeschapterhead}{\vspace*{50\p@}}{\vspace*{10\p@}}{}{}
+\patchcmd{\@makeschapterhead}{\vskip 40\p@}{\vskip 20\p@}{}{}
+\makeatother
 
 % Uniformidad: el texto dice «Tabla», así que los títulos y el índice también.
 \addto\captionsspanish{\renewcommand{\tablename}{Tabla}\renewcommand{\listtablename}{Índice de tablas}}
@@ -38,7 +55,8 @@ M.Sc. Carlos Javier Mojica Casallas}
 aprendizaje por refuerzo, estabilidad}
 
 \maketitle
-\setstretch{1.3}
+\setstretch{1.15}
+\setlength{\parskip}{1.2ex plus0.4ex minus0.2ex}
 \fancyhead{}
 \rhead{\thepage}
 \lhead{}
