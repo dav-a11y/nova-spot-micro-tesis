@@ -52,7 +52,8 @@ arrow/.style={-latex,semithick}]
 \draw[arrow] (safety.north) -- (cmd.south);
 \end{tikzpicture}%
 }
-\caption{Arquitectura funcional implementada para generación, simulación,
+\caption[Arquitectura funcional implementada para generación, simulación,
+monitoreo, seguridad y registro de evidencia.]{Arquitectura funcional implementada para generación, simulación,
 monitoreo, seguridad y registro de evidencia. Fuente: elaboración propia.}
 \label{fig:arquitectura-software}
 \end{figure}
@@ -89,7 +90,10 @@ arrow/.style={-latex,semithick}]
 \draw[arrow] (ground) -- (sensors);
 \end{tikzpicture}%
 }
-\caption{Arquitectura de transición segura desde la plataforma computacional
+\caption[Arquitectura de transición segura desde la plataforma computacional
+verificada hasta la validación física sobre el suelo. Los bloques verdes se
+completaron (los ensayos suspendidos, con la interfaz de E/S); los
+discontinuos no se presentan como resultados terminados.]{Arquitectura de transición segura desde la plataforma computacional
 verificada hasta la validación física sobre el suelo. Los bloques verdes se
 completaron (los ensayos suspendidos, con la interfaz de E/S); los
 discontinuos no se presentan como resultados terminados. Fuente: elaboración propia.}
@@ -119,17 +123,24 @@ salto articular inferior a 0,20~rad. El aumento de altura temprana trasera hasta
 0,80 produjo una mejora temporal pequeña y se rechazó; valores desde 0,85
 excedieron el límite articular adoptado.
 
-\section{Marcha paso}
+\section{Perfiles comunes de Gazebo y MuJoCo}
+\label{sec:perfiles-simuladores}
 
 Para evitar que ambos simuladores usaran parámetros nominalmente equivalentes
 pero codificados por separado, se añadió
 \texttt{digital\_twin\_profiles.yaml}. Un generador produce el URDF y mundo SDF
-de Gazebo, el MJCF de MuJoCo y un manifiesto con hashes. Una auditoría rechaza
-el par si masa total, amortiguamiento, fricción o límite de esfuerzo no
-coinciden. Se generaron y auditaron los perfiles nominal, realista provisional
-y masa/fricción reducidas. Un complemento MuJoCo publicó pose corporal, IMU y
-contactos con los mismos tópicos, tipos y marcos consumidos en Gazebo, lo que
-permitió reutilizar métricas, comparación de contacto, margen y supervisor.
+de Gazebo, el MJCF de MuJoCo y un manifiesto con hashes. Los perfiles varían masa,
+inercia, amortiguamiento, fricción articular y del suelo, holgura, retardos, tensión y
+corriente; el límite del MG996R combina la envolvente de catálogo par--velocidad con una
+cota de corriente, y una capa ROS común aplica retardo, zona muerta y límite de cambio
+de referencia en ambos simuladores. Una auditoría rechaza el par si masa total,
+amortiguamiento, fricción o límite de esfuerzo no coinciden. Se generaron y auditaron
+los perfiles nominal, realista provisional y masa/fricción reducidas; sus valores son
+hipótesis hasta contrastarlos con el robot físico. Un complemento MuJoCo publicó pose
+corporal, IMU y contactos con los mismos tópicos, tipos y marcos consumidos en Gazebo, lo
+que permitió reutilizar métricas, comparación de contacto, margen y supervisor.
+
+\section{Marcha paso}
 
 Se implementó una marcha paso independiente con 32 referencias por ciclo,
 longitud de 16~mm, elevación de 8~mm y transferencia lateral de 4~mm. El orden
@@ -163,8 +174,7 @@ geométricas parciales como caracterización definitiva.
 \section{Contrato de corrección residual aprendida}
 \label{sec:contrato-residual}
 
-Se implementó una interfaz independiente del simulador para limitar una futura
-política de aprendizaje por refuerzo. La acción consta de doce correcciones
+Se implementó una interfaz independiente del simulador para limitar la política de aprendizaje por refuerzo. La acción consta de doce correcciones
 articulares acotadas a $\pm0{,}08$ rad, con variación máxima de $0{,}02$ rad por
 paso. La corrección se suma a la marcha nominal y vuelve a limitarse con la
 envolvente articular; no produce PWM ni puede anular el supervisor. La función

@@ -46,17 +46,18 @@ muerta, histéresis y saturación), pero no las masas, inercias ni la fricción,
 lo que el modelo sigue considerándose nominal computable y no un gemelo
 digital. El margen de estabilidad calculado en simulación no se presentó como
 medición física. El seguimiento articular real se midió con los sensores
-añadidos, salvo en dos tibias sin sensor operativo, que se estimaron con la
-orden.
+añadidos, salvo en las articulaciones sin sensor operativo (las tibias 1 y 3 y, desde el 5 de
+noviembre, la tibia 4), que se estimaron con la orden.
 
 La primera estrategia PPO, entrenada con el modelo nominal, no demostró la
 mejora requerida y no fue aceptada para transferencia. Las estrategias
 posteriores, entrenadas con el actuador identificado, sí se ejecutaron en el
-robot suspendido. La seguridad eléctrica y la alimentación (separación entre
-electrónica y servos) siguen abiertas para OE1. OE3 requiere demostrar estabilidad y continuidad del control aprendido
-en paso y gateo. OE4 exige completar la Prueba de Margen de Estabilidad Estática,
-la Prueba de Seguimiento de Posición Articular y la Prueba de Repetibilidad del
-Patrón de Marcha; la evidencia parcial en simulación no cierra su evaluación integral.
+robot suspendido. Para OE1, la seguridad eléctrica y la separación de la alimentación
+entre la electrónica y los servos quedan fuera del alcance de los ensayos realizados.
+Para OE3 y OE4, la estabilidad y la continuidad del control aprendido se evaluaron en
+simulación y con el robot suspendido; la Prueba de Margen de Estabilidad Estática
+requiere el robot apoyado, por lo que en el robot físico se aplicaron la Prueba de
+Seguimiento de Posición Articular y la Prueba de Repetibilidad del Patrón de Marcha.
 
 \section{Productos obtenidos y productos abiertos}
 
@@ -90,14 +91,14 @@ los límites articulares o el supervisor; no se optimizó el sistema energético
 ni se caracterizaron baterías; la operación se restringió a superficies planas
 y baja velocidad, sin velocidad máxima como requisito, y la transferencia al
 robot fue progresiva con parada de los servos independiente de la política.
-Hubo dos cambios respecto del plan. El anteproyecto excluía el trote como
-locomoción rápida; en la fase física se incorporó un trote lento de ciclo
+Respecto del plan hubo dos cambios. El primero se refiere a las marchas: el
+anteproyecto excluía el trote como locomoción rápida; en la fase física se incorporó un trote lento de ciclo
 1{,}0~s porque la marcha paso, con las coxas fijas, resultó en la práctica un
 gateo continuo (sección~\ref{sec:eleccion-marchas}). Por la misma razón se creó
 después el pace, que mueve a la vez las dos patas de un lado y sí es una marcha
-distinta del gateo; también se añadieron la carrera y el galope.
-Además, los cinco objetivos específicos iniciales se consolidaron en los
-cuatro del capítulo de objetivos.
+distinta del gateo; también se añadieron la carrera y el galope. El segundo es que
+los cinco objetivos específicos iniciales se consolidaron en los cuatro del capítulo
+de objetivos.
 
 La Tabla~\ref{tab:productos-anteproyecto} contrasta cada producto esperado con
 lo efectivamente obtenido.
@@ -105,7 +106,7 @@ lo efectivamente obtenido.
 \begin{table}[H]
 \centering
 \small
-\caption{Productos esperados en el anteproyecto y estado al cierre de esta versión. Fuente: elaboración propia a partir del anteproyecto y de los capítulos de resultados.}
+\caption[Productos esperados en el anteproyecto y estado al cierre de esta versión.]{Productos esperados en el anteproyecto y estado al cierre de esta versión. Fuente: elaboración propia a partir del anteproyecto y de los capítulos de resultados.}
 \label{tab:productos-anteproyecto}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.34\textwidth}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}}
 \toprule
@@ -113,7 +114,7 @@ lo efectivamente obtenido.
 \midrule
 Informe técnico final & Obtenido & Este documento y la bitácora de continuidad del repositorio. \\
 Modelos cinemático y dinámico formales con jacobianos & Obtenido & Capítulo~\ref{cap:modelo}; dinámica nominal sin identificación de masas e inercias. \\
-Arquitectura electrónica: diagramas, computador embebido, actuadores y sensores & Parcial & Esquema propuesto (anexo), Raspberry~Pi preparada, sensores articulares integrados; seguridad eléctrica y migración del bucle a la Raspberry~Pi abiertas. \\
+Arquitectura electrónica: diagramas, computador embebido, actuadores y sensores & Parcial & Ensayos con PC y Arduino Uno; esquema propuesto (anexo), Raspberry~Pi preparada y sensores articulares integrados; la seguridad eléctrica y la migración del bucle a la Raspberry~Pi quedan como trabajo futuro. \\
 Código fuente documentado de postura, marchas y política & Obtenido & Repositorio Git con controladores, entornos, entrenamiento y ejecución en el robot. \\
 Prototipo funcional con comparación con y sin capa aprendida & Parcial & Marchas y políticas ejecutadas y comparadas con el robot suspendido; la locomoción apoyada queda como trabajo futuro. \\
 Mecanismo de interacción humano--robot & Parcial & Panel gráfico de selección de marchas sobre ROS~2 en la Raspberry~Pi y vista de cámaras en vivo; sin interfaz integrada para la fase física. \\

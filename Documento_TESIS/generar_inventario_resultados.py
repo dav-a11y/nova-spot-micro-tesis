@@ -67,7 +67,8 @@ def fase_real():
         if not semillas:
             continue
         f = filas[marcha(c.name)]
-        f["campanas"].append(f"{c.name.removeprefix('ppo_').replace('_', ' ')} ({len(semillas)})")
+        nombre = c.name.removeprefix('ppo_').replace('_', ' ').replace('perdidas', 'pérdidas')
+        f["campanas"].append(f"{nombre} ({len(semillas)})")
         f["total"] += len(semillas)
         f["distintas"] += len({huella(d) for d in semillas})
         for d in semillas:

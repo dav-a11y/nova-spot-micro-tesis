@@ -20,8 +20,9 @@ centro de masa con el polígono de apoyo y conservar su evolución durante la
 marcha. La Prueba de Seguimiento de Posición Articular contrasta referencias
 con posiciones observadas, mediante errores por articulación. La Prueba de
 Repetibilidad del Patrón de Marcha compara ensayos independientes de una misma
-configuración. Hay herramientas y evidencia parcial en simulación; la aprobación
-de criterios y la validación integral permanecen pendientes. Las pruebas
+configuración. Las tres pruebas se aplicaron en simulación; en el robot suspendido se
+aplicaron las de seguimiento y repetibilidad, y la de margen estático requiere el robot
+apoyado (capítulo~\ref{cap:resultados}). Las pruebas
 provocadas del supervisor verifican su reacción y no sustituyen estas tres pruebas.
 
 \section{Plan metodológico del anteproyecto}
@@ -63,7 +64,8 @@ para el hardware (Figura~\ref{fig:metodologia_fases}).
 \draw[-latex, dashed] (f6.north) .. controls +(up:1.0cm) and +(down:1.0cm) .. (f3.south);
 \end{tikzpicture}%
 }
-\caption{Fases de desarrollo y ciclos de retroalimentación planteados en el
+\caption[Fases de desarrollo y ciclos de retroalimentación planteados en el
+anteproyecto.]{Fases de desarrollo y ciclos de retroalimentación planteados en el
 anteproyecto. Fuente: elaboración propia.}
 \label{fig:metodologia_fases}
 \end{figure}
@@ -72,7 +74,7 @@ La Tabla~\ref{tab:fases-plan-ejecucion} resume lo que cada fase preveía y cómo
 se ejecutó. La transferencia progresiva prevista (sin servos, servo individual,
 pata suspendida, cuatro patas suspendidas, postura con soporte, transferencia de
 peso, un paso, ciclo completo y marcha continua) se cumplió hasta las cuatro
-patas con el robot suspendido; los pasos con apoyo quedaron pendientes. La
+patas con el robot suspendido; los pasos con apoyo corresponden a la siguiente etapa. La
 validación preveía al menos diez ciclos válidos por marcha y condición, con
 margen de estabilidad estática, inclinación, desplazamiento, desviación lateral,
 longitud y tiempo de paso, repetibilidad y fallos; con el robot suspendido solo
@@ -84,7 +86,7 @@ potenciómetros y encoders.
 \begin{table}[H]
 \centering
 \small
-\caption{Fases del anteproyecto frente a la ejecución. Fuente: elaboración propia a partir del anteproyecto y de la bitácora \texttt{CONTINUIDAD.md}.}
+\caption[Fases del anteproyecto frente a la ejecución.]{Fases del anteproyecto frente a la ejecución. Fuente: elaboración propia a partir del anteproyecto y de la bitácora \texttt{CONTINUIDAD.md}.}
 \label{tab:fases-plan-ejecucion}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}}
 \toprule
@@ -92,8 +94,8 @@ potenciómetros y encoders.
 \midrule
 1. Caracterización & Ficha técnica, parámetros geométricos e inerciales, inventario y riesgos & Geometría medida y aplicada al modelo; masas parciales; inercias no identificadas. \\
 2. Modelado y simulación & Modelo validado y simulación de pie con referencias articulares & Cinemática, jacobianos y dinámica nominal; URDF/SDF con ROS~2 y Gazebo, MJCF en MuJoCo. \\
-3. Electrónica y seguridad & Diagramas, presupuesto energético, calibración y protocolos de encendido y emergencia & Calibración articular y esquema propuesto; fuente, fusible y parada de emergencia pendientes. \\
-4. Marcha nominal & Postura, paso y gateo sin aprendizaje como referencia & Gateo y paso en simulación y en el robot suspendido; trote añadido en la fase física. \\
+3. Electrónica y seguridad & Diagramas, presupuesto energético, calibración y protocolos de encendido y emergencia & Calibración articular y esquema propuesto; fuente, fusible y parada de emergencia por instalar. \\
+4. Marcha nominal & Postura, paso y gateo sin aprendizaje como referencia & Gateo y paso en simulación y en el robot suspendido; trote, carrera, galope y pace añadidos en la fase física. \\
 5. Aprendizaje por refuerzo & MDP, protocolo reproducible y política correctiva validada en simulación & PPO residual con aleatorización de dominio, semillas registradas y actuador identificado (capítulo~\ref{cap:ppo-fisico}). \\
 6. Transferencia & Marcha nominal y corregida ejecutadas con seguridad en el robot & Ejecutadas con el robot suspendido; topes del firmware y apagado de salidas. \\
 7. Validación comparativa & Comparación estadística con y sin capa aprendida & Repetibilidad y ciclo de mejora en suspensión; menos de diez repeticiones por condición. \\
@@ -125,14 +127,8 @@ parámetros de los actuadores físicos no se habían identificado. Después se m
 geometría de las patas y el actuador (capítulos~\ref{cap:plataforma-fisica}
 y~\ref{cap:ppo-fisico}); masas, inercias y fricción siguen sin identificarse.
 
-Como preparación para esa identificación se implementó una fuente única de
-perfiles que genera pares URDF/SDF--MJCF auditables. Los perfiles varían masa,
-inercia, amortiguamiento, fricción articular y del suelo, holgura, retardos,
-tensión y corriente. El límite del MG996R combina la envolvente de catálogo
-par--velocidad con una cota de corriente; una capa ROS común aplica retardo,
-zona muerta y límite de cambio de referencia en ambos simuladores. Estos
-perfiles aumentan fidelidad y comparabilidad, pero sus valores continúan siendo
-hipótesis hasta contrastarlos con el robot físico.
+Como preparación para esa identificación se implementó una fuente única de perfiles
+del modelo, común a Gazebo y MuJoCo (sección~\ref{sec:perfiles-simuladores}).
 
 \section{Protocolo de caracterización física}
 
@@ -201,11 +197,11 @@ deshabilitados por defecto hasta medir falsos positivos en campañas largas.
 
 La comparación prevista incluye, para gateo y marcha paso, cinco ensayos de 20
 ciclos con control nominal y cinco con la misma marcha más corrección aprendida.
-El ensayo es la unidad independiente; los ciclos no se tratarán como réplicas.
+El ensayo es la unidad independiente; los ciclos no se tratan como réplicas.
 Las semillas de entrenamiento se fijaron en 11, 23, 37, 53 y 71, y los
 escenarios de evaluación emparejada en 101, 202, 303, 404 y 505.
 
-Esta comparación, prevista sobre el suelo, no se ejecutó aún. En su lugar se
+Esta comparación, prevista sobre el suelo, no se ejecutó dentro de esta tesis. En su lugar se
 realizó una comparación con el robot suspendido, descrita en el
 capítulo~\ref{cap:plataforma-fisica}: varias repeticiones de 3~min por
 condición, en orden alternado, con comprobación de salud tras cada caminata. Las

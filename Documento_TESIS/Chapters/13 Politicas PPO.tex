@@ -42,7 +42,7 @@ referencia NovaSM3.
 
 \begin{table}[H]
 \centering
-\caption{Geometría medida del robot e incorporada al modelo de entrenamiento (\texttt{nova\_sm3\_real.xml}). La columna «modelo anterior» es la del modelo de referencia NovaSM3 usado en MuJoCo hasta el 19 de octubre. Fuente: medición directa en el robot y modelos \texttt{nova\_sm3.xml} y \texttt{nova\_sm3\_real.xml}.}
+\caption[Geometría medida del robot e incorporada al modelo de entrenamiento (\texttt{nova\_sm3\_real.xml}). La columna «modelo anterior» es la del modelo de referencia NovaSM3 usado en MuJoCo hasta el 19 de octubre.]{Geometría medida del robot e incorporada al modelo de entrenamiento (\texttt{nova\_sm3\_real.xml}). La columna «modelo anterior» es la del modelo de referencia NovaSM3 usado en MuJoCo hasta el 19 de octubre. Fuente: medición directa en el robot y modelos \texttt{nova\_sm3.xml} y \texttt{nova\_sm3\_real.xml}.}
 \label{tab:geometria-real}
 \small
 \begin{tabular}{lrr}
@@ -68,8 +68,7 @@ es una de las seis de la Tabla~\ref{tab:marchas-nominales}:
     izquierda, trasera derecha, delantera derecha, trasera izquierda, con una
     pausa entre fases.
     \item \textbf{Paso}: igual secuencia pero continua. Se dejó el 20 de octubre
-    porque, con las coxas fijas, resultaba un gateo continuo visualmente
-    indistinguible del gateo; se retomó el 22 de octubre (v16) con el actuador
+    porque, con las coxas fijas, resultaba visualmente indistinguible del gateo; se retomó el 22 de octubre (v16) con el actuador
     medido, aunque sigue pareciéndose al gateo (por eso se añadió el pace).
     \item \textbf{Trote}: patas diagonales a la vez, dos en el aire y dos apoyadas.
     \item \textbf{Carrera} (desde el 27 de octubre): también por pares diagonales,
@@ -97,7 +96,7 @@ cuatro); en las demás marchas quedan fijas en su posición de equilibrio.
 
 \begin{table}[H]
 \centering
-\caption{Parámetros de las marchas nominales actuales. Fuente: \texttt{metadata.json} de las políticas elegidas (\texttt{Experimentos/entrenamiento\_real\_20261016/ppo\_v10\_robot/}).}
+\caption[Parámetros de las marchas nominales actuales.]{Parámetros de las marchas nominales actuales. Fuente: \texttt{metadata.json} de las políticas elegidas (\texttt{Experimentos/entrenamiento\_real\_20261016/ppo\_v10\_robot/}).}
 \label{tab:marchas-nominales}
 \small
 \begin{tabular}{lrrrrrr}
@@ -134,7 +133,7 @@ siempre, y su marcha base se reajustó a los valores de la tabla
 La acción es un vector de 12 componentes, una por articulación. Las cuatro
 coxas están enmascaradas (corrección cero), por lo que la política corrige
 ocho articulaciones: los cuatro fémures y las cuatro tibias. La salida de la
-red se recorta a $[-1,1]$ y se escala a $\pm0{,}08$~rad ($\pm4{,}6^\circ$); la
+red se recorta a $[-1;\,1]$ y se escala a $\pm0{,}08$~rad ($\pm4{,}6^\circ$); la
 corrección aplicada no puede cambiar más de $0{,}02$~rad ($1{,}15^\circ$) por
 paso respecto a la anterior. Además, como el firmware del robot, la orden total
 no puede variar más de $3^\circ$ por paso y se recorta a los topes medidos de
@@ -174,7 +173,7 @@ coxas respecto a su orden (en grados). Además, al completar cada ciclo se resta
 $w_{\text{gc}}\,(\Delta\psi_{\text{ciclo}})^2$, con el giro del ciclo en grados,
 porque sin IMU la política no observa el rumbo y tendía a curvarse en caminatas
 largas. Los pesos de cada versión están en las
-tablas~\ref{tab:campanas-ppo} y~\ref{tab:campanas-ppo-2}.
+Tablas~\ref{tab:campanas-ppo} y~\ref{tab:campanas-ppo-2}.
 
 El término de suavidad (versión 11 en adelante) se añadió porque en el robot la
 primera PPO del paso daba correcciones más rápidas de lo que los servos podían
@@ -215,7 +214,7 @@ resume los hiperparámetros de las campañas desde la versión 10; en las versio
 
 \begin{table}[H]
 \centering
-\caption{Hiperparámetros de PPO en las campañas con el actuador real (versión 10 en adelante). Fuente: \texttt{Experimentos/entrenamiento\_real\_20261016/entrenar\_ppo\_real.py} y \texttt{metadata.json} de cada campaña.}
+\caption[Hiperparámetros de PPO en las campañas con el actuador real (versión 10 en adelante).]{Hiperparámetros de PPO en las campañas con el actuador real (versión 10 en adelante). Fuente: \texttt{Experimentos/entrenamiento\_real\_20261016/entrenar\_ppo\_real.py} y \texttt{metadata.json} de cada campaña.}
 \label{tab:hiperparametros-ppo}
 \small
 \begin{tabular}{lll}
@@ -246,13 +245,13 @@ Cada fila es una configuración entrenada con varias semillas independientes; la
 columna de pasos indica el máximo alcanzado (en las continuaciones, contando los
 pasos de la política de partida). Las semillas 11, 23, 37, 53 y 71 son las
 congeladas en el protocolo; las demás se añadieron para ampliar la muestra. Las
-tablas~\ref{tab:campanas-ppo} y~\ref{tab:campanas-ppo-2} dividen las campañas en
+Tablas~\ref{tab:campanas-ppo} y~\ref{tab:campanas-ppo-2} dividen las campañas en
 dos periodos. Las continuaciones parten de la mejor política de una campaña anterior y siguen
 entrenando con la configuración nueva.
 
 \begin{table}[H]
 \centering
-\caption{Campañas PPO con el actuador real, 16 a 22 de octubre de 2026. Fuente: \texttt{metadata.json}, \texttt{evaluacion.csv} y registros de cada semilla en \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
+\caption[Campañas PPO con el actuador real, 16 a 22 de octubre de 2026.]{Campañas PPO con el actuador real, 16 a 22 de octubre de 2026. Fuente: \texttt{metadata.json}, \texttt{evaluacion.csv} y registros de cada semilla en \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
 \label{tab:campanas-ppo}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -294,7 +293,12 @@ campañas.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{Resultados/ppo_curvas_semillas.png}
-\caption{Recompensa media por episodio durante el entrenamiento, una línea por
+\caption[Recompensa media por episodio durante el entrenamiento, una línea por
+semilla, en tres campañas: gateo v14 (continuación desde copias de 0,9~M pasos),
+trote v15 (la semilla 19 continúa una política previa hasta 5~M pasos) y primer
+trote (8 semillas desde cero). Cada panel tiene su propia escala vertical, porque
+los pesos de la recompensa difieren entre campañas. Curvas suavizadas con una
+media móvil de 15 puntos.]{Recompensa media por episodio durante el entrenamiento, una línea por
 semilla, en tres campañas: gateo v14 (continuación desde copias de 0,9~M pasos),
 trote v15 (la semilla 19 continúa una política previa hasta 5~M pasos) y primer
 trote (8 semillas desde cero). Cada panel tiene su propia escala vertical, porque
@@ -312,7 +316,7 @@ peso de avance $w_{\text{av}}$ y, en el galope, $w_{\text{lat}}=30$.
 
 \begin{table}[H]
 \centering
-\caption{Campañas PPO con el actuador real, 26 de octubre a 6 de noviembre de 2026. Fuente: \texttt{metadata.json}, colas de entrenamiento (\texttt{cola\_v*.sh}) y archivos \texttt{viabilidad\_*.txt} de \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
+\caption[Campañas PPO con el actuador real, 26 de octubre a 6 de noviembre de 2026.]{Campañas PPO con el actuador real, 26 de octubre a 6 de noviembre de 2026. Fuente: \texttt{metadata.json}, colas de entrenamiento (\texttt{cola\_v*.sh}) y archivos \texttt{viabilidad\_*.txt} de \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
 \label{tab:campanas-ppo-2}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -370,7 +374,7 @@ siguen superando a los premios en todas las marchas.
 
 \begin{table}[H]
 \centering
-\caption{Principales términos de la recompensa por episodio al final del entrenamiento (media del último 10~\% de los episodios, en puntos). Fuente: \texttt{terminos.csv} de la campaña v31 (\texttt{Experimentos/entrenamiento\_real\_20261016/ppo\_v31\_*/}).}
+\caption[Principales términos de la recompensa por episodio al final del entrenamiento (media del último 10~\% de los episodios, en puntos).]{Principales términos de la recompensa por episodio al final del entrenamiento (media del último 10~\% de los episodios, en puntos). Fuente: \texttt{terminos.csv} de la campaña v31 (\texttt{Experimentos/entrenamiento\_real\_20261016/ppo\_v31\_*/}).}
 \label{tab:terminos-recompensa}
 \small
 \begin{tabular}{lrrrrr}
@@ -410,7 +414,7 @@ El criterio es una convención de este trabajo, y los puntos obtenidos correspon
 
 \begin{table}[H]
 \centering
-\caption{Punto de convergencia de la recompensa y evolución de la recompensa, el castigo y el ruido por episodio (desviación típica del primer y del último 10~\% de los episodios; recompensa y castigo inicial: primer 1~\%). Fuente: \texttt{graficas\_convergencia.py} sobre \texttt{terminos.csv} y \texttt{progress.csv} de la campaña v31.}
+\caption[Punto de convergencia de la recompensa y evolución de la recompensa, el castigo y el ruido por episodio (desviación típica del primer y del último 10~\% de los episodios; recompensa y castigo inicial: primer 1~\%).]{Punto de convergencia de la recompensa y evolución de la recompensa, el castigo y el ruido por episodio (desviación típica del primer y del último 10~\% de los episodios; recompensa y castigo inicial: primer 1~\%). Fuente: \texttt{graficas\_convergencia.py} sobre \texttt{terminos.csv} y \texttt{progress.csv} de la campaña v31.}
 \label{tab:convergencia-marchas}
 \small
 \begin{tabular}{lrrrrr}
@@ -437,6 +441,21 @@ gateo y el paso convergen antes de 1~M de pasos, la carrera hacia 1,2~M y el tro
 casi el final (su curva solo queda dentro de la banda a partir de 4,8~M), y es la marcha que conserva más ruido al final; también es la única con caídas durante el
 entrenamiento (7 en 14\,010 episodios).
 
+Por término, el giro por ciclo y la brusquedad son los castigos que más disminuyen. El
+castigo de las coxas baja menos en las cuatro primeras marchas, y en el galope prácticamente no
+cambia. La política no comanda las coxas: solo influye en ellas de forma indirecta,
+a través de las sacudidas del cuerpo.
+
+La convergencia indica que la recompensa dejó de mejorar, no que la marcha sea
+mejor para el objetivo de avanzar. El avance por episodio \emph{disminuyó} durante el
+entrenamiento en todas las marchas: de 0,74 a 0,60~m en el gateo, de 0,67 a 0,51~m en el
+paso, de 0,73 a 0,62~m en el trote, de 0,58 a 0,27~m en la carrera y de 0,57 a 0,15~m en el
+galope (primer 1~\% frente a último 10~\% de los episodios). El peso del avance es pequeño frente
+al de los castigos, de modo que la política aprende a moverse con más suavidad y con
+menos desvío a costa de avanzar menos. Este resultado es coherente con el hecho de que la mejor copia
+de una campaña no siempre sea la última, y justifica la selección que se describe a
+continuación.
+
 El pace (campaña v34) se analizó con un criterio algo distinto, porque sus curvas son
 más ruidosas: la banda es la mayor entre el $\pm5$~\% del recorrido y la oscilación de
 la tendencia en el último 20~\%, y además la recta ajustada al último 30~\% no debe
@@ -453,62 +472,47 @@ para las cinco marchas. Las gráficas de la sustentación usan otra campaña y o
 criterio; sus diferencias se explican en el
 Anexo~\ref{sec:anexo-graficas-sustentacion}.
 
-Por término, el giro por ciclo y la brusquedad son los castigos que más disminuyen. El
-castigo de las coxas baja menos en las cuatro primeras marchas, y en el galope prácticamente no
-cambia. La política no comanda las coxas: solo influye en ellas de forma indirecta,
-a través de las sacudidas del cuerpo.
-
-La convergencia indica que la recompensa dejó de mejorar, no que la marcha sea
-mejor para el objetivo de avanzar. El avance por episodio \emph{disminuyó} durante el
-entrenamiento en todas las marchas: de 0,74 a 0,60~m en el gateo, de 0,67 a 0,51~m en el
-paso, de 0,73 a 0,62~m en el trote, de 0,58 a 0,27~m en la carrera y de 0,57 a 0,15~m en el
-galope (primer 1~\% frente a último 10~\% de los episodios). El peso del avance es pequeño frente
-al de los castigos, de modo que la política aprende a moverse con más suavidad y con
-menos desvío a costa de avanzar menos. Este resultado es coherente con el hecho de que la mejor copia
-de una campaña no siempre sea la última, y justifica la selección que se describe a
-continuación.
-
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{Resultados/ppo_convergencia_gateo.png}
-\caption{Convergencia del entrenamiento. Gateo (semilla 4009, 3~M de pasos). Tono claro: valor de cada episodio; tono oscuro: media móvil de 100 episodios; línea discontinua: punto de convergencia. Ejes verticales recortados al percentil 0,5--99,5. Fuente: \texttt{graficas\_convergencia.py}, campaña v31.}
+\caption[Convergencia del entrenamiento. Gateo (semilla 4009, 3~M de pasos). Tono claro: valor de cada episodio; tono oscuro: media móvil de 100 episodios; línea discontinua: punto de convergencia. Ejes verticales recortados al percentil 0,5--99,5.]{Convergencia del entrenamiento. Gateo (semilla 4009, 3~M de pasos). Tono claro: valor de cada episodio; tono oscuro: media móvil de 100 episodios; línea discontinua: punto de convergencia. Ejes verticales recortados al percentil 0,5--99,5. Fuente: \texttt{graficas\_convergencia.py}, campaña v31.}
 \label{fig:convergencia-gateo}
 \end{figure}
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{Resultados/ppo_convergencia_paso.png}
-\caption{Convergencia del entrenamiento. Paso (semilla 4109, 3~M de pasos). Tono claro: valor de cada episodio; tono oscuro: media móvil de 100 episodios; línea discontinua: punto de convergencia. Ejes verticales recortados al percentil 0,5--99,5. Fuente: \texttt{graficas\_convergencia.py}, campaña v31.}
+\caption[Convergencia del entrenamiento. Paso (semilla 4109, 3~M de pasos). Tono claro: valor de cada episodio; tono oscuro: media móvil de 100 episodios; línea discontinua: punto de convergencia. Ejes verticales recortados al percentil 0,5--99,5.]{Convergencia del entrenamiento. Paso (semilla 4109, 3~M de pasos). Tono claro: valor de cada episodio; tono oscuro: media móvil de 100 episodios; línea discontinua: punto de convergencia. Ejes verticales recortados al percentil 0,5--99,5. Fuente: \texttt{graficas\_convergencia.py}, campaña v31.}
 \label{fig:convergencia-paso}
 \end{figure}
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{Resultados/ppo_convergencia_carrera.png}
-\caption{Convergencia del entrenamiento. Carrera (semilla 4309, 3~M de pasos). Tono claro: valor de cada episodio; tono oscuro: media móvil de 100 episodios; línea discontinua: punto de convergencia. Ejes verticales recortados al percentil 0,5--99,5. Fuente: \texttt{graficas\_convergencia.py}, campaña v31.}
+\caption[Convergencia del entrenamiento. Carrera (semilla 4309, 3~M de pasos). Tono claro: valor de cada episodio; tono oscuro: media móvil de 100 episodios; línea discontinua: punto de convergencia. Ejes verticales recortados al percentil 0,5--99,5.]{Convergencia del entrenamiento. Carrera (semilla 4309, 3~M de pasos). Tono claro: valor de cada episodio; tono oscuro: media móvil de 100 episodios; línea discontinua: punto de convergencia. Ejes verticales recortados al percentil 0,5--99,5. Fuente: \texttt{graficas\_convergencia.py}, campaña v31.}
 \label{fig:convergencia-carrera}
 \end{figure}
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{Resultados/ppo_convergencia_trote.png}
-\caption{Convergencia del entrenamiento. Trote (semilla 4207, 3~M de pasos). Tono claro: valor de cada episodio; tono oscuro: media móvil de 100 episodios; línea discontinua: punto de convergencia. Ejes verticales recortados al percentil 0,5--99,5. Fuente: \texttt{graficas\_convergencia.py}, campaña v31.}
+\caption[Convergencia del entrenamiento. Trote (semilla 4207, 3~M de pasos). Tono claro: valor de cada episodio; tono oscuro: media móvil de 100 episodios; línea discontinua: punto de convergencia. Ejes verticales recortados al percentil 0,5--99,5.]{Convergencia del entrenamiento. Trote (semilla 4207, 3~M de pasos). Tono claro: valor de cada episodio; tono oscuro: media móvil de 100 episodios; línea discontinua: punto de convergencia. Ejes verticales recortados al percentil 0,5--99,5. Fuente: \texttt{graficas\_convergencia.py}, campaña v31.}
 \label{fig:convergencia-trote}
 \end{figure}
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{Resultados/ppo_convergencia_galope.png}
-\caption{Convergencia del entrenamiento. Galope (semilla 6403, 5~M de pasos). Tono claro: valor de cada episodio; tono oscuro: media móvil de 100 episodios. Sin línea discontinua, porque no converge con el criterio usado. Ejes verticales recortados al percentil 0,5--99,5. Fuente: \texttt{graficas\_convergencia.py}, campaña v31.}
+\caption[Convergencia del entrenamiento. Galope (semilla 6403, 5~M de pasos). Tono claro: valor de cada episodio; tono oscuro: media móvil de 100 episodios. Sin línea discontinua, porque no converge con el criterio usado. Ejes verticales recortados al percentil 0,5--99,5.]{Convergencia del entrenamiento. Galope (semilla 6403, 5~M de pasos). Tono claro: valor de cada episodio; tono oscuro: media móvil de 100 episodios. Sin línea discontinua, porque no converge con el criterio usado. Ejes verticales recortados al percentil 0,5--99,5. Fuente: \texttt{graficas\_convergencia.py}, campaña v31.}
 \label{fig:convergencia-galope}
 \end{figure}
 
 \section{Selección de copias}
 
-Cada campaña deja una copia de la política cada $10^5$ pasos. La recompensa de
+Cada campaña deja una copia de la política cada $10^5$ pasos (cada $2{,}5\cdot10^4$ en las campañas cortas del galope). La recompensa de
 entrenamiento no basta para elegir entre ellas, porque los episodios son cortos
 (6 ciclos) y sus valores dependen de los pesos de cada versión. Por eso todas
-las copias se evalúan con el script \path{seleccionar_copias.py} en caminatas
+las copias se evalúan con el programa \path{seleccionar_copias.py} en caminatas
 simuladas largas de 60 ciclos ($\approx$3~min), con dos semillas de evaluación
 (901 y 902) y en las mismas condiciones que la marcha nominal. Una copia es
 \emph{válida} si avanza más que la marcha nominal, no se desvía más del límite
@@ -548,7 +552,7 @@ están en la sección~\ref{sec:viabilidad-resultados}.
 \label{sec:control-realimentacion}
 
 En el robot, la política se ejecuta con el programa de control
-\path{ejecutar_politica_robot.py} (en el PC durante los ensayos de octubre). En cada paso de 30~ms el programa calcula la
+\path{ejecutar_politica_robot.py} (en el PC durante todos los ensayos). En cada paso de 30~ms el programa calcula la
 referencia nominal, construye la observación con los sensores, evalúa la red
 (media de la gaussiana, sin muestreo), aplica las saturaciones, convierte los
 ángulos del modelo a grados de servo con la calibración de cada articulación y
@@ -573,7 +577,7 @@ análisis posterior.
 
 \begin{table}[H]
 \centering
-\caption{Fuentes de realimentación por articulación según la revisión del 28 de octubre de 2026. En las revisiones del 9 y del 11 de noviembre ninguna articulación tuvo lectura útil. Fuente: \texttt{sensores\_robot.json} y revisiones de sensores de \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
+\caption[Fuentes de realimentación por articulación según la revisión del 28 de octubre de 2026. En las revisiones del 9 y del 11 de noviembre ninguna articulación tuvo lectura útil.]{Fuentes de realimentación por articulación según la revisión del 28 de octubre de 2026. En las revisiones del 9 y del 11 de noviembre ninguna articulación tuvo lectura útil. Fuente: \texttt{sensores\_robot.json} y revisiones de sensores de \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
 \label{tab:sensores-articulaciones}
 \footnotesize
 \begin{tabular}{llll}
@@ -587,7 +591,7 @@ Fémur 4 (trasera izquierda) & potenciómetro C6 & encoder ENC\_F4 & operativo h
 Tibia 1 & --- & --- & sin sensor: orden retrasada \\
 Tibia 2 & encoder ENC\_T2 (0x70/3) & --- & operativo hasta el 5-nov \\
 Tibia 3 & potenciómetro C12 & --- & responde, sin transmitir: orden retrasada \\
-Tibia 4 & potenciómetro C10 & --- & operativo hasta el 5-nov \\
+Tibia 4 & potenciómetro C10 & --- & dejó de seguir al servo el 5-nov \\
 \bottomrule
 \end{tabular}
 \end{table}

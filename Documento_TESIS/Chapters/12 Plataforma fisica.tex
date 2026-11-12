@@ -24,7 +24,7 @@ de la electrónica de control.
 La arquitectura objetivo tiene como controlador embebido una Raspberry~Pi~4 con
 Ubuntu~22.04 y ROS~2, que se preparó y verificó en septiembre (comunicación DDS, bus
 I$^2$C y pruebas progresivas del PCA9685 en la dirección 0x40). Se usó el PC por
-comodidad de depuración y porque la Raspberry necesita hardware que aún falta
+comodidad de depuración y porque la Raspberry necesita hardware que no estaba disponible durante los ensayos
 (sección~\ref{sec:config-ensayos}).
 
 \begin{figure}[H]
@@ -55,7 +55,7 @@ arrow/.style={-latex,semithick}]
 \draw[arrow] (mux) -- (io);
 \draw[arrow] (cam) -- (pc);
 \end{tikzpicture}}
-\caption{Arquitectura física de control y medición con la que se hicieron los ensayos. En la arquitectura objetivo, el PC se sustituye por una Raspberry~Pi~4. Fuente: elaboración propia.}
+\caption[Arquitectura física de control y medición con la que se hicieron los ensayos. En la arquitectura objetivo, el PC se sustituye por una Raspberry~Pi~4.]{Arquitectura física de control y medición con la que se hicieron los ensayos. En la arquitectura objetivo, el PC se sustituye por una Raspberry~Pi~4. Fuente: elaboración propia.}
 \label{fig:arquitectura-fisica}
 \end{figure}
 
@@ -85,7 +85,7 @@ de octubre, también en el programa de control.
 
 \begin{table}[H]
 \centering
-\caption{Canales, posición base y topes de cada articulación (grados de servo), 5 de noviembre de 2026. Fuente: firmware \texttt{movimiento\_suspendido\_11\_servos.ino} y \texttt{ejecutar\_politica\_robot.py}.}
+\caption[Canales, posición base y topes de cada articulación (grados de servo), 5 de noviembre de 2026.]{Canales, posición base y topes de cada articulación (grados de servo), 5 de noviembre de 2026. Fuente: firmware \texttt{movimiento\_suspendido\_11\_servos.ino} y \texttt{ejecutar\_politica\_robot.py}.}
 \label{tab:mapa-articulaciones}
 \small
 \begin{tabular}{llrrr}
@@ -114,7 +114,7 @@ de las tibias 2 y 4 son las de la postura de trabajo del 27 de octubre, y las ba
 las coxas 2 y 3 se ajustaron por inspección visual, porque se veían caídas o subidas. La tibia
 1 y la tibia 3 se apoyan a $40^\circ$ y $82^\circ$ mediante desviaciones sobre su base. El
 5 de noviembre el tope mínimo de la tibia 1 bajó de $18^\circ$ a $12^\circ$, tras verificar
-visualmente que la pata no chocaba, para que tuviera más recorrido al levantar la pata.
+visualmente que la pata no chocaba, para darle más recorrido al levantarla.
 
 Las coxas permanecen fijas en su posición de equilibrio durante las
 marchas, salvo las traseras en el galope y las cuatro en el pace (modo \texttt{+} del
@@ -217,8 +217,8 @@ encontrados y su solución fueron:
     \item \textbf{Bus I$^2$C de la interfaz} (19 y 20 de octubre): un cable de SDA
     suelto; SDA y SCL invertidos en el PCA9685; un multiplexor TCA9548A sin
     alimentación que unía las dos líneas; y SDA conectada a masa a $0{,}10$~V,
-    que se liberó al reajustar los cables. Varios encoders de las tibias se
-    sospecharon de cortocircuitar SDA con el movimiento.
+    que se liberó al reajustar los cables. Se sospechó que varios encoders de las tibias
+    cortocircuitaban SDA con el movimiento.
     \item \textbf{Masa común degradada} (20 de octubre): con los servos activos
     todos los potenciómetros saltaban cientos de cuentas a la vez. Tras reforzar
     la masa entre servos y electrónica de control, el desplazamiento común máximo bajó de 478 a
@@ -330,7 +330,11 @@ cuatro de las cámaras durante una prueba en la que cada pata se mueve sola.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{Resultados/camaras_identificacion_patas.jpg}
-\caption{Identificación de las piezas de cada pata por color y movimiento en
+\caption[Identificación de las piezas de cada pata por color y movimiento en
+cuatro cámaras (21 de octubre de 2026). Cada punto marca el centro medio de una
+mancha seguida durante la prueba, con su pata (P1 a P4) y su pieza; «?» indica
+una mancha que no se pudo asignar a una pata con suficiente confianza (por
+ejemplo, la carcasa amarilla o reflejos).]{Identificación de las piezas de cada pata por color y movimiento en
 cuatro cámaras (21 de octubre de 2026). Cada punto marca el centro medio de una
 mancha seguida durante la prueba, con su pata (P1 a P4) y su pieza; «?» indica
 una mancha que no se pudo asignar a una pata con suficiente confianza (por
@@ -365,6 +369,6 @@ Los ensayos siguen el programa \path{protocolo_repetibilidad.py}:
 Todas las caminatas se catalogan con su fecha, condición, diagnóstico y estado,
 lo que permite reconstruir cualquier resultado a partir de los registros
 originales. Los videos, comprimidos, se conservan en un disco externo; los datos de
-sensores y los análisis, también en el PC. Las comparaciones robot--simulación del 28
-de octubre usaron además tomas más cortas, de 60~s
+sensores y los análisis, también en el PC. Las comparaciones robot--simulación del 28 de octubre y del 5 de noviembre usaron además
+tomas más cortas, de 60~s
 (sección~\ref{sec:parecido-sim-real}).

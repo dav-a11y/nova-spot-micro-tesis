@@ -60,9 +60,13 @@ $[l_c;\,l_f;\,l_t]=[0{,}090;\,0{,}105;\,0{,}132]$ m, la pata delantera izquierda
 
 \begin{equation}
 {}^{H_{FL}}\mathbf p_{FL}=
-\begin{bmatrix}0,0110095&0,1111545&-0,2063360\end{bmatrix}^{\mathsf T}\text{ m}.
+\begin{bmatrix}0{,}0110095&0{,}1111545&-0{,}2063360\end{bmatrix}^{\mathsf T}\text{ m}.
 \label{eq:nova-fk-example}
 \end{equation}
+
+
+La postura nominal de este ejemplo es la posición neutral usada para construir las
+trayectorias cartesianas nominales.
 
 Las longitudes de este ejemplo solo sirven para comprobar las ecuaciones a mano. En el
 trabajo se usaron tres juegos de medidas, cada uno en un modelo distinto:
@@ -76,10 +80,6 @@ trabajo se usaron tres juegos de medidas, cada uno en un modelo distinto:
     entrenamiento PPO desde el 20 de octubre, toma las medidas del robot: 35, 108 y
     155~mm (Tabla~\ref{tab:geometria-real}).
 \end{itemize}
-
-Este punto fue la posición neutral usada para construir las trayectorias
-cartesianas nominales. Su coincidencia con el código no convirtió las
-longitudes nominales en mediciones físicas.
 
 \section{Cinemática inversa y dominio}
 
@@ -152,7 +152,9 @@ espacio libre de colisiones ni una envolvente físicamente calibrada.
 \begin{figure}[p]
 \centering
 \includegraphics[width=0.98\textwidth]{Resultados/workspace_singularidades.png}
-\caption{Workspace cinemático, localización de configuraciones próximas a
+\caption[Espacio de trabajo cinemático, localización de configuraciones próximas a
+singularidad y distribución del número de condición del jacobiano para una
+pata izquierda.]{Espacio de trabajo cinemático, localización de configuraciones próximas a
 singularidad y distribución del número de condición del jacobiano para una
 pata izquierda. Fuente: elaboración propia.}
 \label{fig:workspace-singularidades}
@@ -207,6 +209,18 @@ resto del documento) declara 9,4~kgf$\cdot$cm y 0,19~s/60 grados a 4,8~V, y
 11~kgf$\cdot$cm y 0,15~s/60 grados a 6,0~V. El modelo
 interpola entre esos dos puntos mediante una envolvente nominal lineal de
 par--velocidad:
+\begin{equation}
+|\tau_{\max}(\omega,V)|=\tau_{\mathrm{stall}}(V)
+\max\left(0;\,1-\frac{|\omega|}{\omega_0(V)}\right).
+\label{eq:nova-actuator}
+\end{equation}
+
+El par de bloqueo de catálogo no se interpretó como par continuo seguro. La
+misma ficha contradice el rango angular al anunciar 360 grados y describir un
+giro de 60 grados, y no publica corriente. Por ello no se cambió el modelo a
+rotación continua y los límites eléctricos siguen siendo provisionales. Cada
+servo requiere medición individual de centro, extremos, sentido, corriente,
+velocidad, temperatura y respuesta bajo carga.
 
 Las velocidades de las referencias nominales se obtuvieron por diferencias
 finitas hacia adelante entre muestras consecutivas, incluido el cierre del
@@ -221,24 +235,13 @@ capítulo de resultados, los máximos son 1,017 y 0,406~rad/s.
 \begin{figure}[p]
 \centering
 \includegraphics[width=0.95\textwidth]{Resultados/velocidades_articulares.png}
-\caption{Envolventes de velocidad de coxa, fémur y tibia, y máximo entre las
+\caption[Envolventes de velocidad de coxa, fémur y tibia, y máximo entre las
+doce articulaciones, para las referencias nominales de gateo y paso. La línea
+discontinua indica el límite provisional del URDF.]{Envolventes de velocidad de coxa, fémur y tibia, y máximo entre las
 doce articulaciones, para las referencias nominales de gateo y paso. La línea
 discontinua indica el límite provisional del URDF. Fuente: elaboración propia con \texttt{Experimentos/generar\_graficas\_cinematica.py}, a partir de las referencias nominales del generador de marchas.}
 \label{fig:velocidades-articulares}
 \end{figure}
-
-\begin{equation}
-|\tau_{\max}(\omega,V)|=\tau_{\mathrm{stall}}(V)
-\max\left(0,1-\frac{|\omega|}{\omega_0(V)}\right).
-\label{eq:nova-actuator}
-\end{equation}
-
-El par de bloqueo de catálogo no se interpretó como par continuo seguro. La
-misma ficha contradice el rango angular al anunciar 360 grados y describir un
-giro de 60 grados, y no publica corriente. Por ello no se cambió el modelo a
-rotación continua y los límites eléctricos siguen siendo provisionales. Cada
-servo requiere medición individual de centro, extremos, sentido, corriente,
-velocidad, temperatura y respuesta bajo carga.
 
 Para el contacto unilateral se emplearon las condiciones
 
@@ -265,7 +268,7 @@ d_j=\frac{e_{x,j}(c_y-p_{y,j})-e_{y,j}(c_x-p_{x,j})}
 
 Un margen $m_s>0$ indicó que la proyección del centro de masa estaba dentro del
 polígono. En postura nominal con cuatro apoyos se obtuvo
-$m_s=0,073126$ m. Durante la marcha, el cálculo utilizó contactos medidos y se
+$m_s=0{,}073126$ m. Durante la marcha, el cálculo utilizó contactos medidos y se
 declaró no disponible con menos de tres puntos no colineales.
 
 \section{Trazabilidad y estado de validez}
@@ -275,7 +278,7 @@ implementación y comprobación.
 
 \begin{table}[H]
 \centering
-\caption{Trazabilidad resumida del modelo matemático implementado. Fuente: elaboración propia a partir del código de \texttt{src/nova\_gait\_controller}.}
+\caption[Trazabilidad resumida del modelo matemático implementado.]{Trazabilidad resumida del modelo matemático implementado. Fuente: elaboración propia a partir del código de \texttt{src/nova\_gait\_controller}.}
 \label{tab:model-traceability}
 \footnotesize
 \begin{tabular}{>{\raggedright\arraybackslash}p{2.3cm}

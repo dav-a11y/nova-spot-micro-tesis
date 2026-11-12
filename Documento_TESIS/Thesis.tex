@@ -5,6 +5,12 @@
 \usepackage{float}
 \usepackage{graphicx}
 
+% Uniformidad: el texto dice «Tabla», así que los títulos y el índice también.
+\addto\captionsspanish{\renewcommand{\tablename}{Tabla}\renewcommand{\listtablename}{Índice de tablas}}
+% Ancho del número en el índice: evita que 14.10.10 se monte sobre el título.
+\makeatletter
+\renewcommand*\l@subsection{\@dottedtocline{2}{1.5em}{3.4em}}
+\makeatother
 \begin{document}
 
 \frontmatter
