@@ -2939,6 +2939,6 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
   movimiento: de 193 caminatas, 188 sin detención y 5 detenidas (`informes/VALIDACION_VIGILANCIA_MOVIMIENTO.md`).
 - La gráfica del pace v34 9517 se rehízo con las cuatro líneas en el mismo punto (1,1 M pasos, episodio 2 511,
   época 5 360). Las diapositivas 15 y 16 de la sustentación ya no presentan la Raspberry como controlador.
-- Un solo PDF de la tesis: `Documento_TESIS/Tesis_Nova_Spot_Micro.pdf` (lo genera `compilar.sh`); en el
-  Escritorio hay un acceso directo a él. Se borraron las copias antiguas (22-oct, 5-nov, preliminar y la del
+- Un solo PDF de la tesis: `Documento_TESIS/Tesis_Nova_Spot_Micro.pdf` (lo genera `compilar.sh`); no hay
+  copias ni accesos directos en el Escritorio. Se borraron las copias antiguas (22-oct, 5-nov, preliminar y la del
   Escritorio).
