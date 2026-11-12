@@ -55,7 +55,7 @@ arrow/.style={-latex,semithick}]
 \draw[arrow] (mux) -- (io);
 \draw[arrow] (cam) -- (pc);
 \end{tikzpicture}}
-\caption{Arquitectura física de control y medición con la que se hicieron los ensayos. En la arquitectura objetivo, el PC se sustituye por una Raspberry~Pi~4.}
+\caption{Arquitectura física de control y medición con la que se hicieron los ensayos. En la arquitectura objetivo, el PC se sustituye por una Raspberry~Pi~4. Fuente: elaboración propia.}
 \label{fig:arquitectura-fisica}
 \end{figure}
 
@@ -85,7 +85,7 @@ de octubre, también en el programa de control.
 
 \begin{table}[H]
 \centering
-\caption{Canales, posición base y topes de cada articulación (grados de servo), 5 de noviembre de 2026.}
+\caption{Canales, posición base y topes de cada articulación (grados de servo), 5 de noviembre de 2026. Fuente: firmware \texttt{movimiento\_suspendido\_11\_servos.ino} y \texttt{ejecutar\_politica\_robot.py}.}
 \label{tab:mapa-articulaciones}
 \small
 \begin{tabular}{llrrr}
@@ -157,6 +157,7 @@ primer multiplexor I$^2$C. Además, un servicio del sistema del PC de control en
 \texttt{x} al apagarse el equipo, para no dejar servos activos.
 
 \section{Bucle de control}
+\label{sec:bucle-control}
 
 El programa de control (\path{ejecutar_politica_robot.py}) repite cada 30~ms: cálculo de la
 fase y de la referencia nominal; lectura de los sensores de la respuesta
@@ -166,8 +167,8 @@ con la hora, la fase, las órdenes, la referencia nominal, todas las lecturas y 
 corrección aplicada. El periodo real medido es de 33~ms. Cada caminata guarda
 también su configuración completa (marcha, amplitudes, apertura, política y
 calibración) para poder reproducirla. Desde el 11 de noviembre el programa detiene la
-caminata si el robot no se mueve aunque la orden cambie (vigilancia descrita en el
-capítulo~\ref{cap:ppo-fisico}).
+caminata si el robot no se mueve aunque la orden cambie
+(sección~\ref{sec:control-realimentacion}).
 
 La temporización resultó crítica: con el PC cargado por el análisis de video y
 los entrenamientos, una caminata llegó a tener 714 pasos con más de 40~ms de
@@ -202,9 +203,9 @@ La escala de cada sensor (cuentas por grado de servo) y su retardo se
 identifican con las propias caminatas: se ajusta, articulación por
 articulación, la relación entre la orden y la lectura con el retardo que mejor la
 explica (\path{identificar_sensores_v6.py}). La escala inicial de los
-potenciómetros era de $\approx2{,}5$ cuentas por grado; en la postura de
-trabajo adoptada el 21 de octubre pasó a 3,2--3,7, por la no linealidad del
-conjunto fuera del intervalo calibrado, y se recalibró. Una articulación cuyo
+potenciómetros era de $\approx2{,}5$ cuentas por grado y se recalibró con la
+postura del 21 de octubre (capítulo~\ref{cap:ppo-fisico}, correcciones de la interfaz
+robot--modelo). Una articulación cuyo
 sensor da lecturas que no siguen el movimiento se marca como «sin sensor» y se
 estima con la orden retrasada.
 
@@ -237,13 +238,9 @@ encontrados y su solución fueron:
     27 de octubre); el 28 de octubre se localizó la causa en el cable del encoder del
     fémur 2 (multiplexor 0x70, canal 4), que colgaba el bus. Se desconectó y, revisado
     el cable, esa noche volvió a funcionar.
-    \item \textbf{Bus I$^2$C intermitente} (9 y 11 de noviembre): los multiplexores
-    0x70 y 0x71 dejaron de responder y, sin bus, el PCA9685 no recibe órdenes, de modo
-    que el robot no se movía. Reconectar los cables lo recuperaba, pero el bus volvía a
-    caerse al activar el PWM, incluso con la fuente de los servos apagada. El mismo día,
-    el encoder de la tibia 2 no detectaba el imán, los encoders de respaldo de los
-    fémures 1 y 4 daban $-1$ y los potenciómetros tenían mucho ruido durante la marcha
-    (Tabla~\ref{tab:sensores-articulaciones}).
+    \item \textbf{Bus I$^2$C intermitente y sensores sin lectura útil} (9 y 11 de
+    noviembre): se describen en la sección~\ref{sec:robot-noviembre} y en la
+    Tabla~\ref{tab:sensores-articulaciones}.
     \item \textbf{Reinicio de la interfaz de E/S} durante un trote (21 de octubre), compatible
     con una caída de tensión en los picos de corriente de los servos.
 \end{itemize}
@@ -253,6 +250,7 @@ cada caminata pasa por una comprobación de salud
 inválidos.
 
 \section{Identificación del actuador}
+\label{sec:identificacion-actuador}
 
 El modelo del actuador que usa la simulación se identificó con el robot en cuatro
 etapas:
@@ -336,7 +334,7 @@ cuatro de las cámaras durante una prueba en la que cada pata se mueve sola.
 cuatro cámaras (21 de octubre de 2026). Cada punto marca el centro medio de una
 mancha seguida durante la prueba, con su pata (P1 a P4) y su pieza; «?» indica
 una mancha que no se pudo asignar a una pata con suficiente confianza (por
-ejemplo, la carcasa amarilla o reflejos).}
+ejemplo, la carcasa amarilla o reflejos). Fuente: elaboración propia con el análisis por colores (\texttt{analizar\_colores\_patas.py}) de las grabaciones \texttt{identificar\_patas\_*\_20261021}.}
 \label{fig:camaras-patas}
 \end{figure}
 

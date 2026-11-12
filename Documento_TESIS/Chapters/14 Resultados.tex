@@ -5,7 +5,7 @@
 
 \begin{table}[H]
 \centering
-\caption{Resultados principales y alcance de la evidencia.}
+\caption{Resultados principales y alcance de la evidencia. Fuente: secciones de este capítulo y capítulo~\ref{cap:ppo-fisico}.}
 \label{tab:sintesis-resultados}
 \small
 \begin{tabular}{p{0.25\textwidth}p{0.38\textwidth}p{0.27\textwidth}}
@@ -57,7 +57,7 @@ campaña de cinco ensayos, como se describe a continuación.
 \centering
 \includegraphics[width=0.92\textwidth]{Resultados/ppo_residual_entrenamiento.png}
 \caption{Curva media de entrenamiento PPO residual en el entorno cinemático
-reducido.}
+reducido. Fuente: \texttt{Experimentos/ppo\_residual\_20260902/}.}
 \label{fig:ppo-residual-entrenamiento}
 \end{figure}
 
@@ -128,7 +128,7 @@ contactos, continuidad y más condiciones.
 
 \begin{table}[H]
 \centering
-\caption{Evaluación emparejada del reentrenamiento PPO extendido en MuJoCo.}
+\caption{Evaluación emparejada del reentrenamiento PPO extendido en MuJoCo. Fuente: \texttt{Experimentos/reentrenamiento\_ppo\_extendido\_20260925/}.}
 \label{tab:ppo-extendido}
 \small
 \begin{tabular}{llrrr}
@@ -157,7 +157,7 @@ identificado sí se ejecutaron en el robot
 \centering
 \includegraphics[width=0.95\textwidth]{Resultados/comparacion_reentrenada_ppo.png}
 \caption{Revalidación dinámica descriptiva: cuatro ensayos nominales válidos
-frente a cinco con la política PPO reentrenada.}
+frente a cinco con la política PPO reentrenada. Fuente: \texttt{Experimentos/comparar\_revalidacion\_ppo.py} sobre \texttt{Experimentos/campana\_ppo\_gazebo\_20260903/}.}
 \label{fig:comparacion-reentrenada-ppo}
 \end{figure}
 
@@ -165,7 +165,7 @@ frente a cinco con la política PPO reentrenada.}
 \centering
 \includegraphics[width=0.95\textwidth]{Resultados/comparacion_final_ppo.png}
 \caption{Comparación descriptiva de cuatro ensayos nominales válidos y cinco
-ensayos con PPO residual en Gazebo.}
+ensayos con PPO residual en Gazebo. Fuente: \texttt{Experimentos/comparar\_campana\_ppo.py} sobre \texttt{Experimentos/campana\_ppo\_gazebo\_20260902/}.}
 \label{fig:comparacion-final-ppo}
 \end{figure}
 
@@ -311,7 +311,7 @@ en Gazebo y 0~\% en MuJoCo. Los márgenes estáticos medios disponibles fueron
 \includegraphics[width=0.95\textwidth]{Resultados/comparacion_gazebo_mujoco.png}
 \caption{Comparación de avance, orientación, seguimiento, contactos y margen
 en 11 ciclos equivalentes de Gazebo y MuJoCo. La interfaz es común, pero las
-diferencias dinámicas permanecen sujetas a identificación física.}
+diferencias dinámicas permanecen sujetas a identificación física. Fuente: \texttt{Experimentos/comparacion\_simuladores/equivalencia\_paso\_20260902/}.}
 \label{fig:comparacion-gazebo-mujoco}
 \end{figure}
 
@@ -330,7 +330,7 @@ La Tabla~\ref{tab:contacto-crudo-filtrado} resume los episodios sin contacto.
 
 \begin{table}[H]
 \centering
-\caption{Comparación entre contacto crudo y filtrado durante 24 ciclos de gateo nominal.}
+\caption{Comparación entre contacto crudo y filtrado durante 24 ciclos de gateo nominal. Fuente: \texttt{Experimentos/analizar\_contactos\_rosbag.py} sobre el ensayo nominal del 1 de septiembre de 2026 (\texttt{Experimentos/analisis/contactos\_debounce\_nominal\_valido\_20260901\_0828/}).}
 \label{tab:contacto-crudo-filtrado}
 \begin{tabular}{lrrrrr}
 \toprule
@@ -554,7 +554,7 @@ misma sesión.
 
 \begin{table}[H]
 \centering
-\caption{Puntuación media en el robot (grados) y CV entre repeticiones, tres repeticiones por condición.}
+\caption{Puntuación media en el robot (grados) y CV entre repeticiones, tres repeticiones por condición. Fuente: \texttt{Experimentos/camaras/repetibilidad\_20261019.csv}, \texttt{repetibilidad\_20261020.csv} y \texttt{repetibilidad\_20261020v11.csv}.}
 \label{tab:repetibilidad-fisica}
 \small
 \begin{tabular}{llrrl}
@@ -596,7 +596,7 @@ mejora, con dos repeticiones por condición, Tabla~\ref{tab:ciclo-mejora}.
 
 \begin{table}[H]
 \centering
-\caption{Puntuación en el robot (grados, menor es mejor) en las vueltas del ciclo de mejora.}
+\caption{Puntuación en el robot (grados, menor es mejor) en las vueltas del ciclo de mejora. Fuente: \texttt{Experimentos/camaras/repetibilidad\_ciclo*.csv} y \texttt{grabaciones/ciclos.csv}.}
 \label{tab:ciclo-mejora}
 \small
 \begin{tabular}{lrrrrr}
@@ -624,7 +624,7 @@ semilla 211 de la v15 (3,0~M), con 2,03$^\circ$.}
 \caption{Puntuación en el robot suspendido de la marcha nominal y de las
 políticas PPO en cada vuelta del ciclo de mejora. El asterisco indica una sola
 repetición válida. No se muestra la segunda candidata de trote de la vuelta 1
-(v15 semilla 211, 2,03$^\circ$).}
+(v15 semilla 211, 2,03$^\circ$). Fuente: \texttt{Documento\_TESIS/generar\_figuras\_ppo\_fisico.py}, a partir de \texttt{Experimentos/camaras/repetibilidad\_ciclo*.csv}.}
 \label{fig:ciclo-robot}
 \end{figure}
 
@@ -649,7 +649,7 @@ condición, Tabla~\ref{tab:postura27}.
 
 \begin{table}[H]
 \centering
-\caption{Marcha nominal frente a PPO con la postura del 27 de octubre (grados, menor es mejor; dos repeticiones).}
+\caption{Marcha nominal frente a PPO con la postura del 27 de octubre (grados, menor es mejor; dos repeticiones). Fuente: \texttt{Experimentos/camaras/repetibilidad\_postura27.csv}.}
 \label{tab:postura27}
 \small
 \begin{tabular}{lrrrrrrl}
@@ -702,7 +702,7 @@ paso: mide si la política mejora a una marcha base que, con ese modelo, es peor
 
 \begin{table}[H]
 \centering
-\caption{Políticas elegidas (20 episodios en simulación, semillas 1001 a 1020; pace, 60 episodios, 1001 a 1060). Entre paréntesis, la marcha nominal con el mismo modelo de servos. Avance en unos 20~s de marcha.}
+\caption{Políticas elegidas (20 episodios en simulación, semillas 1001 a 1020; pace, 60 episodios, 1001 a 1060). Entre paréntesis, la marcha nominal con el mismo modelo de servos. Avance en unos 20~s de marcha. Fuente: \texttt{evaluar\_viabilidad.py}; archivos \texttt{viabilidad\_todas\_ppo\_v24\_*}, \texttt{v27}, \texttt{v32} y \texttt{viabilidad\_confirmacion\_ppo\_v34\_pace\_60ep.txt} de \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
 \label{tab:viabilidad}
 \small
 \begin{tabular}{llrrrrr}
@@ -770,7 +770,7 @@ sensores no daban lectura útil (sección~\ref{sec:robot-noviembre}).
 
 \begin{table}[H]
 \centering
-\caption{Parecido robot--simulación por articulación (\%; entre paréntesis, la amplitud relativa $A_j$), una toma de 60~s por política. Políticas: paso v24 s.~4109, gateo v27 s.~7013, trote v32 s.~9209, carrera v32 s.~9301 y galope v32 s.~9407. La media de la caminata excluye la tibia trasera izquierda.}
+\caption{Parecido robot--simulación por articulación (\%; entre paréntesis, la amplitud relativa $A_j$), una toma de 60~s por política. Políticas: paso v24 s.~4109, gateo v27 s.~7013, trote v32 s.~9209, carrera v32 s.~9301 y galope v32 s.~9407. La media de la caminata excluye la tibia trasera izquierda. Fuente: \texttt{comparar\_sim\_real.py}; \texttt{comparacion\_sim\_real.json} de las caminatas \texttt{robot28\_paso\_v24\_4109\_60s\_cx42\_1613} y \texttt{robot05\_*} de \texttt{Experimentos/camaras/grabaciones/}.}
 \label{tab:parecido}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -857,17 +857,11 @@ se movió. La causa es que el bus I$^2$C se cae de forma intermitente al activar
 PWM, incluso con la fuente de los servos apagada, de modo que se trata de un fallo de
 la línea de comunicación y no de la potencia.
 
-Para que una caminata sin movimiento no se tome por válida, el programa de control
-incluye desde ese día una vigilancia: si en 2,5~s se mueven menos de tres
-potenciómetros (más de 40 cuentas) mientras la orden cambia, durante 2~s seguidos, la
-caminata se detiene con el mensaje «CAMINATA DETENIDA». Se validó con 33 caminatas
-buenas y 3 en que el robot no se movió. La revisión de sensores del 9 y del 11 de
-noviembre (\path{revision_sensores_20261109_*.md} y
-\path{revision_sensores_20261111_122655.md}) mostró además que el encoder de la tibia 2
-(0x70/3) no detecta el imán, que los encoders de respaldo de los fémures 1 y 4 dan
-$-1$ durante la caminata y que los potenciómetros tienen mucho ruido durante la marcha
-(de 100 a 450 cuentas, con correlación con la orden menor que 0,25). Por eso la toma
-del pace no tiene medida de parecido.
+Desde ese día el programa de control detiene una caminata en la que el robot no se
+mueve (sección~\ref{sec:control-realimentacion}). La revisión de sensores de esos días
+(Tabla~\ref{tab:sensores-articulaciones}) mostró que ninguna articulación tenía una
+lectura útil durante la marcha; por eso la toma del pace no tiene medida de
+parecido.
 
 \subsection{Inventario de entrenamientos y ensayos}
 \label{sec:inventario}
@@ -917,7 +911,7 @@ Los valores de la postura del 27 de octubre no son comparables con los anteriore
 \begin{table}[H]
 \centering
 \small
-\caption{Mejor política PPO de cada marcha en el robot suspendido (puntuación en grados, menor es mejor).}
+\caption{Mejor política PPO de cada marcha en el robot suspendido (puntuación en grados, menor es mejor). Fuente: Tablas~\ref{tab:repetibilidad-fisica}, \ref{tab:ciclo-mejora} y~\ref{tab:postura27}.}
 \label{tab:mejores-politicas}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.1\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.55\textwidth}}
 \toprule

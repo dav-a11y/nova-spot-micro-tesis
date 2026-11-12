@@ -142,17 +142,13 @@ no que sea mucho mejor que ella.
 
 \section{Parecido entre el robot y la simulación}
 
-La diferencia entre robot y simulación está en la amplitud, no en la forma: las
-correlaciones superan 0,89 en las articulaciones medidas, de modo que el modelo del
-actuador reproduce bien cuándo se mueve cada articulación, pero no cuánto. Con el modelo
-de referencia la diferencia crecía en los ciclos cortos. La carrera y el galope, de ciclo
-de 0,8~s, se movían hasta 1,8 veces lo simulado, y su parecido era de 66 a 70~\%.
-
-Esto importa, porque una política entrenada con una amplitud distinta de la real
-corrige sobre un movimiento diferente. Por eso la campaña v32 ajustó la ganancia de cada
-servo a cada marcha con las amplitudes medidas, y el parecido de trote, carrera y galope
-subió a 80--83~\% (Tabla~\ref{tab:parecido}). Aun así, el ajuste se hizo con una sola
-toma por marcha, y en algunas articulaciones se pasó.
+Los resultados de la sección~\ref{sec:parecido-sim-real} indican que el modelo del
+actuador reproduce bien cuándo se mueve cada articulación, pero no cuánto, y que esa
+diferencia de amplitud crece en los ciclos cortos. Esto importa, porque una política
+entrenada con una amplitud distinta de la real corrige sobre un movimiento diferente.
+Ajustar la ganancia de cada servo a cada marcha, como hizo la campaña v32, redujo esa
+diferencia; pero el ajuste se basó en una sola toma por marcha y en algunas
+articulaciones se pasó, de modo que conviene repetirlo con varias tomas.
 
 Corregir una sola escala de sensor cambió el parecido en 7 puntos, lo que confirma lo
 visto el 21 de octubre: buena parte de la brecha entre simulación y robot está en
