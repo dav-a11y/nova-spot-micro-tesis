@@ -115,6 +115,9 @@ def ensayos_robot():
 
 
 def tex(s):
+    # Nombres propios con su grafía en el texto (las carpetas usan minúsculas).
+    for k, v in {"ppo": "PPO", "mujoco": "MuJoCo", "gazebo": "Gazebo"}.items():
+        s = re.sub(rf"\b{k}\b", v, s)
     return s.replace("_", r"\_")
 
 
