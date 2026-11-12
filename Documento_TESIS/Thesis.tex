@@ -16,6 +16,16 @@
 \renewcommand{\floatpagefraction}{0.75}
 \setcounter{topnumber}{3}
 \setcounter{totalnumber}{4}
+% Títulos de sección, pies de figura y separación de flotantes más compactos.
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.4ex \@plus -.6ex \@minus -.2ex}{1.2ex \@plus .2ex}{\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.0ex \@plus -.5ex \@minus -.2ex}{0.9ex \@plus .2ex}{\normalfont\large\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-1.8ex \@plus -.5ex \@minus -.2ex}{0.7ex \@plus .2ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+\captionsetup{margin=15pt,skip=5pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 4pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
 \makeatletter
 \patchcmd{\@makechapterhead}{\vspace*{50\p@}}{\vspace*{10\p@}}{}{}
 \patchcmd{\@makechapterhead}{\vskip 40\p@}{\vskip 20\p@}{}{}
@@ -56,7 +66,7 @@ aprendizaje por refuerzo, estabilidad}
 
 \maketitle
 \setstretch{1.15}
-\setlength{\parskip}{1.2ex plus0.4ex minus0.2ex}
+\setlength{\parskip}{1.0ex plus0.3ex minus0.2ex}
 \fancyhead{}
 \rhead{\thepage}
 \lhead{}
@@ -66,8 +76,10 @@ aprendizaje por refuerzo, estabilidad}
 \input{Chapters/00 Resumen}
 
 \tableofcontents
-\listoffigures
-\listoftables
+% El índice de tablas sigue en la misma página que el de figuras.
+{\let\cleardoublepage\relax\listoffigures}
+{\let\clearpage\relax\let\cleardoublepage\relax\vspace{1.5em}\listoftables}
+\clearpage
 
 \mainmatter
 \pagestyle{fancy}
