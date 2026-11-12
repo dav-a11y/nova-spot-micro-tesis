@@ -5,7 +5,7 @@
 \section{Matriz objetivo--evidencia}
 
 La Tabla~\ref{tab:matriz-objetivos-anexo} resume el estado verificable con los cuatro objetivos suministrados el 7 de
-septiembre de 2026, actualizado con la fase física hasta el 21 de octubre de 2026. ``Parcial'' no significa incumplimiento oculto: identifica
+septiembre de 2026, actualizado con la fase física hasta el 11 de noviembre de 2026. ``Parcial'' no significa incumplimiento oculto: identifica
 el producto disponible y la evidencia que todavía falta para cerrar el
 objetivo en el prototipo físico.
 
@@ -19,9 +19,9 @@ Objetivo & Resultado demostrable & Evidencia principal & Estado y faltante \\
 Objetivo & Resultado demostrable & Evidencia principal & Estado y faltante \\
 \midrule
 \endhead
-OE1 & Doce articulaciones ejecutadas en el robot suspendido, con topes, límite de cambio y realimentación de nueve. & Capítulo~\ref{cap:plataforma-fisica}, registros de caminatas, firmware y nueve escenarios del supervisor. & Parcial; seguridad eléctrica, alimentación separada y migración del bucle a la Raspberry~Pi. \\
+OE1 & Doce articulaciones ejecutadas en el robot suspendido (PC y Arduino Uno), con topes, límite de cambio y realimentación de nueve el 28 de octubre. & Capítulo~\ref{cap:plataforma-fisica}, registros de caminatas, firmware y nueve escenarios del supervisor. & Parcial; seguridad eléctrica, alimentación separada, bus I$^2$C estable y migración del bucle a la Raspberry~Pi. \\
 OE2 & Modelo nominal con geometría medida y actuador identificado. & Capítulo~\ref{cap:modelo}, \path{nova_sm3_real.xml} y modelos del actuador. & Parcial; identificar masas, inercias y fricción. \\
-OE3 & Políticas PPO residuales para cinco marchas, con el actuador real; mejora del 15--19~\% en gateo en el robot y viabilidad del 90--100~\% en simulación. & Capítulo~\ref{cap:ppo-fisico}, tablas~\ref{tab:ciclo-mejora} y~\ref{tab:viabilidad} y políticas en \path{ppo_v10_robot/}. & Parcial; efecto sobre la locomoción apoyada sin medir; políticas elegidas sin comparar con la marcha nominal en el robot. \\
+OE3 & Políticas PPO residuales para seis marchas, con el actuador real; mejora del 15--19~\% en gateo en el robot; viabilidad del 100~\% en gateo, paso y pace, 95~\% en carrera y 60~\% en trote y galope. & Capítulo~\ref{cap:ppo-fisico}, tablas~\ref{tab:ciclo-mejora} y~\ref{tab:viabilidad} y políticas en \path{ppo_v10_robot/}. & Parcial; efecto sobre la locomoción apoyada sin medir; políticas elegidas sin comparar con la marcha nominal en el robot. \\
 OE4 & Seguimiento articular, repetibilidad y parecido con la simulación medidos en el robot suspendido; margen nominal en simulación. & Diagnósticos por caminata, tablas~\ref{tab:repetibilidad-fisica} y~\ref{tab:parecido}. & Parcial; margen de estabilidad físico con el robot apoyado e IMU. \\
 \bottomrule
 \end{longtable}
@@ -77,8 +77,9 @@ Componente & Cant. & Función y especificación & Estado \\
 \midrule
 \endhead
 \multicolumn{4}{l}{\textit{Control}} \\
-Raspberry~Pi~4 Model~B & 1 & Controlador embebido; Ubuntu~22.04, ROS~2, I$^2$C y GPIO a 3,3~V & en uso \\
-Microcontrolador auxiliar & 1 & Interfaz de E/S por USB durante los ensayos de octubre & en uso \\
+PC con Ubuntu~22.04 & 1 & Bucle de control de 30~ms, política PPO y registro en todos los ensayos & en uso \\
+Arduino Uno (ATmega328P) & 1 & Interfaz de E/S por USB a 115\,200 baudios; firmware \path{movimiento_suspendido_11_servos} & en uso \\
+Raspberry~Pi~4 Model~B & 1 & Controlador embebido de la arquitectura objetivo; Ubuntu~22.04, ROS~2, I$^2$C y GPIO a 3,3~V & preparada \\
 Controlador PWM PCA9685 & 1 & 16 canales, 12 bits, 50~Hz; dirección 0x40 & en uso \\
 \multicolumn{4}{l}{\textit{Actuación}} \\
 Servomotor MG996R & 12 & 4,8--6,6~V; 11~kgf$\cdot$cm a 6~V; 0,15~s/$60^\circ$; 55~g & en uso \\
@@ -88,7 +89,7 @@ Encoder magnético AS5600 & 12 & 12 bits, dirección 0x36; varios con imán déb
 Multiplexor I$^2$C TCA9548A & 2 & Direcciones 0x70 y 0x71 para los AS5600 & en uso \\
 Multiplexor analógico CD74HC4067 & 1 & 16 entradas para los potenciómetros & en uso \\
 Convertidor ADS1115 & 1 & 16 bits, I$^2$C 0x48; lectura de los potenciómetros desde la Raspberry & adquirir \\
-IMU BNO055 & 1 & Orientación del cuerpo (I$^2$C 0x28) para los ensayos apoyados & inventario \\
+IMU BNO055 & 1 & Orientación del cuerpo (I$^2$C 0x28) para los ensayos apoyados; el firmware tiene el código, pero no hay una que funcione instalada & adquirir \\
 Monitor INA228 con derivador & 1 & Tensión, corriente y energía de los servos; dirección configurada distinta de 0x40 & adquirir \\
 \multicolumn{4}{l}{\textit{Alimentación y seguridad}} \\
 Fuente de los servos & 1 & 6~V regulada; corriente a dimensionar con el INA228 (orientativo: 20~A o más) & en uso \\
@@ -99,7 +100,7 @@ Parada de emergencia & 1 & Seta con contacto que corta la línea de los servos &
 Bornera de masa común & 1 & Punto único de masa para servos y electrónica & adquirir \\
 Conectores con traba & --- & JST-XH o similares para sensores y servos (los Dupont se soltaron en los ensayos) & adquirir \\
 \multicolumn{4}{l}{\textit{Instrumentación de ensayo}} \\
-Cámaras & 5 & Integrada del PC, Logitech C170, webcam USB y cámaras de dos portátiles & en uso \\
+Cámaras & 4--5 & Octubre y 5-nov: integrada del PC, Logitech C170, webcam General y cámaras de dos portátiles. Desde el 11-nov: integrada del PC, USB2.0 Camera, webcam General y Logitech C170, por USB & en uso \\
 Marcadores ArUco y arnés & --- & Medición de la pose del cuerpo y sujeción en los ensayos apoyados & adquirir \\
 \bottomrule
 \end{longtable}
@@ -191,7 +192,7 @@ confirmar los suscriptores del grabador en el tópico de órdenes. El análisis 
 realiza con \path{Experimentos/analizar_gateo_rosbag.py} y
 \path{Experimentos/analizar_contactos_rosbag.py}. La equivalencia se agrega con
 \path{Experimentos/comparar_simuladores_equivalentes.py}; en MuJoCo se reinicia
-primero el keyframe \texttt{stand}. Las rutas exactas de bolsa,
+primero la postura clave (\emph{keyframe}) \texttt{stand}. Las rutas exactas de bolsa,
 configuración y hashes se toman del registro de cada ensayo, nunca de una bolsa
 con marca \texttt{ENSAYO\_INVALIDO.md}.
 
@@ -262,4 +263,60 @@ eléctrica seguía abierta; esa condición la mitigaron los topes por
 articulación, el límite de cambio por paso y la orden de apagado del firmware.
 La integración con soporte y la marcha sobre el suelo requieren cerrar antes la
 seguridad eléctrica y la alimentación.
+
+\section{Gráficas de entrenamiento de la sustentación}
+\label{sec:anexo-graficas-sustentacion}
+
+Las Figuras~\ref{fig:sust-pace} a~\ref{fig:sust-galope} son las gráficas de
+entrenamiento que se mostraron en la sustentación. Cada una tiene cuatro paneles:
+\begin{itemize}
+    \item la recompensa por episodio frente a los pasos de entrenamiento;
+    \item la misma recompensa frente a los episodios;
+    \item la misma recompensa frente a las épocas de PPO;
+    \item el castigo total del episodio frente a los pasos.
+\end{itemize}
+El tono claro es el valor de cada episodio y el oscuro, su media móvil; la línea
+discontinua marca el punto de convergencia.
+
+Difieren de las de la sección~\ref{sec:convergencia-marchas} en tres aspectos:
+\begin{itemize}
+    \item \textbf{Campaña.} El gateo, el trote y el galope proceden de la campaña v33,
+    entrenada desde cero con el modelo de servos ajustado a cada marcha (semilla 9900),
+    y no de la v31.
+    \item \textbf{Criterio de convergencia.} En esas tres marchas la banda es de
+    $\pm3$~\% del recorrido, en lugar de $\pm2$~\%.
+    \item \textbf{Líneas del pace.} En el pace (semilla 9517, que continúa el trote v32)
+    las líneas se situaron a mano sobre la curva: 1,10~M de pasos, 2\,400 episodios,
+    5\,000 épocas y 1,25~M de pasos para el castigo. Su punto calculado con el criterio
+    del capítulo~\ref{cap:ppo-fisico} es de unos 0,96~M de pasos de pace.
+\end{itemize}
+Por eso sus puntos de convergencia no se comparan con los de la
+Tabla~\ref{tab:convergencia-marchas}, que es la referencia de este documento. Las
+gráficas se generan con \path{graficas_presentacion_pace_v34.py} y están en
+\path{Curso_y_seguimiento/ProyectoII_Clases/Sustentacion_20261106/graficas/}.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{Resultados/sustentacion_pace_v34_9517.png}
+\caption{Pace v34, semilla 9517: recompensa frente a pasos, episodios y épocas, y castigo frente a pasos. Continúa el trote v32 elegido; las dos partes del entrenamiento están unidas. Líneas de convergencia situadas a mano.}
+\label{fig:sust-pace}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{Resultados/sustentacion_gateo_v33_9900.png}
+\caption{Gateo v33, semilla 9900, desde cero con el modelo de servos ajustado: recompensa frente a pasos, episodios y épocas, y castigo frente a pasos. Convergencia con banda de $\pm3$~\%.}
+\label{fig:sust-gateo}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{Resultados/sustentacion_trote_v33_9900.png}
+\caption{Trote v33, semilla 9900, desde cero con el modelo de servos ajustado: recompensa frente a pasos, episodios y épocas, y castigo frente a pasos. Convergencia con banda de $\pm3$~\%.}
+\label{fig:sust-trote}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{Resultados/sustentacion_galope_v33_9900.png}
+\caption{Galope v33, semilla 9900, desde cero con el modelo de servos ajustado: recompensa frente a pasos, episodios y épocas, y castigo frente a pasos. Convergencia con banda de $\pm3$~\%.}
+\label{fig:sust-galope}
+\end{figure}
 \endgroup

@@ -13,12 +13,13 @@ Una primera línea consiste en consolidar la plataforma como banco experimental
 instrumentado. La realimentación articular de esta tesis (potenciómetros y
 encoders) ya permite medir seguimiento, retardo, holgura y repetibilidad, pero
 la tibia 1 sigue sin sensor, la tibia 3 sin transmitir el suyo, el potenciómetro de la
-coxa 2 no sigue a la coxa, el de la tibia 4 dejó de seguir a su servo y varios encoders tienen imanes débiles.
-Completar la cobertura con un sensor fiable por articulación y migrar el bucle de
+coxa 2 no sigue a la coxa, el de la tibia 4 dejó de seguir a su servo, varios encoders tienen imanes débiles
+y, en noviembre, el bus I$^2$C se cayó de forma intermitente al activar el PWM. Estabilizar ese bus y
+completar la cobertura con un sensor fiable por articulación y migrar el bucle de
 control a la Raspberry~Pi, con un convertidor ADS1115 para los potenciómetros y
 una fuente adecuada, cerraría la arquitectura embebida prevista. La
-prueba de la IMU, ya admitida en el firmware, y la incorporación de sensores de contacto en los pies y medición
-de tensión y corriente permitiría observar la orientación corporal, el apoyo y
+instalación de una IMU (el firmware ya tiene el código para una BNO055, pero el robot no tiene una que
+funcione) y la incorporación de sensores de contacto en los pies y medición de tensión y corriente permitirían observar la orientación corporal, el apoyo y
 el esfuerzo eléctrico durante la locomoción. Con esta instrumentación, la
 plataforma podría utilizarse para campañas sistemáticas de identificación y
 para contrastar el comportamiento simulado con el comportamiento físico.
@@ -54,9 +55,9 @@ experimentos comparables sin alterar la arquitectura cinemática de base.
 
 \section{Control de locomoción y repertorio de marchas}
 
-El generador cinemático actual, con gateo, paso, trote, carrera y galope, puede
+El generador cinemático actual, con gateo, paso, trote, carrera, galope y pace, puede
 extenderse hacia transiciones suaves entre marchas, cambios de dirección, giro sobre el
-sitio, retroceso y regulación de velocidad. Las cinco marchas se
+sitio, retroceso y regulación de velocidad. Las seis marchas se
 ejecutaron con el robot suspendido; su ensayo sobre el suelo, sobre todo el de las más
 rápidas, junto con estrategias de recuperación ante pequeñas perturbaciones, requiere
 antes una alimentación capaz de sostener sus picos de corriente. Estas

@@ -2,7 +2,7 @@
 
 \section{Arquitectura de software}
 
-Se construyó un workspace ROS~2 Humble con los paquetes
+Se construyó un espacio de trabajo (\emph{workspace}) ROS~2 Humble con los paquetes
 \texttt{nova\_sm3\_description} y \texttt{nova\_gait\_controller}. El primero
 contiene el modelo, configuraciones de controladores y lanzadores de Gazebo y
 MuJoCo. El segundo reúne la cinemática, generación de marchas, métricas,
@@ -73,7 +73,7 @@ guard/.style={diamond,draw,fill=red!10,aspect=2.2,inner sep=1pt,align=center,fon
 arrow/.style={-latex,semithick}]
 \node[done] (ros) {ROS~2, SSH y DDS\\verificados};
 \node[done,right=of ros] (i2c) {Raspberry Pi y\\PCA9685 en 0x40};
-\node[done,right=of i2c] (cal) {Calibración\\CH0--CH11};
+\node[done,right=of i2c] (cal) {Calibración de\\los 12 canales};
 \node[done,right=of cal] (suspended) {Marchas con el\\robot suspendido};
 \node[guard,below=of suspended] (gate) {¿Seguridad\\aprobada?};
 \node[pending,left=of gate] (oe) {Fusible, OE y\\parada física};
@@ -97,8 +97,8 @@ discontinuos no se presentan como resultados terminados. Fuente: elaboración pr
 
 \section{Temporización reproducible}
 
-La implementación inicial avanzaba cada fase desde el instante tardío del
-callback. Como consecuencia, una duración configurada de 0,18~s se ejecutaba
+La implementación inicial avanzaba cada fase desde el instante tardío de la función de respuesta
+(\emph{callback}) del temporizador. Como consecuencia, una duración configurada de 0,18~s se ejecutaba
 cerca de 0,20~s y el ciclo de gateo alcanzaba aproximadamente 4,80~s. Se
 corrigió el planificador para avanzar desde el vencimiento programado anterior.
 Una validación de seis ciclos midió 0,180003~s por fase y 4,320107~s por ciclo.
@@ -149,7 +149,7 @@ define el rearme seguro y se cuantifican falsos positivos.
 \section{Preparación del computador embebido}
 
 Se instaló Ubuntu 22.04.5 Desktop ARM64 en una Raspberry Pi~4 y se verificaron
-Wi-Fi, SSH y comunicación DDS con \texttt{ROS\_DOMAIN\_ID=42}. El workspace se
+Wi-Fi, SSH y comunicación DDS con \texttt{ROS\_DOMAIN\_ID=42}. El espacio de trabajo se
 compiló en la Raspberry y se detectó el PCA9685 en la dirección I$^2$C 0x40. Se
 realizaron pruebas progresivas de canales con alimentación externa; estas
 pruebas no constituyeron calibración articular ni autorizaron una marcha

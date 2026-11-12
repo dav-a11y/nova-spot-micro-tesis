@@ -32,7 +32,7 @@ solo produce correcciones pequeñas y acotadas sobre esas referencias, sin
 controlar el PWM y subordinada a un supervisor independiente. El desarrollo se
 organizó en ocho fases secuenciales con retroalimentación, de modo que cada
 etapa superara sus verificaciones antes de avanzar a pruebas de mayor riesgo
-para el hardware (figura~\ref{fig:metodologia_fases}).
+para el hardware (Figura~\ref{fig:metodologia_fases}).
 
 \begin{figure}[H]
 \centering
@@ -67,7 +67,7 @@ anteproyecto. Fuente: elaboración propia.}
 \label{fig:metodologia_fases}
 \end{figure}
 
-La tabla~\ref{tab:fases-plan-ejecucion} resume lo que cada fase preveía y cómo
+La Tabla~\ref{tab:fases-plan-ejecucion} resume lo que cada fase preveía y cómo
 se ejecutó. La transferencia progresiva prevista (sin servos, servo individual,
 pata suspendida, cuatro patas suspendidas, postura con soporte, transferencia de
 peso, un paso, ciclo completo y marcha continua) se cumplió hasta las cuatro
@@ -119,8 +119,10 @@ verificación incluyó alcanzabilidad, límites articulares, continuidad de las
 referencias, compilación de los paquetes ROS~2 y pruebas automatizadas.
 
 El modelo se trató como nominal computable y no como gemelo digital, debido a
-que las masas, geometría definitiva, fricción, holgura y parámetros de los
-actuadores físicos todavía no se han identificado por completo.
+que en esta fase las masas, la geometría definitiva, la fricción, la holgura y los
+parámetros de los actuadores físicos no se habían identificado. Después se midieron la
+geometría de las patas y el actuador (capítulos~\ref{cap:plataforma-fisica}
+y~\ref{cap:ppo-fisico}); masas, inercias y fricción siguen sin identificarse.
 
 Como preparación para esa identificación se implementó una fuente única de
 perfiles que genera pares URDF/SDF--MJCF auditables. Los perfiles varían masa,
@@ -141,10 +143,10 @@ de cada masa disponible. Las longitudes de los eslabones se definieron entre
 ejes de rotación para evitar depender de los bordes externos de las piezas.
 
 La segunda actividad quedó condicionada a la aprobación de la alimentación y
-la parada física por OE. Esta medirá individualmente el centro PWM, los límites
-mecánicos conservadores, el sentido y la velocidad de cada uno de los doce
-servos. No se permitirá copiar valores entre articulaciones ni habilitar el
-hardware mientras existan campos sin medir.
+la parada física por OE. Su protocolo prevé medir individualmente el centro PWM,
+los límites mecánicos conservadores, el sentido y la velocidad de cada uno de los doce
+servos, sin copiar valores entre articulaciones ni habilitar el hardware mientras
+existan campos sin medir.
 
 Para una magnitud $x$ se definieron la media y la diferencia respecto del
 modelo nominal $x_0$ como
@@ -154,7 +156,8 @@ modelo nominal $x_0$ como
 Si el intervalo entre la mayor y la menor repetición supera dos veces la
 resolución del instrumento, la medición debe repetirse. El protocolo, las
 fichas y los CSV se dejaron versionados antes de capturar datos. En esta etapa
-se preparó el método, pero no se reportaron valores físicos como resultados.
+se preparó el método; los valores físicos medidos después (posición base, topes,
+sentido de cada servo y actuador) se reportan en el capítulo~\ref{cap:plataforma-fisica}.
 
 \section{Diseño y evaluación de las marchas nominales}
 
@@ -175,7 +178,7 @@ velocidad, excursión lateral, altura, inclinación y continuidad articular.
 Se incorporaron cuatro sensores de contacto de Gazebo a 100~Hz. El monitor
 consolidó el estado observado y el comparador lo contrastó con el plan publicado
 por el controlador. Posteriormente se separó el estado crudo, derivado de los
-mensajes y un timeout de 0,10~s, del estado filtrado. La pérdida debía persistir
+mensajes y un tiempo límite (\emph{timeout}) de 0,10~s, del estado filtrado. La pérdida debía persistir
 0,12~s y el recontacto 0,03~s antes de modificar el estado estable.
 
 También se integró una IMU simulada de 100~Hz. Un monitor calculó el polígono de
@@ -190,7 +193,7 @@ de las referencias articulares. Nueve escenarios ROS~2 aislados provocaron
 altura baja y alta, roll, pitch, pérdida de contacto, margen negativo, datos
 vencidos, exceso de límite articular y discontinuidad. Cada criterio exigió el
 motivo esperado, la activación enclavada y la orden \texttt{stand}. No se
-implementó un rearme automático; contacto, margen y timeout permanecieron
+implementó un rearme automático; contacto, margen y tiempo límite permanecieron
 deshabilitados por defecto hasta medir falsos positivos en campañas largas.
 
 \section{Preparación experimental final}
@@ -206,8 +209,9 @@ realizó una comparación con el robot suspendido, descrita en el
 capítulo~\ref{cap:plataforma-fisica}: varias repeticiones de 3~min por
 condición, en orden alternado, con comprobación de salud tras cada caminata. Las
 semillas de entrenamiento se ampliaron más allá de las cinco congeladas
-(capítulo~\ref{cap:ppo-fisico}), y la selección final de las políticas se
-hizo con los datos del robot.
+(capítulo~\ref{cap:ppo-fisico}). En octubre las políticas se eligieron con los datos
+del robot (ciclo de mejora); las políticas finales, del 5 y el 6 de noviembre, se
+eligieron por su viabilidad en simulación y su parecido con el robot.
 
 \section{Fase experimental en el robot físico}
 

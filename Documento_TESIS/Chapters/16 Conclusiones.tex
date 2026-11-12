@@ -12,14 +12,18 @@ publicar trayectorias articulares y supervisar condiciones inseguras en ROS~2.
 La arquitectura se ejecutó de forma reproducible en Gazebo y MuJoCo, y el
 supervisor reaccionó con la orden \texttt{stand} en los nueve escenarios
 provocados evaluados. En el prototipo físico, las doce articulaciones se ejecutaron con
-el robot suspendido mediante el PCA9685, con topes por articulación, límite de
-cambio por paso y realimentación de nueve de ellas (revisión del 28 de octubre); la arquitectura se definió
-con la Raspberry~Pi~4 como controlador embebido. Quedan abiertas la seguridad
+el robot suspendido: un PC con el bucle de control enviaba las órdenes por USB a un
+Arduino Uno, que las aplicaba mediante el PCA9685 con topes por articulación y límite de
+cambio por paso. La realimentación cubrió nueve articulaciones en la revisión del 28 de
+octubre (los cuatro fémures, las tibias 2 y 4 y las coxas 1, 3 y 4), ocho desde el 5 de
+noviembre, cuando falló la tibia 4, y ninguna con lectura útil durante la marcha el 11
+de noviembre. La arquitectura objetivo, con la Raspberry~Pi~4 como controlador
+embebido, quedó preparada pero no se usó en los ensayos. Quedan abiertas la seguridad
 eléctrica y la alimentación separada de electrónica y servos.
 
 \item \textbf{OE2 -- modelado cinemático y dinámico para simulación.}
 Se completó un modelo nominal computable que integra geometría, cinemática
-directa e inversa, Jacobianos, trayectorias cartesianas y una representación
+directa e inversa, jacobianos, trayectorias cartesianas y una representación
 dinámica configurable en URDF/Gazebo y MJCF/MuJoCo. El modelo permitió verificar
 alcanzabilidad, continuidad y cadencia de las referencias de gateo y paso. Su
 resultado comprobado es una base reproducible de simulación y diseño. Durante la
@@ -31,9 +35,10 @@ digital.
 
 \item \textbf{OE3 -- estrategia de control basada en aprendizaje automático.}
 Se completó el diseño, entrenamiento y evaluación en simulación de una capa PPO
-residual para cinco marchas: gateo, paso, trote, carrera y galope. La política recibe observaciones del estado
-simulado y propone doce correcciones articulares acotadas que se suman a la
-marcha nominal. Las primeras configuraciones, entrenadas con el modelo nominal,
+residual para seis marchas: gateo, paso, trote, carrera, galope y pace. La política
+recibe observaciones del estado simulado y propone correcciones articulares acotadas que
+se suman a la marcha nominal: su salida tiene doce componentes, pero las coxas están
+enmascaradas, de modo que corrige ocho articulaciones (fémures y tibias). Las primeras configuraciones, entrenadas con el modelo nominal,
 no superaron la referencia nominal y se rechazaron. Las entrenadas con el
 actuador identificado se ejecutaron en el robot suspendido, seleccionadas con
 sus propios datos: la política de gateo redujo entre un 15 y un 19~\% el error
@@ -42,10 +47,12 @@ dos vueltas completas, y la de trote un 19~\% en una vuelta. Estos resultados
 acreditan que la corrección aprendida es ejecutable y estable en el hardware;
 su efecto sobre la locomoción apoyada no se ha medido. Con la postura definitiva del 27
 de octubre, el paso y el trote mejoraron a la marcha nominal (dos repeticiones) y el
-gateo quedó empatado. En simulación, las políticas elegidas alcanzaron una viabilidad del
-100~\% en gateo, paso, trote y carrera, y del 90~\% en galope, en 20 episodios con
-aleatorización y sin caídas, aunque con una ventaja modesta sobre la marcha nominal y
-con copias elegidas sobre esos mismos episodios.
+gateo quedó empatado. Las políticas finales se eligieron por su viabilidad en simulación
+y su parecido con el robot: viabilidad del 100~\% en gateo, paso y pace, del 95~\% en
+carrera y del 60~\% en trote y galope, sin caídas. Las cuatro últimas usan un modelo de
+servos ajustado a cada marcha, con el que hasta la marcha nominal empeora. Las copias se
+eligieron sobre esos mismos episodios, salvo el pace, confirmado con 40 episodios
+nuevos. El pace se ejecutó en el robot el 11 de noviembre.
 
 \item \textbf{OE4 -- evaluación del modelo de caminata.}
 Se completaron instrumentos y campañas reproducibles en simulación para las
@@ -56,11 +63,11 @@ $0{,}023955$~m/ciclo y $0{,}005545$~m/s; además, dos repeticiones de la
 cadencia corregida difirieron menos del $0{,}2$~\% en sus medias seleccionadas.
 La marcha paso completó dos repeticiones nominales de 21 y 22 ciclos sin
 activaciones del supervisor. En el robot suspendido se completaron la Prueba de Seguimiento
-de Posición Articular, con sensores en diez articulaciones, y la Prueba de
-Repetibilidad, con repeticiones de 3~min en orden alternado (CV entre 2 y 11~\%
-dentro de una misma sesión). Se añadió una medida de parecido entre el robot y la
-simulación: 83~\% en paso, 76~\% en gateo, 70~\% en trote, 69~\% en carrera y 66~\% en
-galope, con una toma por política
+de Posición Articular, con sensores en nueve articulaciones, y la Prueba de
+Repetibilidad, con repeticiones de 3~min en orden alternado (CV entre 2 y 11~\% en la
+sesión del 20 de octubre). Se añadió una medida de parecido entre el robot y la
+simulación: 90~\% en gateo, 84,5~\% en paso, 83~\% en carrera, 82~\% en galope y 80~\%
+en trote, con una toma por política
 y el robot suspendido; la forma del movimiento coincide y la diferencia está en la
 amplitud. La Prueba de Margen de Estabilidad Estática sigue
 sin medición física, porque requiere el robot apoyado y la orientación del
@@ -71,7 +78,7 @@ En consecuencia, la tesis cuenta con resultados concluyentes sobre el
 desarrollo y la evaluación reproducible en simulación, y con resultados
 físicos sobre la ejecución, el seguimiento y la repetibilidad de las marchas y de
 las políticas PPO con el robot suspendido. La locomoción apoyada, el margen de
-estabilidad físico, la realimentación de las tibias 1, 3 y 4 y de la coxa 2 y la
-comparación con la marcha nominal de las políticas elegidas por viabilidad se
-mantienen fuera de estas conclusiones hasta disponer de evidencia experimental
+estabilidad físico, una realimentación fiable de todas las articulaciones (en noviembre
+el bus I$^2$C fue intermitente y los sensores no daban lectura útil), el parecido del
+pace y la comparación con la marcha nominal de las políticas elegidas se mantienen fuera de estas conclusiones hasta disponer de evidencia experimental
 equivalente.

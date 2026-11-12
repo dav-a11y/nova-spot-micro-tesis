@@ -2,7 +2,7 @@
 \label{cap:ppo-fisico}
 
 Este capítulo describe cómo se formuló, entrenó, seleccionó y ejecutó la capa
-correctiva PPO en el robot real entre el 16 de octubre y el 3 de noviembre de 2026. Completa
+correctiva PPO en el robot real entre el 16 de octubre y el 11 de noviembre de 2026. Completa
 el contrato de corrección residual (sección~\ref{sec:contrato-residual}) y las
 campañas preparatorias en Gazebo y MuJoCo del capítulo de resultados: aquellas usaban un
 modelo nominal del actuador, mientras que las de este capítulo se entrenan con
@@ -42,7 +42,7 @@ referencia NovaSM3.
 
 \begin{table}[H]
 \centering
-\caption{Geometría medida del robot e incorporada al modelo de entrenamiento.}
+\caption{Geometría medida del robot e incorporada al modelo de entrenamiento (\texttt{nova\_sm3\_real.xml}). La columna «modelo anterior» es la del modelo de referencia NovaSM3 usado en MuJoCo hasta el 19 de octubre.}
 \label{tab:geometria-real}
 \small
 \begin{tabular}{lrr}
@@ -62,7 +62,7 @@ Largo del cuerpo & 265 & 230 \\
 \subsection{Marchas nominales}
 
 La marcha nominal $\mathbf{q}^{\text{nom}}(\phi)$ de la ecuación~\eqref{eq:residual}
-es una de las cinco de la Tabla~\ref{tab:marchas-nominales}:
+es una de las seis de la Tabla~\ref{tab:marchas-nominales}:
 \begin{itemize}
     \item \textbf{Gateo}: una pata en el aire cada vez, en el orden delantera
     izquierda, trasera derecha, delantera derecha, trasera izquierda, con una
@@ -70,33 +70,46 @@ es una de las cinco de la Tabla~\ref{tab:marchas-nominales}:
     \item \textbf{Paso}: igual secuencia pero continua. Se dejó el 20 de octubre
     porque, con las coxas fijas, resultaba un gateo continuo visualmente
     indistinguible del gateo; se retomó el 22 de octubre (v16) con el actuador
-    medido.
+    medido, aunque sigue pareciéndose al gateo (por eso se añadió el pace).
     \item \textbf{Trote}: patas diagonales a la vez, dos en el aire y dos apoyadas.
     \item \textbf{Carrera} (desde el 27 de octubre): también por pares diagonales,
     con un ciclo más corto y una fracción de apoyo de 0,45, de modo que en la
     referencia hay un breve instante sin pies apoyados.
     \item \textbf{Galope transverso} (desde el 27 de octubre): las patas de cada eje
     casi a la vez, con fases trasera izquierda 0, trasera derecha 0,1, delantera
-    derecha 0,5 y delantera izquierda 0,6, y fracción de apoyo de 0,40. Es la única
-    marcha que mueve coxas: las traseras se abren $4^\circ$ al levantar, y las
-    delanteras quedan fijas, porque con la coxa 2 en movimiento la pata cedía y
-    con una sola delantera moviéndose el galope retrocedía en simulación.
+    derecha 0,5 y delantera izquierda 0,6, y fracción de apoyo de 0,40. Mueve las
+    coxas traseras, que se abren $4^\circ$ al levantar; las delanteras quedan fijas,
+    porque con la coxa 2 en movimiento la pata cedía y con una sola delantera
+    moviéndose el galope retrocedía en simulación.
+    \item \textbf{Pace} o ambladura (desde el 6 de noviembre): las dos patas de un
+    mismo lado a la vez (primero delantera y trasera izquierdas, luego las derechas),
+    medio ciclo en el aire y medio apoyadas. Las cuatro coxas se mueven $\pm8^\circ$
+    en contrafase por lado: la de la pata en el aire abre y la de la pata apoyada
+    cierra, de modo que el cuerpo se carga sobre el lado apoyado. Se añadió porque el
+    paso se veía casi igual que el gateo; el pace sí es una marcha distinta. Con un
+    ciclo de 1~s el robot solo se balanceaba en simulación (0,4~m en 20~s); con
+    0,45~s avanza 3,5~m en 20~s sin caídas, y con las coxas en sentido contrario
+    retrocede.
 \end{itemize}
+
+Las coxas, por tanto, se mueven solo en el galope (las traseras) y en el pace (las
+cuatro); en las demás marchas quedan fijas en su posición de equilibrio.
 
 \begin{table}[H]
 \centering
 \caption{Parámetros de las marchas nominales actuales.}
 \label{tab:marchas-nominales}
 \small
-\begin{tabular}{lrrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
-Marcha & Ciclo (s) & Fémur & Tibia & Apertura & Peso de avance $w_{\text{av}}$ \\
+Marcha & Ciclo (s) & Fémur & Tibia & Apertura & Coxa & Peso de avance $w_{\text{av}}$ \\
 \midrule
-Gateo & 2,64 & $\pm15^\circ$ & $10^\circ$ & $8^\circ$ & 40 \\
-Paso & 2,0 & $\pm15^\circ$ & $10^\circ$ & $8^\circ$ & 20 \\
-Trote & 1,0 & $\pm12^\circ$ & $12^\circ$ & $5^\circ$ & 10 \\
-Carrera & 0,8 & $\pm12^\circ$ & $12^\circ$ & $5^\circ$ & 10 \\
-Galope & 0,8 & $\pm18^\circ$ & $7^\circ$ & $5^\circ$ & 30 \\
+Gateo & 2,64 & $\pm15^\circ$ & $10^\circ$ & $8^\circ$ & --- & 40 \\
+Paso & 2,0 & $\pm15^\circ$ & $10^\circ$ & $8^\circ$ & --- & 20 \\
+Trote & 1,0 & $\pm12^\circ$ & $12^\circ$ & $5^\circ$ & --- & 10 \\
+Carrera & 0,8 & $\pm12^\circ$ & $12^\circ$ & $5^\circ$ & --- & 10 \\
+Galope & 0,8 & $\pm18^\circ$ & $7^\circ$ & $5^\circ$ & $4^\circ$ (traseras) & 30 \\
+Pace & 0,45 & $\pm12^\circ$ & $12^\circ$ & $5^\circ$ & $\pm8^\circ$ (las cuatro) & 10 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -173,7 +186,7 @@ que con la marcha nominal.
 
 Un episodio termina si la altura del cuerpo sale de $[0{,}12;\,0{,}40]$~m, si
 el alabeo o el cabeceo superan $0{,}6$~rad o si la observación deja de ser
-finita. Si no, se trunca al completar 6 ciclos de marcha (12 en el trote, por
+finita. Si no, se trunca al completar 6 ciclos de marcha (27 en el pace, unos 12~s; 12 en el trote, por
 su ciclo más corto). Cada episodio comienza con una rampa desde la postura de
 reposo hasta la postura de la marcha, durante la cual la política no actúa.
 
@@ -293,15 +306,16 @@ media móvil de 15 puntos.}
 \label{fig:curvas-semillas}
 \end{figure}
 
-Del 26 de octubre en adelante, las campañas se dedicaron a añadir la carrera y el
-galope, a incorporar la postura de trabajo nueva y a elegir las políticas por
-viabilidad (sección de selección de copias), Tabla~\ref{tab:campanas-ppo-2}. Los
+Del 26 de octubre en adelante, las campañas se dedicaron a añadir la carrera, el
+galope y el pace, a incorporar la postura de trabajo nueva, a ajustar el modelo de
+servos a cada marcha y a elegir las políticas por viabilidad (sección de selección de
+copias), Tabla~\ref{tab:campanas-ppo-2}. Los
 pesos de la recompensa son los de la v4 con suavidad 0,3 y coxas 1, cambiando el
 peso de avance $w_{\text{av}}$ y, en el galope, $w_{\text{lat}}=30$.
 
 \begin{table}[H]
 \centering
-\caption{Campañas PPO con el actuador real, 26 de octubre a 3 de noviembre de 2026.}
+\caption{Campañas PPO con el actuador real, 26 de octubre a 6 de noviembre de 2026.}
 \label{tab:campanas-ppo-2}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -321,6 +335,9 @@ v27 & 28/10 & gateo, galope & 4 y 6 & Elegida gateo: semilla 7013 (4,1~M), 100~\
 v28 & 28/10 & galope & 8 & Continúan copias de la v27. Elegida: semilla 8417 (0,175~M), 90~\%. \\
 v29, v30 & 29/10 & trote; las cinco & 3; 1 cada una & Solo para registrar pérdidas y recompensa por episodio, 1~M de pasos. Políticas no usadas. \\
 v31 & 3/11 & las cinco & 1 cada una & Solo para medir la convergencia (sección~\ref{sec:convergencia-marchas}); 3~M de pasos, galope 5~M. Políticas no usadas. \\
+v32 & 5/11 & las cinco & 4 cada una & Modelo de servos ajustado a cada marcha (ganancia por articulación = amplitud robot/simulación). Continúan las elegidas. Elegidas: trote 9209 (0,65~M), carrera 9301 (0,5~M) y galope 9407 (0,475~M). Tope de la tibia 1 en $12^\circ$. \\
+v33 & 5/11 & las cinco & 1 cada una & Desde cero con el modelo ajustado (semilla 9900), solo para la convergencia. La carrera aprende a caerse. Políticas no usadas. \\
+v34 & 6/11 & pace & 4 + 8 & Marcha nueva. 4 desde cero (9501--9507, 3~M) y 8 desde el trote v32 9209 (9511--9525, 1~M); la 9517 y la 9521 siguen 2~M más. $w_{\text{cox}}=0{,}1$ y 27 ciclos por episodio. Elegida: 9517 a 1,6~M, 100~\% en 60 episodios. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -423,6 +440,24 @@ gateo y el paso convergen antes de 1~M de pasos, la carrera hacia 1,2~M y el tro
 casi el final (su curva solo queda dentro de la banda a partir de 4,8~M), y es la marcha que conserva más ruido al final; también es la única con caídas durante el
 entrenamiento (7 en 14\,010 episodios).
 
+El pace (campaña v34) se analizó con un criterio algo distinto, porque sus curvas son
+más ruidosas: la banda es la mayor entre el $\pm5$~\% del recorrido y la oscilación de
+la tendencia en el último 20~\%, y además la recta ajustada al último 30~\% no debe
+salirse de ella. Con ese criterio, la semilla elegida (9517, que continúa el trote)
+converge en unos 0,96~M de pasos de pace (2187 episodios, 4667 épocas), y la semilla
+9501, entrenada desde cero, en 2,03~M. En el pace el castigo de las coxas se redujo a
+$w_{\text{cox}}=0{,}1$: las coxas se mueven cada 0,45~s, el servo siempre va detrás de
+la orden y la política no las controla, de modo que con el peso 1 caerse pronto daba
+más retorno.
+
+Las gráficas de la sustentación (Anexo~\ref{sec:anexo-graficas-sustentacion}) usan
+otra campaña y otro criterio: el gateo, el trote y el galope proceden de la v33 (desde
+cero con el modelo de servos ajustado, semilla 9900) con una banda de $\pm3$~\%, y el
+pace, de la semilla 9517 con líneas de convergencia situadas a mano. Por eso sus
+puntos de convergencia no coinciden con los de la Tabla~\ref{tab:convergencia-marchas},
+que es la referencia de este documento: misma campaña, mismo modelo de servos y mismo
+criterio para las cinco marchas.
+
 Por término, el giro por ciclo y la brusquedad son los castigos que más disminuyen. El
 castigo de las coxas baja menos en las cuatro primeras marchas, y en el galope prácticamente no
 cambia. La política no comanda las coxas: solo influye en ellas de forma indirecta,
@@ -521,8 +556,14 @@ En el robot, la política se ejecuta con el programa de control
 referencia nominal, construye la observación con los sensores, evalúa la red
 (media de la gaussiana, sin muestreo), aplica las saturaciones, convierte los
 ángulos del modelo a grados de servo con la calibración de cada articulación y
-envía las doce órdenes a la interfaz de E/S (modo de transmisión continua del
-firmware), que responde con todas las lecturas de sensores.
+envía las doce órdenes a la interfaz de E/S, un Arduino Uno (modo de transmisión
+continua del firmware), que responde con todas las lecturas de sensores.
+
+Desde el 11 de noviembre el programa vigila además que el robot se mueva: si en 2,5~s
+se mueven menos de tres potenciómetros (más de 40 cuentas) mientras la orden cambia,
+durante 2~s seguidos, la caminata se detiene con el mensaje «CAMINATA DETENIDA». Así una
+caminata en la que el bus I$^2$C se cayó y el robot no se movió no se registra como
+válida. Se comprobó con 33 caminatas buenas y 3 en que el robot no se movió.
 
 Cada articulación usa una cadena de fuentes de realimentación: su sensor
 principal (potenciómetro leído a través del multiplexor analógico, o encoder
@@ -534,28 +575,35 @@ análisis posterior.
 
 \begin{table}[H]
 \centering
-\caption{Fuentes de realimentación por articulación según la revisión del 28 de octubre de 2026.}
+\caption{Fuentes de realimentación por articulación según la revisión del 28 de octubre de 2026, con su estado al 11 de noviembre.}
 \label{tab:sensores-articulaciones}
 \footnotesize
 \begin{tabular}{llll}
 \toprule
 Articulación & Principal & Respaldo & Estado \\
 \midrule
-Fémur 1 (delantera derecha) & potenciómetro C8 & encoder ENC\_F1 & operativo \\
-Fémur 2 (delantera izquierda) & potenciómetro C5 & encoder en 0x70/4 & operativo \\
-Fémur 3 (trasera derecha) & potenciómetro C9 & --- & operativo \\
-Fémur 4 (trasera izquierda) & potenciómetro C6 & encoder ENC\_F4 & operativo \\
+Fémur 1 (delantera derecha) & potenciómetro C8 & encoder ENC\_F1 & operativo; el 11-nov, encoder en $-1$ y potenciómetro ruidoso \\
+Fémur 2 (delantera izquierda) & potenciómetro C5 & encoder en 0x70/4 & operativo; el 11-nov, potenciómetro ruidoso \\
+Fémur 3 (trasera derecha) & potenciómetro C9 & --- & operativo; el 11-nov, ruidoso \\
+Fémur 4 (trasera izquierda) & potenciómetro C6 & encoder ENC\_F4 & operativo; el 11-nov, encoder en $-1$ y potenciómetro ruidoso \\
 Tibia 1 & --- & --- & sin sensor: orden retrasada \\
-Tibia 2 & encoder ENC\_T2 (0x70/3) & --- & operativo; escala corregida \\
+Tibia 2 & encoder ENC\_T2 (0x70/3) & --- & operativo hasta el 5-nov; el 9 y 11-nov, sin imán detectado \\
 Tibia 3 & potenciómetro C12 & --- & responde, sin transmitir: orden retrasada \\
-Tibia 4 & potenciómetro C10 & --- & operativo hasta el 5 de noviembre \\
+Tibia 4 & potenciómetro C10 & --- & operativo hasta el 5-nov \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Las coxas se miden con los potenciómetros C0 a C3; el de la coxa 2 (C1) no sigue a
 la coxa, por lo que su lectura no se considera fiable, y por eso el firmware no
-corregía su caída.
+corregía su caída. El encoder del fémur 2 (0x70/4) se desconectó el 28 de octubre
+porque colgaba el bus I$^2$C, y en la revisión de esa noche, reconectado, volvió a
+funcionar. En las revisiones del 9 y del 11 de noviembre
+(\path{revision_sensores_20261109_*.md} y \path{revision_sensores_20261111_122655.md})
+el encoder de la tibia 2 no detectaba el imán (MD=0, MAG=11), los encoders de respaldo
+de los fémures 1 y 4 daban $-1$ durante la caminata y los potenciómetros tenían mucho
+ruido durante la marcha (de 100 a 450 cuentas, con correlación con la orden menor que
+0,25). Con ese estado ninguna articulación tenía una lectura útil durante la marcha.
 
 \subsection{Correcciones necesarias para que el robot reproduzca la simulación}
 

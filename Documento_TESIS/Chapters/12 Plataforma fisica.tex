@@ -1,8 +1,8 @@
 \chapter{Plataforma física, instrumentación y adquisición}
 \label{cap:plataforma-fisica}
 
-Este capítulo describe el robot real tal como se operó entre el 15 y el 28 de
-octubre de 2026: su electrónica, el firmware, la instrumentación articular, el
+Este capítulo describe el robot real tal como se operó entre el 15 de octubre y el
+11 de noviembre de 2026: su electrónica, el firmware, la instrumentación articular, el
 sistema de cámaras y el protocolo de ensayos. Es la base sobre la que se
 ejecutaron las marchas nominales y las políticas PPO de los capítulos
 siguientes. En todos los ensayos el robot estuvo suspendido de una barra, con
@@ -10,16 +10,22 @@ las patas sin apoyo, para poder probar marchas y políticas sin riesgo de caída
 
 \section{Arquitectura física}
 
-La arquitectura del sistema tiene como controlador embebido una Raspberry~Pi~4
-con Ubuntu~22.04 y ROS~2, preparada y verificada en septiembre (comunicación DDS,
-bus I$^2$C y pruebas progresivas del PCA9685 en la dirección 0x40). El
-controlador ejecuta la marcha nominal, la política PPO, las saturaciones y el
-registro, y gobierna los doce servomotores MG996R a través de un controlador PWM
-PCA9685 por I$^2$C. La realimentación articular procede de potenciómetros, leídos
-mediante un multiplexor analógico, y de encoders magnéticos AS5600, conectados a
-través de dos multiplexores I$^2$C. Los servomotores se alimentan con una fuente
-externa cuya masa es común con la de la electrónica de control. La
-Figura~\ref{fig:arquitectura-fisica} resume la cadena de control y medición.
+Todos los ensayos de esta tesis se hicieron con la arquitectura de la
+Figura~\ref{fig:arquitectura-fisica}. Un PC con Ubuntu~22.04 ejecuta el bucle de
+control: la marcha nominal, la política PPO, las saturaciones y el registro. Envía
+las órdenes por USB serie (115\,200 baudios) a un Arduino Uno (ATmega328P, firmware
+\path{movimiento_suspendido_11_servos}), que hace de interfaz de entrada y salida.
+El Arduino gobierna los doce servomotores MG996R a través de un controlador PWM PCA9685
+por I$^2$C y lee la realimentación articular: potenciómetros, a través de un
+multiplexor analógico, y encoders magnéticos AS5600, a través de dos multiplexores
+I$^2$C. Los servomotores se alimentan con una fuente externa cuya masa es común con la
+de la electrónica de control.
+
+La arquitectura objetivo tiene como controlador embebido una Raspberry~Pi~4 con
+Ubuntu~22.04 y ROS~2, que se preparó y verificó en septiembre (comunicación DDS, bus
+I$^2$C y pruebas progresivas del PCA9685 en la dirección 0x40). Se usó el PC por
+comodidad de depuración y porque la Raspberry necesita hardware que aún falta
+(sección~\ref{sec:config-ensayos}).
 
 \begin{figure}[H]
 \centering
@@ -31,16 +37,16 @@ text width=3.0cm,minimum height=1.0cm,align=center,font=\small},
 sens/.style={rectangle,draw,rounded corners,fill=green!12,
 text width=3.0cm,minimum height=1.0cm,align=center,font=\small},
 arrow/.style={-latex,semithick}]
-\node[block] (pc) {Controlador: Raspberry~Pi~4 (bucle de 30~ms, PPO, registro)};
-\node[block,right=of pc] (io) {Interfaz de E/S: topes, telemetría};
+\node[block] (pc) {Controlador: PC con Ubuntu (bucle de 30~ms, PPO, registro)};
+\node[block,right=of pc] (io) {Interfaz de E/S: Arduino Uno (topes, telemetría)};
 \node[block,right=of io] (pca) {PCA9685 (0x40, 50~Hz)};
 \node[block,right=of pca] (servo) {12 servos MG996R};
 \node[sens,below=of io] (mux) {MUX analógico CD74HC4067};
 \node[sens,below=of pca] (tca) {TCA9548A 0x70 y 0x71};
 \node[sens,below=of servo] (enc) {Encoders AS5600};
 \node[sens,below=of enc] (pot) {Potenciómetros};
-\node[sens,below=of pc] (cam) {5 cámaras sincronizadas};
-\draw[arrow] (pc) -- (io);
+\node[sens,below=of pc] (cam) {4 o 5 cámaras sincronizadas};
+\draw[arrow] (pc) -- node[above,font=\scriptsize]{USB} (io);
 \draw[arrow] (io) -- node[above,font=\scriptsize]{I$^2$C} (pca);
 \draw[arrow] (pca) -- node[above,font=\scriptsize]{PWM} (servo);
 \draw[arrow] (enc) -- node[above,font=\scriptsize]{I$^2$C} (tca);
@@ -49,17 +55,17 @@ arrow/.style={-latex,semithick}]
 \draw[arrow] (mux) -- (io);
 \draw[arrow] (cam) -- (pc);
 \end{tikzpicture}}
-\caption{Arquitectura física de control y medición del robot.}
+\caption{Arquitectura física de control y medición con la que se hicieron los ensayos. En la arquitectura objetivo, el PC se sustituye por una Raspberry~Pi~4.}
 \label{fig:arquitectura-fisica}
 \end{figure}
 
-\subsection{Configuración de los ensayos de octubre}
+\subsection{Configuración de los ensayos y migración a la Raspberry~Pi}
+\label{sec:config-ensayos}
 
-Durante la campaña experimental de octubre, por comodidad de depuración, el
-bucle de control se ejecutó en un PC con Ubuntu y las entradas y salidas se
-canalizaron mediante un microcontrolador auxiliar conectado por USB serie a
-115\,200 baudios, que hizo de interfaz con el PCA9685 y con los sensores. Los
-datos de los capítulos siguientes se obtuvieron con esa configuración.
+Durante toda la campaña experimental, de octubre a noviembre, el bucle de control se
+ejecutó en el PC y las entradas y salidas se canalizaron mediante el Arduino Uno
+conectado por USB serie. Todos los datos de los capítulos siguientes se obtuvieron con
+esa configuración.
 
 La migración del bucle a la Raspberry~Pi está preparada: la lógica de la interfaz
 se reprodujo en Python y una política PPO se exportó a NumPy, con una
@@ -79,7 +85,7 @@ de octubre, también en el programa de control.
 
 \begin{table}[H]
 \centering
-\caption{Canales, posición base y topes de cada articulación (grados de servo), 28 de octubre de 2026.}
+\caption{Canales, posición base y topes de cada articulación (grados de servo), 5 de noviembre de 2026.}
 \label{tab:mapa-articulaciones}
 \small
 \begin{tabular}{llrrr}
@@ -94,7 +100,7 @@ Fémur 1 & CH4 & 110 & 30 & 140 \\
 Fémur 2 & CH5 & 100 & 45 & 135 \\
 Fémur 3 & CH6 & 100 & 40 & 160 \\
 Fémur 4 & CH7 & 100 & 25 & 135 \\
-Tibia 1 & CH12 & 100 & 18 & 160 \\
+Tibia 1 & CH12 & 100 & 12 & 160 \\
 Tibia 2 & CH9 & 166 & 155 & 180 \\
 Tibia 3 & CH10 & 100 & 11 & 160 \\
 Tibia 4 & CH14 & 144 & 130 & 175 \\
@@ -106,10 +112,13 @@ Los cambios respecto a la postura del 21 de octubre son del 26 al 28 de octubre:
 tibia 1 pasó de CH8 a CH12 porque su servo actuaba de forma intermitente; las bases
 de las tibias 2 y 4 son las de la postura de trabajo del 27 de octubre, y las bases de
 las coxas 2 y 3 se ajustaron con el operador porque se veían caídas o subidas. La tibia
-1 y la tibia 3 se apoyan a $40^\circ$ y $82^\circ$ mediante desviaciones sobre su base.
+1 y la tibia 3 se apoyan a $40^\circ$ y $82^\circ$ mediante desviaciones sobre su base. El
+5 de noviembre el tope mínimo de la tibia 1 bajó de $18^\circ$ a $12^\circ$, a pedido del
+operador, para que tuviera más recorrido al levantar la pata.
 
 Las coxas permanecen fijas en su posición de equilibrio durante las
-marchas, salvo las traseras en el galope (modo \texttt{+} del firmware), y nunca se dejan sin señal al terminar, porque la coxa 2 cede por su
+marchas, salvo las traseras en el galope y las cuatro en el pace (modo \texttt{+} del
+firmware), y nunca se dejan sin señal al terminar, porque la coxa 2 cede por su
 propio peso. La equivalencia entre los ángulos del modelo y los grados de servo
 usa un signo por articulación: los fémures y las tibias de cada lado están
 montados en espejo. El signo de las tibias izquierdas se corrigió el 21 de
@@ -117,7 +126,7 @@ octubre (capítulo~\ref{cap:ppo-fisico}).
 
 \section{Firmware de la interfaz de E/S}
 
-El firmware de la interfaz (\path{movimiento_suspendido_11_servos.ino}) ofrece estos
+El firmware del Arduino Uno (\path{movimiento_suspendido_11_servos.ino}) ofrece estos
 modos de operación relevantes:
 \begin{itemize}
     \item \textbf{Reposo con telemetría}: arranca con las salidas apagadas y
@@ -132,12 +141,13 @@ modos de operación relevantes:
     PPO desde el PC.
     \item \textbf{Transmisión con coxas} (orden \texttt{+}): igual que la anterior,
     pero las coxas también siguen órdenes, con una corrección de su caída por el peso.
-    Se usa para el galope y para ajustar coxas en vivo.
+    Se usa para el galope y el pace, y para ajustar coxas en vivo.
     \item \textbf{Revisión de sensores} (órdenes \texttt{\$} y \texttt{\^{}}): transmite
     los dieciséis canales del multiplexor y dieciséis encoders, y explora el bus I$^2$C.
 \end{itemize}
-El firmware admite además una IMU BNO055 en la dirección 0x28, añadiendo sus campos
-a la respuesta; este soporte aún no se ha probado con el sensor en una caminata.
+El firmware incluye además código para una IMU BNO055 en la dirección 0x28, cuyos
+campos se añaden a la respuesta. El robot no tiene instalada una IMU que funcione, de
+modo que esos campos llegan con valor $-1$, que es lo esperado.
 Como protecciones, el firmware recorta cada orden a los topes de su canal,
 limita el cambio de cada articulación a $3^\circ$ por línea, apaga todas las
 salidas con la orden \texttt{x} y usa un tiempo máximo en el bus I$^2$C para no
@@ -155,7 +165,9 @@ saturaciones; conversión a grados de servo; envío; y registro en un archivo CS
 con la hora, la fase, las órdenes, la referencia nominal, todas las lecturas y la
 corrección aplicada. El periodo real medido es de 33~ms. Cada caminata guarda
 también su configuración completa (marcha, amplitudes, apertura, política y
-calibración) para poder reproducirla.
+calibración) para poder reproducirla. Desde el 11 de noviembre el programa detiene la
+caminata si el robot no se mueve aunque la orden cambie (vigilancia descrita en el
+capítulo~\ref{cap:ppo-fisico}).
 
 La temporización resultó crítica: con el PC cargado por el análisis de video y
 los entrenamientos, una caminata llegó a tener 714 pasos con más de 40~ms de
@@ -221,9 +233,17 @@ encontrados y su solución fueron:
     \item \textbf{Coxa 2}: su potenciómetro (C1) queda fijo en unas 646 cuentas y no
     sigue a la coxa, de modo que el firmware no podía corregir su caída.
     \item \textbf{Conexiones flojas} (26 y 27 de octubre): en cada manipulación
-    fallaban sensores distintos. El bus I$^2$C se cortó varias veces; la causa
-    localizada el 28 de octubre fue el cable del encoder del fémur 2 (multiplexor
-    0x70, canal 4), que colgaba el bus. Reparado, el encoder volvió a funcionar.
+    fallaban sensores distintos. El bus I$^2$C se cortó varias veces (la última, el
+    27 de octubre); el 28 de octubre se localizó la causa en el cable del encoder del
+    fémur 2 (multiplexor 0x70, canal 4), que colgaba el bus. Se desconectó y, revisado
+    el cable, esa noche volvió a funcionar.
+    \item \textbf{Bus I$^2$C intermitente} (9 y 11 de noviembre): los multiplexores
+    0x70 y 0x71 dejaron de responder y, sin bus, el PCA9685 no recibe órdenes, de modo
+    que el robot no se movía. Reconectar los cables lo recuperaba, pero el bus volvía a
+    caerse al activar el PWM, incluso con la fuente de los servos apagada. El mismo día,
+    el encoder de la tibia 2 no detectaba el imán, los encoders de respaldo de los
+    fémures 1 y 4 daban $-1$ y los potenciómetros tenían mucho ruido durante la marcha
+    (Tabla~\ref{tab:sensores-articulaciones}).
     \item \textbf{Reinicio de la interfaz de E/S} durante un trote (21 de octubre), compatible
     con una caída de tensión en los picos de corriente de los servos.
 \end{itemize}
@@ -257,8 +277,8 @@ recorrió $1{,}08$ veces el ángulo ordenado.
 
 \subsection{Configuración}
 
-El sistema de visión creció de una a cinco cámaras. En su configuración final
-(21 de octubre) lo forman:
+El sistema de visión creció de una a cinco cámaras. En la configuración de octubre y
+del 5 de noviembre lo forman:
 \begin{itemize}
     \item la cámara integrada del PC (vista frontal, 1280$\times$720 a 30~fps);
     \item una Logitech C170 (lado derecho, 640$\times$480);
@@ -270,6 +290,11 @@ El sistema de visión creció de una a cinco cámaras. En su configuración fina
 \end{itemize}
 Antes se usaron un teléfono y una tableta con DroidCam, que se descartaron
 porque por Wi-Fi no superaban 4 a 15~fps y se desconectaban.
+
+Desde el 11 de noviembre se usan cuatro cámaras conectadas por USB al PC de control,
+sin equipos remotos: la integrada del PC (HP), una USB2.0 Camera, la webcam General y
+la Logitech C170. Se graban juntas en un solo video en mosaico con
+\path{caminata_con_camaras.sh}, que lanza la caminata y la grabación a la vez.
 
 \subsection{Sincronización}
 

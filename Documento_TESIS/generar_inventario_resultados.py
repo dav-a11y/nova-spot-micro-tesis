@@ -41,7 +41,7 @@ def huella(d):
 
 
 def marcha(nombre):
-    for m in ("gateo", "trote", "paso", "carrera", "galope"):
+    for m in ("pace", "gateo", "trote", "paso", "carrera", "galope"):
         if m in nombre:
             return m
     return "previas"
@@ -61,7 +61,7 @@ def activos():
 def fase_real():
     corriendo = activos()
     filas = collections.OrderedDict((m, dict(campanas=[], total=0, distintas=0, curso=0, incompletas=0))
-                                    for m in ("gateo", "trote", "paso", "carrera", "galope", "previas"))
+                                    for m in ("gateo", "trote", "paso", "carrera", "galope", "pace", "previas"))
     for c in sorted(REAL.iterdir()):
         semillas = [d for d in sorted(c.glob("semilla_*")) if d.is_dir() and es_entrenamiento(d)] if c.is_dir() else []
         if not semillas:
@@ -126,7 +126,7 @@ def main():
     d_real = sum(f["distintas"] for f in real.values())
     curso = sum(f["curso"] for f in real.values())
     incompletas = sum(f["incompletas"] for f in real.values())
-    nombres = dict(gateo="Gateo", trote="Trote", paso="Paso", carrera="Carrera", galope="Galope", previas="Versiones previas del entorno")
+    nombres = dict(gateo="Gateo", trote="Trote", paso="Paso", carrera="Carrera", galope="Galope", pace="Pace", previas="Versiones previas del entorno")
     L = [f"% Generado por generar_inventario_resultados.py el {datetime.datetime.now():%Y-%m-%d %H:%M}. No editar a mano.",
          rf"\newcommand{{\InvSimulacion}}{{{sim}}}",
          rf"\newcommand{{\InvReal}}{{{t_real}}}",

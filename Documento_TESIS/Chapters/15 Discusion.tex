@@ -7,13 +7,16 @@ permitido aceptar incorrectamente el gateo. La publicación sincronizada de
 fase y contacto permitió contrastar la intención del controlador con la
 interacción pie--suelo.
 
-El debounce no mejoró mecánicamente la marcha. Su función fue exigir
+El filtro antirrebote (\emph{debounce}) no mejoró mecánicamente la marcha. Su función fue exigir
 persistencia antes de declarar vuelo. Por ello redujo la coincidencia temporal
 global y añadió aproximadamente el retardo configurado a los despegues
 delanteros. En las patas traseras, los eventos crudos duraron alrededor de
 0,074~s y desaparecieron al aplicar el criterio de 0,12~s. La interpretación
 defendible es que estos eventos correspondieron a interrupciones breves del
-contacto de Gazebo, no a una fase de vuelo sostenida.
+contacto de Gazebo, no a una fase de vuelo sostenida. El vuelo trasero sostenido solo
+apareció al ampliar la precarga a 2,0: en dos ensayos de 18 ciclos, los 18 episodios
+traseros superaron 0,12~s. Es, por tanto, un resultado de simulación alcanzable con
+otra trayectoria, no una propiedad del gateo nominal.
 
 La corrección del temporizador sí produjo una mejora verificable de ejecución:
 la cadencia pasó de ciclos cercanos a 4,80~s a ciclos de 4,32~s coherentes con
@@ -36,7 +39,7 @@ sustituyen la validación del robot real.
 La capa correctiva se entrenó con cinco semillas y se conectó a Gazebo, pero
 ninguna escala residual positiva cumplió simultáneamente los criterios de
 avance y postura. La escala cero reprodujo el nominal, lo que descartó un fallo
-del bypass, mientras las escalas positivas mostraron interferencia con la
+de la derivación directa (\emph{bypass}) de la corrección, mientras las escalas positivas mostraron interferencia con la
 marcha. En consecuencia, el resultado válido es negativo: la política se
 rechaza para transferencia. La comparación fue descriptiva y no completamente
 emparejada; no sustituye la campaña final prevista después de rediseñar el
@@ -46,8 +49,8 @@ Las pruebas provocadas demostraron que el supervisor recibe estímulos de pose,
 contacto, estabilidad y trayectoria y ordena \texttt{stand}. Sin embargo,
 \texttt{stand} es una orden lógica, no un corte de energía. En hardware deberá
 existir una ruta independiente por OE, además de un rearme explícito y una
-medición de falsos positivos antes de habilitar por defecto los watchdogs de
-contacto, margen y telemetría.
+medición de falsos positivos antes de habilitar por defecto los temporizadores de
+vigilancia (\emph{watchdogs}) de contacto, margen y telemetría.
 
 \section{De la simulación al robot físico}
 
@@ -103,7 +106,11 @@ El paso, con las coxas fijas, resultó en la práctica un gateo continuo: una pa
 en el aire cada vez, sin el desplazamiento lateral del cuerpo que lo distinguía
 en el diseño. Por eso se añadió el trote, de pares diagonales, que sí es
 una marcha distinta, y más tarde la carrera y el galope. El paso se retomó después con el
-actuador medido, pero no debe contarse como una marcha realmente distinta del gateo. El trote resultó más exigente para el hardware: sus picos
+actuador medido, pero no debe contarse como una marcha realmente distinta del gateo:
+las dos levantan las patas en el mismo orden y de a una, y el paso solo elimina las
+pausas. Por eso se creó el pace, en el que las dos patas de un lado se mueven a la vez
+y las cuatro coxas acompañan el movimiento; con él, el repertorio tiene cinco marchas
+claramente distintas además del paso. El trote resultó más exigente para el hardware: sus picos
 de corriente coincidieron con el único reinicio de la interfaz de E/S y con la
 mayor parte de los problemas de seguimiento, lo que hace de la alimentación de
 los servos un requisito previo para ensayarlo sobre el suelo.
@@ -111,33 +118,40 @@ los servos un requisito previo para ensayarlo sobre el suelo.
 \section{Qué significan la convergencia y la viabilidad}
 
 La convergencia de la recompensa no equivale a una política mejor para el robot. En
-las cinco marchas, mientras la recompensa se estabilizaba, el avance por episodio
+las cinco marchas de la campaña v31, mientras la recompensa se estabilizaba, el avance por episodio
 bajaba (sección~\ref{sec:convergencia-marchas}): la recompensa total sube sobre todo
 porque bajan los castigos. Esto explica un resultado llamativo de la
-Tabla~\ref{tab:viabilidad}: tres de las políticas elegidas tienen solo 0,2~M de pasos,
-mucho antes de converger. Las copias tempranas conservan el avance de la marcha nominal;
+Tabla~\ref{tab:viabilidad}: la política elegida del paso tiene solo 0,2~M de pasos,
+mucho antes de converger, y las de la v32 (trote, carrera y galope) son copias de
+0,475 a 0,65~M de un reentrenamiento corto. Las copias tempranas conservan el avance de la marcha nominal;
 las tardías derivan menos, pero avanzan menos y dejan de cumplir el criterio. Por
 ejemplo, en el paso v24 semilla 4109 la copia de 0,2~M avanza 1,16~m con 0,07~m de
 deriva, y la final, 0,87~m con 0,03~m. El gateo necesitó lo contrario, un peso de avance de 40 y 4,1~M de pasos,
 para no perder avance. El peso de avance decide, por tanto, cuánto de cada cosa se
 obtiene, y no hay un valor único válido para todas las marchas.
 
-También hay que matizar lo que PPO aporta en simulación. Ninguna política se cayó,
-pero la marcha nominal tampoco. La mejora de las políticas elegidas es de pocos puntos
-de avance o de menos deriva, según la marcha, no un cambio cualitativo. La viabilidad
+También hay que matizar lo que PPO aporta en simulación. Con el modelo de servos de
+referencia, ninguna política se cayó, pero la marcha nominal tampoco: en gateo y paso la
+mejora es de pocos puntos de avance o de menos deriva, no un cambio cualitativo. Con el
+modelo ajustado de la v32 la diferencia sí es cualitativa, porque la marcha nominal se
+degrada (la carrera cae en 19 de 20 episodios) y la política la mantiene en marcha; pero
+eso dice tanto del modelo, más exigente, como de la política. La viabilidad
 indica que la política no empeora a la marcha nominal cuando cambian las condiciones;
 no que sea mucho mejor que ella.
 
 \section{Parecido entre el robot y la simulación}
 
-El parecido del 66 al 83~\% (Tabla~\ref{tab:parecido}) se debe a la amplitud, no a la
-forma: las correlaciones casi siempre superan 0,86, de modo que el modelo del actuador
-reproduce bien cuándo se mueve cada articulación, pero no cuánto. Además, la diferencia
-crece en los ciclos cortos, ya que la carrera y el galope, de ciclo de 0,8~s, se mueven hasta 1,8 veces lo simulado, mientras que el gateo, el más lento, llega al 90~\% sin la tibia de sensor averiado.
+La diferencia entre robot y simulación está en la amplitud, no en la forma: las
+correlaciones superan 0,89 en las articulaciones medidas, de modo que el modelo del
+actuador reproduce bien cuándo se mueve cada articulación, pero no cuánto. Con el modelo
+de referencia la diferencia crecía en los ciclos cortos. La carrera y el galope, de ciclo
+de 0,8~s, se movían hasta 1,8 veces lo simulado, y su parecido era de 66 a 70~\%.
+
 Esto importa, porque una política entrenada con una amplitud distinta de la real
-corrige sobre un movimiento diferente. El modelo del actuador se identificó sobre todo
-con marchas lentas, por lo que conviene repetir la identificación con la carrera y el
-galope antes de ensayarlas apoyadas.
+corrige sobre un movimiento diferente. Por eso la campaña v32 ajustó la ganancia de cada
+servo a cada marcha con las amplitudes medidas, y el parecido de trote, carrera y galope
+subió a 80--83~\% (Tabla~\ref{tab:parecido}). Aun así, el ajuste se hizo con una sola
+toma por marcha, y en algunas articulaciones se pasó.
 
 Corregir una sola escala de sensor cambió el parecido en 7 puntos, lo que confirma lo
 visto el 21 de octubre: buena parte de la brecha entre simulación y robot está en

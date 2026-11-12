@@ -90,7 +90,7 @@ Una máquina de estados finitos describe una marcha mediante posturas y transici
 
 En aprendizaje por refuerzo, el agente observa el estado del sistema, ejecuta una acción y recibe una recompensa. El objetivo es aprender una política $\pi(\mathbf{a}\mid\mathbf{s})$ que maximice el retorno esperado. En locomoción, las observaciones pueden incluir orientación, velocidades, estado articular, contactos y fase de marcha; las acciones pueden corresponder a correcciones sobre referencias nominales.
 
-Los resultados publicados muestran que la elección de la recompensa puede inducir patrones de locomoción coordinados y favorecer comportamientos energéticamente eficientes~\cite{heess2017emergence,fu2021energy}. En este proyecto la política no comandará directamente las señales PWM: generará correcciones acotadas que serán verificadas por el supervisor de seguridad.
+Los resultados publicados muestran que la elección de la recompensa puede inducir patrones de locomoción coordinados y favorecer comportamientos energéticamente eficientes~\cite{heess2017emergence,fu2021energy}. En este proyecto la política no comanda directamente las señales PWM: genera correcciones acotadas que se suman a la marcha nominal. En simulación, el supervisor de seguridad de ROS~2 verifica el resultado; en el robot físico, donde ese supervisor no corre, lo protegen las saturaciones del programa de control y los topes y el límite de cambio del firmware.
 
 \subsection{Proceso de decisión de Markov y retorno}
 

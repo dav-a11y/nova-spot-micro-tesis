@@ -5,7 +5,8 @@ Micro mediante modelado, simulación, control de locomoción, preparación
 electrónica y entrenamiento y evaluación de una capa correctiva de aprendizaje por refuerzo.
 El sistema se limitó a postura y locomoción de baja velocidad tipo gateo, paso
 y trote, evaluadas en simulación y en el robot físico suspendido, bajo
-condiciones controladas.
+condiciones controladas. En la fase física se ensayaron además, en simulación y con el
+robot suspendido, la carrera y el galope (27 de octubre) y el pace (6 de noviembre).
 
 \section{Componentes desarrollados}
 
@@ -22,10 +23,11 @@ comunicación DDS e I$^2$C y se realizaron pruebas progresivas del PCA9685.
 \item Se instrumentaron las articulaciones con potenciómetros y encoders
 magnéticos, se identificó el actuador real y se ejecutaron marchas nominales y
 políticas PPO en el robot suspendido, con registro sincronizado de sensores y
-hasta cinco cámaras.
+cuatro o cinco cámaras.
 \item Se entrenaron y seleccionaron políticas PPO residuales con el actuador
-identificado, mediante un ciclo que evalúa las candidatas en el robot y
-actualiza el modelo con sus datos.
+identificado. En octubre, un ciclo evaluó las candidatas en el robot y actualizó el
+modelo con sus datos; las políticas finales se eligieron por su viabilidad en
+simulación y su parecido con el robot.
 \item Se definieron el protocolo, las métricas, las cantidades experimentales y
 las semillas para la comparación final.
 \end{itemize}
@@ -34,8 +36,9 @@ las semillas para la comparación final.
 
 No se abordaron navegación autónoma, conectividad en la nube, percepción del
 entorno ni locomoción rápida sobre terreno irregular. La política aprendida no
-comandará directamente PWM ni sustituirá límites articulares, saturaciones o el
-supervisor independiente.
+comanda directamente PWM ni sustituye los límites articulares ni las saturaciones: en
+simulación la verifica el supervisor independiente de ROS~2, y en el robot físico la
+limitan el programa de control y los topes del firmware.
 
 Se identificaron la geometría de las patas y el actuador (retardo, zona
 muerta, histéresis y saturación), pero no las masas, inercias ni la fricción, por
@@ -89,11 +92,13 @@ robot fue progresiva con parada de los servos independiente de la política.
 Hubo dos cambios respecto del plan. El anteproyecto excluía el trote como
 locomoción rápida; en la fase física se incorporó un trote lento de ciclo
 1{,}0~s porque la marcha paso, con las coxas fijas, resultó en la práctica un
-gateo continuo (sección~\ref{sec:eleccion-marchas}).
+gateo continuo (sección~\ref{sec:eleccion-marchas}). Por la misma razón se creó
+después el pace, que mueve a la vez las dos patas de un lado y sí es una marcha
+distinta del gateo; también se añadieron la carrera y el galope.
 Además, los cinco objetivos específicos iniciales se consolidaron en los
 cuatro del capítulo de objetivos.
 
-La tabla~\ref{tab:productos-anteproyecto} contrasta cada producto esperado con
+La Tabla~\ref{tab:productos-anteproyecto} contrasta cada producto esperado con
 lo efectivamente obtenido.
 
 \begin{table}[H]

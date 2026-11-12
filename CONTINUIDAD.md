@@ -2920,3 +2920,11 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
   la edita a mano; se agregó la diapositiva 16, «Conexión del hardware» (PC → Arduino Uno → PCA9685, TCA9548A
   0x70/0x71 y CD74HC4067).
 - Ver `ProyectoII_Clases/Sustentacion_20261106/LEEME.md`, que tiene las reglas de edición y los pendientes.
+
+### 12-nov-2026 — tesis lista para la entrega final (53 correcciones)
+
+- Se unió el trabajo de dav-a11y/nova-spot-micro-tesis (pace v34, pruebas del 9 al 11-nov, sustentación) con el orden del repositorio, en la rama `tesis/entrega-final`.
+- Se aplicaron las 53 correcciones de `Correcciones_tesis_Proyecto_de_Grado_II.docx` (bloques A a D). Decisiones: la convergencia de referencia sigue siendo la v31 (±2 %), y las gráficas de la sustentación (v33 ±3 % y pace con líneas a mano) van en un anexo nuevo («Gráficas de entrenamiento de la sustentación»), explicando la diferencia. Se nombra el Arduino Uno y el PC como arquitectura de los ensayos; la Raspberry Pi 4 queda como arquitectura objetivo (B1).
+- B8 (velocidades 0,945/0,372 frente a 1,017/0,406 rad/s): la diferencia es la postura (coxa 0,10 rad frente a 0 rad); reproducido con el generador del 1 y 2 de septiembre.
+- B7: el ejemplo del cap. 9 usa longitudes ilustrativas (90/105/132 mm); ROS 2/URDF usan 38,1/107,95/135,89 mm, MuJoCo de referencia 153,89 mm de tibia hasta el pie y el modelo real 35/108/155 mm.
+- generar_inventario_resultados.py cuenta el pace (incluidas las semillas que continúan el trote). PDF: 155 páginas, en ~/Escritorio/Tesis_Nova_Spot_Micro_entrega_final_12nov.pdf.
