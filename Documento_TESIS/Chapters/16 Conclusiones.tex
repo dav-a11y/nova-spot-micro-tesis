@@ -1,81 +1,155 @@
 \chapter{Conclusiones}
 \label{cap:conclusiones}
 
-Las conclusiones se organizan según los cuatro objetivos específicos. Solo se
-incluyen resultados con evidencia verificable, y en cada una se indica si esa
-evidencia procede de la simulación o del robot físico; en este último caso, los
-ensayos se realizaron con el robot suspendido.
+Las conclusiones se organizan según los cuatro objetivos específicos. Cada sección
+recuerda el objetivo, presenta en puntos lo que se obtuvo, con sus cifras, e indica si la
+evidencia procede de la simulación o del robot físico; en este último caso, los ensayos
+se realizaron con el robot suspendido. La última sección resume el estado de cada
+objetivo.
 
-Respecto de la pregunta problema: en simulación, con el modelo cinemático y dinámico,
-las políticas PPO mantuvieron las marchas sin caídas y, en gateo, paso, trote y pace,
-con menor deriva que la marcha nominal. En el robot real, suspendido, se ejecutaron los
-seis patrones de locomoción aprendidos y el robot reprodujo la forma de los movimientos
-simulados. La cinemática quedó comprobada en el robot y la dinámica en simulación; la
-comprobación dinámica en el robot requiere que camine sobre el suelo.
+\section{Respuesta a la pregunta problema}
 
-\begin{enumerate}
-\item \textbf{OE1 -- hardware y software para la ejecución de movimiento.}
-Se completó la parte de software necesaria para generar postura, gateo y paso,
-publicar trayectorias articulares y supervisar condiciones inseguras en ROS~2.
-La arquitectura se ejecutó de forma reproducible en Gazebo y MuJoCo, y el
-supervisor reaccionó con la orden \texttt{stand} en los nueve escenarios
-provocados evaluados. En el prototipo físico, las doce articulaciones se ejecutaron con
-el robot suspendido: un PC con el bucle de control enviaba las órdenes por USB a un
-Arduino Uno, que las aplicaba mediante el PCA9685 con topes por articulación y límite de
-cambio por paso. La realimentación cubrió nueve articulaciones (los cuatro fémures, las tibias 2 y 4 y
-las coxas 1, 3 y 4). La seguridad eléctrica y la
-separación de la alimentación entre la electrónica y los servos quedan como trabajo futuro.
+En simulación, con el modelo cinemático y dinámico, las políticas PPO mantuvieron las
+marchas sin caídas y, en gateo, paso, trote y pace, con menor deriva que la marcha
+nominal. En el robot real, suspendido, se ejecutaron los seis patrones de locomoción
+aprendidos y el robot reprodujo la forma de los movimientos simulados; en gateo y trote,
+la corrección aprendida redujo el error de seguimiento y la desviación de las coxas frente
+a la marcha nominal. La cinemática quedó comprobada en el robot y la dinámica en
+simulación; la comprobación dinámica en el robot requiere que camine sobre el suelo.
 
-\item \textbf{OE2 -- modelado cinemático y dinámico para simulación.}
-Se completó un modelo nominal computable que integra geometría, cinemática
-directa e inversa, jacobianos, trayectorias cartesianas y una representación
-dinámica configurable en URDF/Gazebo y MJCF/MuJoCo. El modelo permitió verificar
-alcanzabilidad, continuidad y cadencia de las referencias de gateo y paso. Su
-resultado comprobado es una base reproducible de simulación y diseño. Durante la
-fase física se incorporaron la geometría medida de las patas y un modelo del
-actuador identificado (retardo de $\approx99$~ms, zona muerta e histéresis
-inferiores a $1{,}5^\circ$), lo que lo acerca al ejemplar real; al no identificarse masas, inercias ni fricción, no se interpreta como un gemelo
-digital. La parte dinámica se usó y verificó en simulación; para contrastarla con el
-robot hace falta ensayarlo apoyado y medir masas, inercias y fricción.
+\section{OE1: hardware y software para la ejecución de movimiento}
 
-\item \textbf{OE3 -- estrategia de control basada en aprendizaje automático.}
-Se completó el diseño, entrenamiento y evaluación en simulación de una capa PPO
-residual para seis marchas: gateo, paso, trote, carrera, galope y pace. La política recibe observaciones que el robot puede medir (posición de fémures y tibias, fase de la marcha y corrección anterior) y propone correcciones articulares acotadas que
-se suman a la marcha nominal: su salida tiene doce componentes, pero las coxas están
-enmascaradas, de modo que corrige ocho articulaciones (fémures y tibias). Las primeras configuraciones, entrenadas con el modelo nominal,
-no superaron la referencia nominal y se rechazaron. Las entrenadas con el
-actuador identificado se ejecutaron en el robot suspendido, seleccionadas con
-sus propios datos: la política de gateo redujo entre un 15 y un 19~\% el error
-medio de seguimiento y de desviación de las coxas frente a la marcha nominal en
-dos vueltas completas, y la de trote un 19~\% en una vuelta. Las políticas, entrenadas con la dinámica simulada, se ejecutaron en el robot
-suspendido; en el robot se comprobó su cinemática, no su efecto dinámico sobre la marcha
-apoyada. Con la postura de trabajo del 27 de octubre, el paso y el trote mejoraron a la marcha nominal (dos repeticiones) y el gateo quedó ligeramente por detrás (3,07 frente a $2{,}92^\circ$). Las políticas finales se eligieron por su viabilidad en simulación
-y su parecido con el robot: viabilidad del 100~\% en gateo, paso y pace, del 95~\% en
-carrera y del 60~\% en trote y galope, sin caídas. Trote, carrera, galope y pace se evaluaron con un modelo de servos ajustado a cada marcha, con el que incluso la marcha nominal empeora. Las copias se
-eligieron sobre esos mismos episodios, salvo el pace, confirmado con 40 episodios
-nuevos. El pace se ejecutó en el robot el 11 de noviembre.
+\emph{Objetivo: implementar el hardware y el software necesarios para la ejecución de
+movimiento de las extremidades de la plataforma Nova Spot Micro.}
 
-\item \textbf{OE4 -- evaluación del modelo de caminata.}
-Se completaron instrumentos y campañas reproducibles en simulación para las
-tres líneas de evaluación: cálculo del margen de estabilidad estática,
-seguimiento articular y repetibilidad del patrón de marcha. La línea base de
-gateo acumuló cinco ejecuciones válidas y 191 ciclos de régimen en Gazebo, con
-$0{,}023955$~m/ciclo y $0{,}005545$~m/s; además, dos repeticiones de la
-cadencia corregida difirieron menos del $0{,}2$~\% en sus medias seleccionadas.
-La marcha paso completó dos repeticiones nominales de 21 y 22 ciclos sin
-activaciones del supervisor. En el robot suspendido se completaron la Prueba de Seguimiento
-de Posición Articular, con sensores en nueve articulaciones, y la Prueba de
-Repetibilidad, con repeticiones de 3~min en orden alternado (CV entre 2 y 11~\% en la
-sesión del 20 de octubre). Se añadió una medida de parecido entre el robot y la
-simulación: 90,0~\% en gateo, 84,5~\% en paso, 83,0~\% en carrera, 82,1~\% en galope y 79,6~\% en trote, con una toma por política
-y el robot suspendido; la forma del movimiento coincide y la diferencia está en la
-amplitud. La Prueba de Margen de Estabilidad Estática no tuvo medición física, porque requiere el robot apoyado y la orientación del
-cuerpo.
-\end{enumerate}
+\begin{itemize}
+    \item \textbf{Software de control.} Se implementó en ROS~2 un controlador que genera
+    la postura y las marchas de gateo y paso, publica las trayectorias de las doce
+    articulaciones y supervisa condiciones inseguras. En simulación, el supervisor
+    respondió con la orden \texttt{stand} en los nueve escenarios provocados (altura,
+    inclinación, contacto, margen, datos vencidos, límite articular y discontinuidad).
+    \item \textbf{Hardware del robot.} El sistema físico se implementó con un PC, que
+    ejecuta el bucle de control cada 30~ms, y un Arduino Uno conectado por USB, que
+    gobierna los doce servos MG996R mediante el PCA9685 y lee los sensores articulares.
+    Con este sistema se ejecutaron las seis marchas con el robot suspendido, y las doce articulaciones respondieron a sus órdenes.
+    \item \textbf{Protecciones.} Cada orden se recorta a los topes medidos de su
+    articulación, cambia como máximo $3^\circ$ por paso y puede apagarse con una sola
+    orden. Desde el 11 de noviembre, el programa detiene la caminata si el robot no se
+    mueve mientras la orden cambia; aplicado a las 193 caminatas grabadas, el criterio no
+    habría detenido ninguna de las 188 en que el robot se movió.
+    \item \textbf{Realimentación y registro.} Nueve articulaciones tienen sensor
+    (potenciómetros y encoders magnéticos): los cuatro fémures, las tibias 2 y 4 y las
+    coxas 1, 3 y 4. Cada caminata se registra con sus sensores y con cuatro o cinco
+    cámaras sincronizadas en la misma escala de tiempo.
+    \item \textbf{Alcance.} La seguridad eléctrica (fusible y parada de emergencia) y la
+    separación de la alimentación entre la electrónica y los servos quedan como trabajo
+    futuro.
+\end{itemize}
 
-En consecuencia, la tesis cuenta con resultados concluyentes sobre el
-desarrollo y la evaluación reproducible en simulación, y con resultados
-físicos sobre la ejecución, el seguimiento y la repetibilidad de las marchas y de
-las políticas PPO con el robot suspendido. La locomoción apoyada, el margen de estabilidad físico, la realimentación en todas las articulaciones, el
-parecido del pace y la comparación con la marcha nominal de las políticas elegidas se mantienen fuera de estas conclusiones hasta disponer de evidencia experimental
-equivalente.
+\section{OE2: modelado cinemático y dinámico para simulación}
+
+\emph{Objetivo: modelar el comportamiento cinemático y dinámico de la plataforma para
+simulación y posterior diseño.}
+
+\begin{itemize}
+    \item \textbf{Modelo cinemático.} Se formularon e implementaron la cinemática directa
+    e inversa y el jacobiano de cada pata. La ida y vuelta entre ambas recuperó la
+    postura con un error inferior a $10^{-12}$~rad, y la postura nominal no es singular
+    (menor valor singular de 0,038~m/rad y número de condición de 6,6).
+    \item \textbf{Modelo dinámico.} Se formuló la dinámica de base flotante por
+    Lagrange y la dinámica inversa de cada pata; las pruebas automatizadas comprobaron
+    que la matriz de masa es simétrica y definida positiva. La misma descripción del
+    robot se generó para Gazebo (URDF/SDF) y MuJoCo (MJCF), que simulan la dinámica con
+    contactos.
+    \item \textbf{Uso del modelo.} La dinámica se usó en toda la simulación y en todo el
+    entrenamiento de las políticas. El modelo incorporó la geometría medida en el robot
+    (35, 108 y 155~mm) y el actuador identificado con sus propios sensores (retardo de
+    unos 99~ms, zona muerta de 0,5 a $1^\circ$ e histéresis de 0,6 a $1{,}5^\circ$).
+    \item \textbf{Comprobación.} La cinemática se comprobó en el robot suspendido: las
+    articulaciones siguieron las trayectorias de cada marcha. La dinámica se comprobó en
+    simulación. Como no se midieron masas, inercias ni fricción, el modelo es nominal y
+    no un gemelo digital; contrastar la dinámica con el robot requiere ensayarlo apoyado
+    y medir esos parámetros.
+\end{itemize}
+
+\section{OE3: estrategia de control basada en aprendizaje automático}
+
+\emph{Objetivo: diseñar una estrategia de control basada en aprendizaje automático para
+la coordinación del movimiento del robot, garantizando estabilidad y continuidad durante
+los modos de locomoción tipo paso y gateo.}
+
+\begin{itemize}
+    \item \textbf{Estrategia.} Se diseñó una capa PPO residual: la política suma a la
+    marcha nominal correcciones de como máximo $\pm0{,}08$~rad, que no pueden cambiar más
+    de 0,02~rad por paso, en los cuatro fémures y las cuatro tibias. Observa solo lo que
+    el robot puede medir. Se entrenó para seis marchas: gateo, paso, trote, carrera,
+    galope y pace.
+    \item \textbf{Primera versión rechazada.} Las políticas entrenadas con el modelo
+    nominal del actuador no superaron a la marcha nominal en Gazebo y se rechazaron; ese
+    resultado llevó a identificar el actuador real.
+    \item \textbf{Estabilidad y continuidad en simulación.} Con el actuador identificado,
+    ninguna política elegida se cayó. La viabilidad fue del 100~\% en gateo, paso y pace,
+    del 95~\% en carrera y del 60~\% en trote y galope. Frente a la marcha nominal, la
+    deriva bajó de 0,14 a 0,03~m en gateo, de 0,22 a 0,07~m en paso, de 0,75 a 0,30~m en
+    trote y de 0,58 a 0,22~m en pace, y la inclinación máxima no superó $8^\circ$ salvo en
+    el galope ($17^\circ$).
+    \item \textbf{Convergencia.} La recompensa se estabilizó en 0,89~M de pasos en gateo,
+    0,95~M en paso, 1,23~M en carrera y 2,06~M en trote; el pace, en unos 0,96~M, y el
+    galope no convergió en 5~M de pasos.
+    \item \textbf{Ejecución en el robot.} Las políticas, entrenadas con la dinámica
+    simulada, se ejecutaron en el robot suspendido. En el ciclo de mejora de octubre, la
+    política de gateo redujo la puntuación de error frente a la marcha nominal un 19~\% y
+    un 15~\% en dos vueltas, y la de trote un 19~\% en una. Con la postura del 27 de
+    octubre, el paso la redujo un 28~\% y el trote un 50~\%, mientras que el gateo quedó
+    ligeramente por detrás (3,07 frente a $2{,}92^\circ$).
+    \item \textbf{Alcance.} En el robot se comprobó la cinemática de las políticas, no su
+    efecto dinámico sobre la marcha apoyada. Trote, carrera, galope y pace se evaluaron
+    con un modelo de servos ajustado a cada marcha, con el que incluso la marcha nominal
+    empeora, y las copias se eligieron sobre los mismos episodios con que se informan,
+    salvo el pace, confirmado con 40 episodios nuevos.
+\end{itemize}
+
+\section{OE4: evaluación del modelo de caminata}
+
+\emph{Objetivo: evaluar el funcionamiento del modelo de caminata mediante la Prueba de
+Margen de Estabilidad Estática, la Prueba de Seguimiento de Posición Articular y la Prueba
+de Repetibilidad del Patrón de Marcha.}
+
+\begin{itemize}
+    \item \textbf{Prueba de Margen de Estabilidad Estática.} Se aplicó en simulación: con
+    cuatro apoyos, el centro de masa queda 0,073~m dentro del polígono de soporte, y el
+    monitor calcula el margen durante la marcha a partir de los contactos. No tuvo
+    medición física, porque requiere el robot apoyado y la orientación del cuerpo.
+    \item \textbf{Prueba de Seguimiento de Posición Articular.} En simulación, MuJoCo
+    siguió la marcha paso con un error articular RMS de 0,015~rad. En el robot
+    suspendido se midió con los sensores de nueve articulaciones; la puntuación de error estuvo entre 1,2 y $2{,}4^\circ$ en el ciclo de mejora.
+    \item \textbf{Prueba de Repetibilidad del Patrón de Marcha.} En Gazebo, cinco
+    ejecuciones de gateo sumaron 191 ciclos con un avance de 0,023955~m/ciclo (desviación
+    estándar de 0,000621), y dos repeticiones independientes difirieron menos del
+    0,2~\%. En el robot suspendido, las repeticiones de 3~min de una misma condición
+    variaron entre un 2 y un 11~\% (sesión del 20 de octubre).
+    \item \textbf{Parecido entre el robot y la simulación.} Como medida adicional, el
+    movimiento del robot se pareció al simulado en un 90,0~\% en gateo, 84,5~\% en paso,
+    83,0~\% en carrera, 82,1~\% en galope y 79,6~\% en trote; la forma coincide y la
+    diferencia está en la amplitud.
+\end{itemize}
+
+\section{Estado de los objetivos}
+
+\begin{itemize}
+    \item \textbf{OE1}: cumplido en el software y en el hardware del robot suspendido; la
+    seguridad eléctrica y la alimentación separada quedan como trabajo futuro.
+    \item \textbf{OE2}: cumplido; cinemática comprobada en el robot y dinámica comprobada
+    en simulación.
+    \item \textbf{OE3}: cumplido en simulación para seis marchas, con las políticas
+    ejecutadas en el robot suspendido y una reducción del error medida en gateo, paso y
+    trote; su efecto sobre la marcha apoyada queda como trabajo futuro.
+    \item \textbf{OE4}: las tres pruebas se aplicaron en simulación; en el robot se
+    aplicaron las de seguimiento y repetibilidad, y la de margen estático queda para los
+    ensayos con el robot apoyado.
+\end{itemize}
+
+La locomoción apoyada, el margen de estabilidad físico, la realimentación en todas las
+articulaciones, el parecido del pace y la comparación con la marcha nominal de las
+políticas elegidas se mantienen fuera de estas conclusiones hasta disponer de evidencia
+experimental equivalente.
