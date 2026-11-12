@@ -17,7 +17,7 @@ de estabilidad nominal. Un ensayo específico de 24 ciclos distinguió el
 contacto crudo del contacto filtrado: las interrupciones de las patas traseras
 duraron menos de 0,09~s y ninguna superó el criterio de persistencia de
 0,12~s, de modo que el gateo nominal no logró un vuelo trasero sostenido. Al
-ampliar la precarga a 2,0 sí se logró: en dos ensayos de 18 ciclos, los 18 episodios
+aumentar el factor de precarga a 2,0 sí se logró: en dos ensayos de 18 ciclos, los 18 episodios
 traseros superaron 0,12~s.
 
 En la fase física, el robot se operó suspendido. El bucle de control corrió en un PC,
@@ -26,8 +26,7 @@ controlador PWM PCA9685 y leía los sensores articulares (potenciómetros y enco
 magnéticos). Todo se registró junto con cuatro o cinco cámaras sincronizadas. La
 arquitectura objetivo, con una Raspberry~Pi~4 como controlador, quedó preparada.
 Con esos datos se identificó el actuador real (retardo de unos 99~ms,
-histéresis de 0,6 a $1{,}5^\circ$) y se midió la geometría del robot, y con
-ambos se entrenaron políticas PPO residuales en MuJoCo para seis marchas (gateo,
+histéresis de 0,6 a $1{,}5^\circ$) y se midió la geometría del robot; con ambos se entrenaron políticas PPO residuales en MuJoCo para seis marchas (gateo,
 paso, trote, carrera, galope y pace), con entre cuatro y diez semillas por configuración.
 En octubre, un ciclo automático de prueba en el robot, actualización del modelo y
 reentrenamiento eligió políticas con el robot real: la de gateo redujo entre un 15 y un
@@ -36,8 +35,7 @@ nominal en dos vueltas completas, y la de trote un 19~\% en una de ellas. Las po
 finales se eligieron después por su viabilidad en simulación y por su parecido con el
 robot: viabilidad del 100~\% en gateo, paso y pace, del 95~\% en carrera y del 60~\% en
 trote y galope (estas tres con un modelo de servos más exigente, ajustado al robot), sin
-caídas; y un parecido del 80 al 90~\% entre el movimiento del robot y el simulado en las
-cinco marchas en que se midió. La
+caídas; y un parecido de entre el 79,6 y el 90,0~\% entre el movimiento del robot y el simulado en las cinco marchas en que se midió. La
 comparación con cámaras reveló y permitió corregir errores de la interfaz
 robot--modelo, como el sentido invertido de dos articulaciones y una postura
 base distinta de la simulada.
@@ -47,7 +45,7 @@ las órdenes y la estabilidad de las coxas, no el avance ni la estabilidad sobre
 el suelo. La validación de la locomoción apoyada, con medición de la
 orientación del cuerpo, y una realimentación fiable de todas las articulaciones quedan fuera
 del alcance de los resultados presentados y se proponen como trabajo futuro; en los ensayos
-de noviembre el bus I$^2$C se cayó de forma intermitente y los sensores dejaron de dar
+de noviembre el bus I$^2$C falló de forma intermitente y los sensores dejaron de dar
 lecturas útiles.
 
 \textbf{Palabras clave:} robot cuadrúpedo, locomoción, ROS~2, Gazebo, MuJoCo,
@@ -65,7 +63,7 @@ experiments demonstrated repeatable crawl and step trajectories in simulation.
 A 24-cycle experiment separated raw from debounced foot-contact observations.
 Rear-foot interruptions remained below 0.09~s and never met the 0.12~s
 persistence criterion, so the nominal crawl did not achieve sustained rear-foot
-flight; increasing the preload to 2.0 did, with all 18 rear-foot episodes above
+flight; increasing the preload scale to 2.0 did, with all 18 rear-foot episodes above
 0.12~s in two 18-cycle runs.
 
 In the physical phase, the suspended robot was controlled from a PC that sent
@@ -82,11 +80,9 @@ nominal gait in two complete rounds, and the trot policy by 19~\% in one round.
 The final policies were chosen by their simulated viability and their similarity to the
 robot: 100~\% viability in crawl, step and pace, 95~\% in run and 60~\% in trot and
 gallop (the last three with a stricter servo model fitted to the robot), with no falls;
-on the robot, the motion reproduced the simulated one with a similarity of 80--90~\% in
-the five gaits where it was measured.
+on the robot, the motion reproduced the simulated one with a similarity of 79.6--90.0~\% in the five gaits where it was measured.
 These results were obtained with the robot suspended; they measure command
-tracking and hip stability, not locomotion on the ground, which remains to be
-validated.
+tracking and hip stability, not locomotion on the ground, whose validation is proposed as future work.
 
 \textbf{Keywords:} quadruped robot, locomotion, ROS~2, Gazebo, MuJoCo,
 contact, stability, reinforcement learning, PPO, sim-to-real transfer.

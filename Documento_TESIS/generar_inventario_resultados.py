@@ -138,23 +138,23 @@ def main():
          rf"\newcommand{{\InvCaminatasValidas}}{{{validas}}}",
          rf"\newcommand{{\InvCaminatasFallo}}{{{fallo}}}",
          rf"\newcommand{{\InvGrabaciones}}{{{validas + fallo + otras}}}",
-         r"\begin{table}[H]", r"\centering", r"\small",
-         r"\caption{Entrenamientos PPO realizados por fase y marcha.}",
-         r"\label{tab:inventario-entrenamientos}",
-         r"\begin{tabular}{>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}rrr}",
-         r"\toprule", r"Marcha & Campañas (semillas) & Semillas & Distintas & En curso \\", r"\midrule",
-         rf"\multicolumn{{5}}{{l}}{{\textit{{Fase de simulación con el modelo nominal (septiembre)}}}} \\",
-         rf"Todas & {tex(', '.join(f'{c} ({n})' for c, n in sorted(campanas_sim.items())))} & {sim} & --- & 0 \\",
-         rf"\multicolumn{{5}}{{l}}{{\textit{{Fase con el modelo del robot real (octubre y noviembre)}}}} \\"]
+         r"{\small",
+         r"\begin{longtable}{>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.55\textwidth}rr}",
+         r"\caption[Entrenamientos PPO realizados por fase y marcha.]{Entrenamientos PPO realizados por fase y marcha. Fuente: \texttt{generar\_inventario\_resultados.py} sobre las carpetas de campañas de \texttt{Experimentos/}.}",
+         r"\label{tab:inventario-entrenamientos}\\",
+         r"\toprule", r"Marcha & Campañas (semillas) & Semillas & Distintas \\", r"\midrule", r"\endfirsthead",
+         r"\toprule", r"Marcha & Campañas (semillas) & Semillas & Distintas \\", r"\midrule", r"\endhead",
+         rf"\multicolumn{{4}}{{l}}{{\textit{{Fase de simulación con el modelo nominal (septiembre)}}}} \\",
+         rf"Todas & {tex(', '.join(f'{c} ({n})' for c, n in sorted(campanas_sim.items())))} & {sim} & --- \\",
+         rf"\multicolumn{{4}}{{l}}{{\textit{{Fase con el modelo del robot real (octubre y noviembre)}}}} \\"]
     for m, f in real.items():
         if f["total"]:
-            L.append(rf"{nombres[m]} & {tex(', '.join(f['campanas']))} & {f['total']} & {f['distintas']} & {f['curso']} \\")
-    L += [r"\midrule", rf"\textbf{{Total}} & & \textbf{{{sim + t_real}}} & & {curso} \\",
-          rf"\multicolumn{{5}}{{p{{0.9\textwidth}}}}{{\footnotesize «Distintas» descuenta las semillas que repitieron la misma ejecución (campañas del ciclo de mejora, error corregido el 22 de octubre). {incompletas} entrenamientos de octubre se detuvieron antes de su política final y se conservan solo con copias intermedias.}} \\",
-          r"\bottomrule", r"\end{tabular}",
-          r"\end{table}", "",
+            L.append(rf"{nombres[m]} & {tex(', '.join(f['campanas']))} & {f['total']} & {f['distintas']} \\")
+    L += [r"\midrule", rf"\textbf{{Total}} & & \textbf{{{sim + t_real}}} & \\",
+          rf"\multicolumn{{4}}{{p{{0.9\textwidth}}}}{{\footnotesize «Distintas» descuenta las semillas que repitieron la misma ejecución (campañas del ciclo de mejora, error corregido el 22 de octubre). {incompletas} entrenamientos de octubre se detuvieron antes de su política final y se conservan solo con copias intermedias.}} \\",
+          r"\bottomrule", r"\end{longtable}", r"}", "",
           r"\begin{table}[H]", r"\centering", r"\small",
-          r"\caption{Caminatas de comparación en el robot suspendido por sesión (repeticiones por condición).}",
+          r"\caption[Caminatas de comparación en el robot suspendido por sesión.]{Caminatas de comparación en el robot suspendido por sesión (repeticiones por condición). Fuente: \texttt{generar\_inventario\_resultados.py} sobre \texttt{Experimentos/camaras/grabaciones/} y los archivos \texttt{repetibilidad\_*.csv}.}",
           r"\label{tab:inventario-ensayos}",
           r"\begin{tabular}{l>{\raggedright\arraybackslash}p{0.7\textwidth}}", r"\toprule",
           r"Sesión & Condiciones (repeticiones analizadas) \\", r"\midrule"]

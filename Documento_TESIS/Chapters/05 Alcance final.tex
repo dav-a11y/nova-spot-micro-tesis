@@ -6,8 +6,7 @@ Micro mediante modelado, simulación, control de locomoción, preparación
 electrónica y entrenamiento y evaluación de una capa correctiva de aprendizaje por refuerzo.
 El sistema se limitó a postura y locomoción de baja velocidad tipo gateo, paso
 y trote, evaluadas en simulación y en el robot físico suspendido, bajo
-condiciones controladas. En la fase física se ensayaron además, en simulación y con el
-robot suspendido, la carrera y el galope (27 de octubre) y el pace (6 de noviembre).
+condiciones controladas. Durante la fase física se añadieron, entrenadas en simulación y ensayadas con el robot suspendido, la carrera y el galope (desde el 27 de octubre) y el pace (desde el 6 de noviembre).
 
 \section{Componentes desarrollados}
 
@@ -17,8 +16,7 @@ jacobianos y descripciones URDF/SDF y MJCF.
 \item Se integró una arquitectura ROS~2 con control articular, métricas,
 supervisor, fase de marcha, contacto, IMU y margen de estabilidad nominal.
 \item Se implementaron y evaluaron en simulación postura, marcha paso y gateo.
-El galope se conservó únicamente como experimento opcional, deshabilitado por
-defecto y excluido de los criterios principales.
+En esa etapa, el galope del controlador ROS~2 se conservó únicamente como experimento opcional, deshabilitado por defecto y excluido de los criterios principales; en la fase física se entrenó como política PPO (capítulo~\ref{cap:ppo-fisico}).
 \item Se preparó la Raspberry Pi como controlador embebido, se verificó
 comunicación DDS e I$^2$C y se realizaron pruebas progresivas del PCA9685.
 \item Se instrumentaron las articulaciones con potenciómetros y encoders
@@ -29,8 +27,7 @@ cuatro o cinco cámaras.
 identificado. En octubre, un ciclo evaluó las candidatas en el robot y actualizó el
 modelo con sus datos; las políticas finales se eligieron por su viabilidad en
 simulación y su parecido con el robot.
-\item Se definieron el protocolo, las métricas, las cantidades experimentales y
-las semillas para la comparación final.
+\item Se definieron el protocolo, las métricas, el número de repeticiones y las semillas para la comparación final.
 \end{itemize}
 
 \section{Delimitaciones}
@@ -42,12 +39,10 @@ simulación la verifica el supervisor independiente de ROS~2, y en el robot fís
 limitan el programa de control y los topes del firmware.
 
 Se identificaron la geometría de las patas y el actuador (retardo, zona
-muerta, histéresis y saturación), pero no las masas, inercias ni la fricción, por
-lo que el modelo sigue considerándose nominal computable y no un gemelo
-digital. El margen de estabilidad calculado en simulación no se presentó como
+muerta, histéresis y saturación), pero no las masas, inercias ni la fricción, por lo que el modelo se considera nominal y no un gemelo digital. El margen de estabilidad calculado en simulación no se presentó como
 medición física. El seguimiento articular real se midió con los sensores
 añadidos, salvo en las articulaciones sin sensor operativo (las tibias 1 y 3 y, desde el 5 de
-noviembre, la tibia 4), que se estimaron con la orden.
+noviembre, la tibia 4), cuya posición se tomó igual a la orden.
 
 La primera estrategia PPO, entrenada con el modelo nominal, no demostró la
 mejora requerida y no fue aceptada para transferencia. Las estrategias
@@ -59,7 +54,7 @@ simulación y con el robot suspendido; la Prueba de Margen de Estabilidad Estát
 requiere el robot apoyado, por lo que en el robot físico se aplicaron la Prueba de
 Seguimiento de Posición Articular y la Prueba de Repetibilidad del Patrón de Marcha.
 
-\section{Productos obtenidos y productos abiertos}
+\section{Productos obtenidos y productos fuera del alcance}
 
 Se obtuvieron código versionado, modelos de simulación, documentación
 matemática, controladores nominales, pruebas automatizadas, bolsas de datos,
@@ -67,8 +62,7 @@ analizadores, informes, un protocolo experimental, un conjunto de datos físicos
 (caminatas con sensores y video sincronizados), políticas PPO seleccionadas en
 el robot y su comparación con la marcha nominal. Quedan fuera del alcance de esta
 tesis, y se proponen como trabajo futuro, la validación de seguridad eléctrica, la locomoción apoyada con medición de la orientación
-del cuerpo y una comparación estadística con más repeticiones. La separación evita presentar productos esperados como si
-hubieran sido obtenidos.
+del cuerpo y una comparación estadística con más repeticiones. Esta distinción evita presentar productos esperados como si se hubieran obtenido.
 
 \section{Alcance planteado en el anteproyecto y estado de cada producto}
 

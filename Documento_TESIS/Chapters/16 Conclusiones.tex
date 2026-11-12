@@ -36,8 +36,7 @@ digital.
 
 \item \textbf{OE3 -- estrategia de control basada en aprendizaje automático.}
 Se completó el diseño, entrenamiento y evaluación en simulación de una capa PPO
-residual para seis marchas: gateo, paso, trote, carrera, galope y pace. La política
-recibe observaciones del estado simulado y propone correcciones articulares acotadas que
+residual para seis marchas: gateo, paso, trote, carrera, galope y pace. La política recibe observaciones que el robot puede medir (posición de fémures y tibias, fase de la marcha y corrección anterior) y propone correcciones articulares acotadas que
 se suman a la marcha nominal: su salida tiene doce componentes, pero las coxas están
 enmascaradas, de modo que corrige ocho articulaciones (fémures y tibias). Las primeras configuraciones, entrenadas con el modelo nominal,
 no superaron la referencia nominal y se rechazaron. Las entrenadas con el
@@ -46,12 +45,10 @@ sus propios datos: la política de gateo redujo entre un 15 y un 19~\% el error
 medio de seguimiento y de desviación de las coxas frente a la marcha nominal en
 dos vueltas completas, y la de trote un 19~\% en una vuelta. Estos resultados
 acreditan que la corrección aprendida es ejecutable y estable en el hardware;
-su efecto sobre la locomoción apoyada no se ha medido. Con la postura definitiva del 27
-de octubre, el paso y el trote mejoraron a la marcha nominal (dos repeticiones) y el
+su efecto sobre la locomoción apoyada no se midió. Con la postura de trabajo del 27 de octubre, el paso y el trote mejoraron a la marcha nominal (dos repeticiones) y el
 gateo quedó empatado. Las políticas finales se eligieron por su viabilidad en simulación
 y su parecido con el robot: viabilidad del 100~\% en gateo, paso y pace, del 95~\% en
-carrera y del 60~\% en trote y galope, sin caídas. Las cuatro últimas usan un modelo de
-servos ajustado a cada marcha, con el que hasta la marcha nominal empeora. Las copias se
+carrera y del 60~\% en trote y galope, sin caídas. Trote, carrera, galope y pace se evaluaron con un modelo de servos ajustado a cada marcha, con el que incluso la marcha nominal empeora. Las copias se
 eligieron sobre esos mismos episodios, salvo el pace, confirmado con 40 episodios
 nuevos. El pace se ejecutó en el robot el 11 de noviembre.
 
@@ -67,11 +64,9 @@ activaciones del supervisor. En el robot suspendido se completaron la Prueba de 
 de Posición Articular, con sensores en nueve articulaciones, y la Prueba de
 Repetibilidad, con repeticiones de 3~min en orden alternado (CV entre 2 y 11~\% en la
 sesión del 20 de octubre). Se añadió una medida de parecido entre el robot y la
-simulación: 90~\% en gateo, 84,5~\% en paso, 83~\% en carrera, 82~\% en galope y 80~\%
-en trote, con una toma por política
+simulación: 90,0~\% en gateo, 84,5~\% en paso, 83,0~\% en carrera, 82,1~\% en galope y 79,6~\% en trote, con una toma por política
 y el robot suspendido; la forma del movimiento coincide y la diferencia está en la
-amplitud. La Prueba de Margen de Estabilidad Estática sigue
-sin medición física, porque requiere el robot apoyado y la orientación del
+amplitud. La Prueba de Margen de Estabilidad Estática no tuvo medición física, porque requiere el robot apoyado y la orientación del
 cuerpo.
 \end{enumerate}
 

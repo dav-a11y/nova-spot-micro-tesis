@@ -143,8 +143,7 @@ La Figura~\ref{fig:workspace-singularidades} resume una exploración uniforme
 de 52\,111 configuraciones dentro de los límites articulares de una pata. El
 color representa el menor valor singular del jacobiano; las configuraciones
 próximas a cero son las más cercanas a una pérdida de manipulabilidad. Con el
-umbral exploratorio $\sigma_{\min}<0{,}005$~m/rad, el 11,600~\% de la malla
-quedó próximo a singularidad; el 5,889~\% presentó $\kappa>100$. La postura
+umbral exploratorio $\sigma_{\min}<0{,}005$~m/rad, el 11,6~\% de la malla quedó próximo a singularidad y el 5,9~\% presentó $\kappa>100$. La postura
 nominal, con $\sigma_{\min}=0{,}038037$~m/rad y $\kappa=6{,}647$, no pertenece
 a esas regiones. El espacio de trabajo (\emph{workspace}) describe alcance por límites articulares, no
 espacio libre de colisiones ni una envolvente físicamente calibrada.
@@ -217,10 +216,7 @@ par--velocidad:
 
 El par de bloqueo de catálogo no se interpretó como par continuo seguro. La
 misma ficha contradice el rango angular al anunciar 360 grados y describir un
-giro de 60 grados, y no publica corriente. Por ello no se cambió el modelo a
-rotación continua y los límites eléctricos siguen siendo provisionales. Cada
-servo requiere medición individual de centro, extremos, sentido, corriente,
-velocidad, temperatura y respuesta bajo carga.
+giro de 60 grados, y no publica corriente. Por ello no se cambió el modelo a rotación continua y los límites eléctricos se tomaron como provisionales. Una caracterización completa requeriría medir en cada servo el centro, los extremos, el sentido, la corriente, la velocidad, la temperatura y la respuesta bajo carga.
 
 Las velocidades de las referencias nominales se obtuvieron por diferencias
 finitas hacia adelante entre muestras consecutivas, incluido el cierre del
@@ -304,15 +300,14 @@ Alcanzabilidad, periodicidad, líneas base y repetición \\
 \end{tabular}
 \end{table}
 
+\begin{sloppypar}
 La suite alcanzó 79 pruebas Python aprobadas. Además de las comprobaciones
 numéricas anteriores, se automatizó la coincidencia de límites de las doce
 articulaciones entre URDF, MJCF y supervisor; el rechazo de referencias no
 finitas o fuera de rango; la detección de saltos mayores que 0,35 rad y tiempos
-no monótonos; la pérdida de un contacto esperado; y los umbrales de altura,
-roll y pitch. Un flujo de integración continua compila los dos paquetes ROS 2
+no monótonos; la pérdida de un contacto esperado; y los umbrales de altura, alabeo y cabeceo. Un flujo de integración continua compila los dos paquetes ROS 2
 y ejecuta la suite en cada envío y solicitud de integración. Estas pruebas son
 deterministas y no sustituyen campañas dinámicas de caída o contacto ni la
 validación física. El modelo detallado y sus ejemplos reproducibles se
-conservaron además en \texttt{Documentacion/MODELO\_MATEMATICO\_LATEX}. El OE2
-quedó avanzado en modelado y verificación computacional, pero permaneció
-parcial hasta medir y contrastar el ejemplar físico completo.
+conservaron además en la carpeta \path{Documentacion/MODELO_MATEMATICO_LATEX/}. El OE2 se cumplió en el modelado y la verificación computacional, y quedó parcial porque no se midieron las masas, las inercias ni la fricción del ejemplar físico.
+\end{sloppypar}

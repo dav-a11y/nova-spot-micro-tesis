@@ -6,28 +6,26 @@
 \section{Matriz objetivo--evidencia}
 
 La Tabla~\ref{tab:matriz-objetivos-anexo} resume el estado verificable con los cuatro objetivos suministrados el 7 de
-septiembre de 2026, actualizado con la fase física hasta el 11 de noviembre de 2026. ``Parcial'' no significa incumplimiento oculto: identifica
-el producto disponible y la evidencia adicional que se requiere para cerrar el
-objetivo en el prototipo físico apoyado.
+septiembre de 2026, actualizado con la fase física hasta el 11 de noviembre de 2026. «Parcial» indica el producto disponible y la evidencia adicional que se requeriría para completar el objetivo en el prototipo físico apoyado.
 
 \begin{longtable}{p{0.09\textwidth}p{0.27\textwidth}p{0.31\textwidth}p{0.22\textwidth}}
 \caption[Matriz resumida de objetivos, evidencia y estado.]{Matriz resumida de objetivos, evidencia y estado. Fuente: elaboración propia a partir de los capítulos de resultados y conclusiones.}\label{tab:matriz-objetivos-anexo}\\
 \toprule
-Objetivo & Resultado demostrable & Evidencia principal & Estado y faltante \\
+Objetivo & Resultado demostrable & Evidencia principal & Estado y trabajo futuro \\
 \midrule
 \endfirsthead
 \toprule
-Objetivo & Resultado demostrable & Evidencia principal & Estado y faltante \\
+Objetivo & Resultado demostrable & Evidencia principal & Estado y trabajo futuro \\
 \midrule
 \endhead
 OE1 & Doce articulaciones ejecutadas en el robot suspendido (PC y Arduino Uno), con topes, límite de cambio y realimentación en nueve articulaciones el 28 de octubre. & Capítulo~\ref{cap:plataforma-fisica}, registros de caminatas, firmware y nueve escenarios del supervisor. & Parcial; seguridad eléctrica, alimentación separada, bus I$^2$C estable y migración del bucle a la Raspberry~Pi. \\
-OE2 & Modelo nominal con geometría medida y actuador identificado. & Capítulo~\ref{cap:modelo}, \path{nova_sm3_real.xml} y modelos del actuador. & Parcial; identificar masas, inercias y fricción. \\
+OE2 & Modelo nominal con geometría medida y actuador identificado. & Capítulo~\ref{cap:modelo}, \path{nova_sm3_real.xml} y modelos del actuador. & Parcial; identificación de masas, inercias y fricción. \\
 OE3 & Políticas PPO residuales para seis marchas, con el actuador real; mejora del 15--19~\% en gateo en el robot; viabilidad del 100~\% en gateo, paso y pace, 95~\% en carrera y 60~\% en trote y galope. & Capítulo~\ref{cap:ppo-fisico}, Tablas~\ref{tab:ciclo-mejora} y~\ref{tab:viabilidad} y políticas en \path{ppo_v10_robot/}. & Parcial; efecto sobre la locomoción apoyada sin medir; políticas elegidas sin comparar con la marcha nominal en el robot. \\
 OE4 & Seguimiento articular, repetibilidad y parecido con la simulación medidos en el robot suspendido; margen nominal en simulación. & Diagnósticos por caminata, Tablas~\ref{tab:repetibilidad-fisica} y~\ref{tab:parecido}. & Parcial; margen de estabilidad físico con el robot apoyado e IMU. \\
 \bottomrule
 \end{longtable}
 
-La versión completa de la matriz, con criterio de cierre y rutas completas, se conserva en
+La versión completa de la matriz, con el criterio de cierre y la ruta de cada archivo, se conserva en
 \path{Documento_TESIS/MATRIZ_OBJETIVO_EVIDENCIA.md}.
 
 \section{Protocolos aplicables}
@@ -250,8 +248,7 @@ se conservan con su causa y no entran en las estadísticas aceptadas.
 El flujo de integración continua en
 \path{.github/workflows/pruebas-automaticas.yml} compila los dos paquetes,
 ejecuta las pruebas Python y repite los escenarios dinámicos en cada
-\texttt{push} y \texttt{pull\_request}. Esto asegura regresión de software, no
-reemplaza campañas dinámicas extensas ni validación física.
+\texttt{push} y \texttt{pull\_request}. Esto detecta regresiones del software, pero no reemplaza las campañas dinámicas extensas ni la validación física.
 
 \section{Lista de transición al prototipo}
 
@@ -259,13 +256,10 @@ El orden F0--F4 se conserva en el plan de validación física fechado el 2 de
 septiembre y versionado en la carpeta \path{Raspberry}. La
 secuencia prevista es: ensamble y caracterización sin energía; seguridad
 eléctrica y OE; calibración canal por canal; integración suspendida y luego con
-soporte; instrumentación y contraste del modelo. En la fase de octubre se
-ejecutaron la calibración, la integración suspendida y la instrumentación, y las
-políticas PPO se ejecutaron solo con el robot suspendido, aunque la seguridad
-eléctrica seguía abierta; esa condición la mitigaron los topes por
+soporte; instrumentación y contraste del modelo. En la fase de octubre y noviembre se ejecutaron la calibración, la integración suspendida y la instrumentación, y las
+políticas PPO se ejecutaron solo con el robot suspendido, aunque la seguridad eléctrica no se había completado; ese riesgo lo mitigaron los topes por
 articulación, el límite de cambio por paso y la orden de apagado del firmware.
-La integración con soporte y la marcha sobre el suelo requieren cerrar antes la
-seguridad eléctrica y la alimentación.
+La integración con soporte y la marcha sobre el suelo requieren completar antes la seguridad eléctrica y la alimentación.
 
 \section{Gráficas de entrenamiento de la sustentación}
 \label{sec:anexo-graficas-sustentacion}

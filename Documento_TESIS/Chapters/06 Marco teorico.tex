@@ -5,7 +5,7 @@
 
 Un robot cuadrúpedo alterna fases de apoyo y oscilación para desplazar el cuerpo sin perder estabilidad. La secuencia temporal de estas fases define la marcha. En una marcha estática, el movimiento se ejecuta con suficiente lentitud para que el equilibrio pueda analizarse principalmente mediante la proyección del centro de masa y el polígono formado por los pies en contacto. En una marcha dinámica también deben considerarse la velocidad, la aceleración, las fuerzas de reacción y los efectos inerciales~\cite{zamani2011dynamics}.
 
-Las plataformas cuadrúpedas modernas utilizan doce articulaciones actuadas, normalmente tres por extremidad. Esta configuración permite posicionar cada pie en tres dimensiones y controlar simultáneamente la postura del tronco~\cite{bledt2018cheetah3,hutter2016anymal}.
+Las plataformas cuadrúpedas modernas suelen utilizar doce articulaciones actuadas, normalmente tres por extremidad. Esta configuración permite posicionar cada pie en tres dimensiones y controlar simultáneamente la postura del tronco~\cite{bledt2018cheetah3,hutter2016anymal}.
 
 \section{Teorías y modelos que sustentan el análisis}
 
@@ -110,7 +110,7 @@ que indica si una acción es mejor ($A>0$) o peor ($A<0$) que el comportamiento 
 
 \subsection{Gradiente de la política y arquitectura actor-crítico}
 
-Los métodos de gradiente de la política ajustan $\theta$ en la dirección que aumenta $J(\theta)$. El teorema del gradiente de la política permite estimarla a partir de trayectorias muestreadas~\cite{sutton2018rl}:
+Los métodos de gradiente de la política ajustan $\theta$ en la dirección que aumenta $J(\theta)$. El teorema del gradiente de la política permite estimar esa dirección a partir de trayectorias muestreadas~\cite{sutton2018rl}:
 \begin{equation}
     \nabla_\theta J(\theta)=\mathbb{E}_{t}\left[\nabla_\theta\log\pi_\theta(\mathbf{a}_t\mid\mathbf{s}_t)\,\hat{A}_t\right],
     \label{eq:gradiente-politica}

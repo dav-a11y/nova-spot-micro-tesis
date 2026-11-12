@@ -146,8 +146,7 @@ modos de operación relevantes:
     los dieciséis canales del multiplexor y dieciséis encoders, y explora el bus I$^2$C.
 \end{itemize}
 El firmware incluye además código para una IMU BNO055 en la dirección 0x28, cuyos
-campos se añaden a la respuesta. El robot no tiene instalada una IMU que funcione, de
-modo que esos campos llegan con valor $-1$, que es lo esperado.
+campos se añaden a la respuesta. El robot no tiene instalada ninguna IMU funcional, por lo que esos campos llegan con el valor $-1$.
 Como protecciones, el firmware recorta cada orden a los topes de su canal,
 limita el cambio de cada articulación a $3^\circ$ por línea, apaga todas las
 salidas con la orden \texttt{x} y usa un tiempo máximo en el bus I$^2$C para no
@@ -227,12 +226,10 @@ encontrados y su solución fueron:
     tibia 3) y dos encoders sin respuesta, por lo que esas articulaciones usan
     el potenciómetro.
     \item \textbf{Tibia 1}: su encoder no dio lecturas válidas en ninguna caminata
-    diagnosticada (79 de 79), y en la revisión del 28 de octubre sigue sin sensor útil.
+    diagnosticada (79 de 79), y en la revisión del 28 de octubre seguía sin sensor útil.
     \item \textbf{Tibia 3}: su potenciómetro (C11) dejó de responder el 21 de
-    octubre; con la cámara se comprobó que el servo sí se movía. En la revisión del
-    28 de octubre responde en el canal C12, que el firmware aún no transmite.
-    \item \textbf{Coxa 2}: su potenciómetro (C1) queda fijo en unas 646 cuentas y no
-    sigue a la coxa, de modo que el firmware no podía corregir su caída.
+    octubre; con la cámara se comprobó que el servo sí se movía. En la revisión del 28 de octubre respondía en la entrada analógica C12, que el firmware no transmitía.
+    \item \textbf{Coxa 2}: su potenciómetro (C1) quedaba fijo en unas 646 cuentas y no seguía a la coxa, de modo que el firmware no podía corregir su caída.
     \item \textbf{Conexiones flojas} (26 y 27 de octubre): en cada manipulación
     fallaban sensores distintos. El bus I$^2$C se cortó varias veces (la última, el
     27 de octubre); el 28 de octubre se localizó la causa en el cable del encoder del
@@ -368,7 +365,6 @@ Los ensayos siguen el programa \path{protocolo_repetibilidad.py}:
 \end{enumerate}
 Todas las caminatas se catalogan con su fecha, condición, diagnóstico y estado,
 lo que permite reconstruir cualquier resultado a partir de los registros
-originales. Los videos, comprimidos, se conservan en un disco externo; los datos de
-sensores y los análisis, también en el PC. Las comparaciones robot--simulación del 28 de octubre y del 5 de noviembre usaron además
+originales. Los videos comprimidos se conservan en un disco externo, y los datos de sensores y los análisis, en el PC y en el repositorio. Las comparaciones robot--simulación del 28 de octubre y del 5 de noviembre usaron además
 tomas más cortas, de 60~s
 (sección~\ref{sec:parecido-sim-real}).

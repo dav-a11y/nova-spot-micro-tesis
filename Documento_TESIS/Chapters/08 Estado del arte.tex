@@ -4,8 +4,7 @@
 La investigación sobre locomoción cuadrúpeda combina modelado, simulación,
 control y validación experimental. Plataformas como MIT Cheetah~3 y ANYmal han
 servido para evaluar arquitecturas capaces de coordinar múltiples articulaciones
-y conservar la estabilidad durante desplazamientos dinámicos
-~\cite{bledt2018cheetah3,hutter2016anymal}. Estos trabajos muestran que una
+y conservar la estabilidad durante desplazamientos dinámicos~\cite{bledt2018cheetah3,hutter2016anymal}. Estos trabajos muestran que una
 marcha no se valida solamente porque el robot avance, sino porque mantiene
 continuidad, responde ante perturbaciones y conserva señales medibles de
 estabilidad.
@@ -15,8 +14,7 @@ estabilidad.
 Una línea de trabajo utiliza optimización para generar movimientos de cuerpo
 completo. Bellicoso \textit{et al.} formulan la locomoción como un problema de
 optimización no lineal en línea, mientras que Neunert \textit{et al.} incorporan
-la dinámica y los contactos en un esquema de control predictivo no lineal
-~\cite{bellicoso2018dynamic,neunert2018wholebody}. En ambos casos, las
+la dinámica y los contactos en un esquema de control predictivo no lineal~\cite{bellicoso2018dynamic,neunert2018wholebody}. En ambos casos, las
 restricciones físicas del robot forman parte explícita del problema de control:
 límites articulares, contactos, fuerzas admisibles, orientación del cuerpo y
 capacidad de actuación. Por tanto, la literatura no separa el algoritmo de la
@@ -25,8 +23,7 @@ calidad del modelo.
 
 Otra aproximación emplea modelos simplificados para reducir el costo
 computacional. El controlador predictivo convexo desarrollado para MIT
-Cheetah~3 calcula fuerzas de reacción y referencias de movimiento en tiempo
-real, permitiendo ejecutar locomoción dinámica y responder a perturbaciones
+Cheetah~3 calcula fuerzas de reacción y referencias de movimiento en tiempo real, lo que le permite ejecutar locomoción dinámica y responder a perturbaciones
 externas~\cite{dicarlo2018mpc}. Esta línea es relevante para el presente
 proyecto porque sugiere una separación útil: una referencia nominal de marcha
 puede generar el movimiento principal, mientras una capa adicional puede
@@ -134,7 +131,7 @@ continua y repetible dentro de las restricciones de la plataforma.
 
 La revisión anterior justifica los cuatro objetivos del proyecto. La literatura
 sobre plataformas cuadrúpedas y control modular respalda la necesidad de
-implementar hardware y software trazables para ejecutar las extremidades. Los
+implementar hardware y software trazables para mover las extremidades. Los
 trabajos de modelado, optimización y planificación justifican el desarrollo de
 un modelo cinemático y dinámico nominal para simulación y diseño. Los resultados
 en aprendizaje por refuerzo motivan explorar una estrategia aprendida, pero con

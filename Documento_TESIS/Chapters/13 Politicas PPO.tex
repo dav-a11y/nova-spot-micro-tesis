@@ -42,7 +42,7 @@ referencia NovaSM3.
 
 \begin{table}[H]
 \centering
-\caption[Geometría medida del robot e incorporada al modelo de entrenamiento (\texttt{nova\_sm3\_real.xml}). La columna «modelo anterior» es la del modelo de referencia NovaSM3 usado en MuJoCo hasta el 19 de octubre.]{Geometría medida del robot e incorporada al modelo de entrenamiento (\texttt{nova\_sm3\_real.xml}). La columna «modelo anterior» es la del modelo de referencia NovaSM3 usado en MuJoCo hasta el 19 de octubre. Fuente: medición directa en el robot y modelos \texttt{nova\_sm3.xml} y \texttt{nova\_sm3\_real.xml}.}
+\caption[Geometría medida del robot e incorporada al modelo de entrenamiento.]{Geometría medida del robot e incorporada al modelo de entrenamiento (\texttt{nova\_sm3\_real.xml}). La columna «modelo anterior» es la del modelo de referencia NovaSM3 usado en MuJoCo hasta el 19 de octubre. Fuente: medición directa en el robot y modelos \texttt{nova\_sm3.xml} y \texttt{nova\_sm3\_real.xml}.}
 \label{tab:geometria-real}
 \small
 \begin{tabular}{lrr}
@@ -176,7 +176,7 @@ largas. Los pesos de cada versión están en las
 Tablas~\ref{tab:campanas-ppo} y~\ref{tab:campanas-ppo-2}.
 
 El término de suavidad (versión 11 en adelante) se añadió porque en el robot la
-primera PPO del paso daba correcciones más rápidas de lo que los servos podían
+primera política PPO del paso daba correcciones más rápidas de lo que los servos podían
 seguir; el término de coxas, porque esa misma política sacudía el cuerpo y las
 coxas, fijas en la simulación pero flexibles en el robot, se desviaban el doble
 que con la marcha nominal.
@@ -185,7 +185,7 @@ que con la marcha nominal.
 
 Un episodio termina si la altura del cuerpo sale de $[0{,}12;\,0{,}40]$~m, si
 el alabeo o el cabeceo superan $0{,}6$~rad o si la observación deja de ser
-finita. Si no, se trunca al completar 6 ciclos de marcha (27 en el pace, unos 12~s; 12 en el trote, por
+finita. En caso contrario, se trunca al completar 6 ciclos de marcha (27 en el pace, unos 12~s; 12 en el trote, por
 su ciclo más corto). Cada episodio comienza con una rampa desde la postura de
 reposo hasta la postura de la marcha, durante la cual la política no actúa.
 
@@ -214,7 +214,7 @@ resume los hiperparámetros de las campañas desde la versión 10; en las versio
 
 \begin{table}[H]
 \centering
-\caption[Hiperparámetros de PPO en las campañas con el actuador real (versión 10 en adelante).]{Hiperparámetros de PPO en las campañas con el actuador real (versión 10 en adelante). Fuente: \texttt{Experimentos/entrenamiento\_real\_20261016/entrenar\_ppo\_real.py} y \texttt{metadata.json} de cada campaña.}
+\caption[Hiperparámetros de PPO en las campañas con el actuador real (versión 10 en adelante).]{Hiperparámetros de PPO en las campañas con el actuador real (versión 10 en adelante). Fuente: \path{Experimentos/entrenamiento_real_20261016/entrenar_ppo_real.py} y \texttt{metadata.json} de cada campaña.}
 \label{tab:hiperparametros-ppo}
 \small
 \begin{tabular}{lll}
@@ -243,8 +243,7 @@ Evaluación final & semillas 801--805 & 5 episodios deterministas \\
 La Tabla~\ref{tab:campanas-ppo} recoge las primeras campañas con el actuador real.
 Cada fila es una configuración entrenada con varias semillas independientes; la
 columna de pasos indica el máximo alcanzado (en las continuaciones, contando los
-pasos de la política de partida). Las semillas 11, 23, 37, 53 y 71 son las
-congeladas en el protocolo; las demás se añadieron para ampliar la muestra. Las
+pasos de la política de partida). Las semillas 11, 23, 37, 53 y 71 son las fijadas en el protocolo; las demás se añadieron para ampliar la muestra. Las
 Tablas~\ref{tab:campanas-ppo} y~\ref{tab:campanas-ppo-2} dividen las campañas en
 dos periodos. Las continuaciones parten de la mejor política de una campaña anterior y siguen
 entrenando con la configuración nueva.
@@ -266,7 +265,7 @@ v6 & 19/10 & gateo & 11, 23, 37, 53, 71 & 0,2 M & Observación de las 8 articula
 v10 & 19/10 & gateo, paso & 11, 23, 37, 53, 71 & 3,0--3,2 M & Aleatorización del actuador, $w_{\text{gc}}=5$, tasa $10^{-4}$. Elegidas: gateo semilla 11 (0,3 M) y paso semilla 71 (2,3 M). \\
 v11 & 20/10 & paso & 11, 23, 37, 53, 61, 71, 83, 97 & 5,3 M & Suavidad ($w_{\text{suav}}=0{,}3$) y coxas ($w_{\text{cox}}=1$). Mejora a la v10, pero no a la base en el robot. \\
 v12 & 20/10 & gateo & 11, 37, 41, 59 & 4,8 M & Geometría real. Elegida: semilla 41 (0,5 M). \\
-trote & 20/10 & trote & 11, 23, 37, 53, 61, 71, 83, 97 & 3,0 M & Primera PPO del trote, recompensa de la v11. \\
+trote & 20/10 & trote & 11, 23, 37, 53, 61, 71, 83, 97 & 3,0 M & Primera política PPO del trote, recompensa de la v11. \\
 v13 & 20/10 & gateo & 73, 89, 107, 127, 149, 163, 181, 199, 223, 251 & 3,0 M & Postura abierta $8^\circ$ y tibia $14^\circ$; pesos por defecto ($w_{\text{av}}=18$, $w_{\text{act}}=8$, sin $w_{\text{lat}}$ ni $w_{\text{giro}}$). Evaluadas solo en simulación. \\
 v14 & 21/10 & gateo, trote & gateo 13, 29, 41, 43, 67; trote 19, 31, 37, 47, 89 & 3,0 M & Postura abierta; continúan copias de 0,9 M. Elegida gateo: semilla 43 (1,7 M). Ninguna de trote supera la base. \\
 v15 & 21/10 & trote & 19, 211, 223, 241, 263, 281, 307 & 3--5 M & $w_{\text{av}}=20$, $w_{\text{suav}}=0{,}1$. Elegida: semilla 307 (0,1 M). \\
@@ -365,10 +364,7 @@ de la corrección, desvío lateral, giro, giro por ciclo, brusquedad y desviaci�
 coxas. Los pesos se ajustaron a mano entre campañas a partir de los problemas observados
 en la simulación y en el robot; no proceden de una deducción analítica.
 
-Escribir un objetivo como premio o como castigo es equivalente para el aprendizaje,
-porque la política se ajusta según la diferencia entre acciones y no según el signo
-absoluto de la recompensa. Por ello, el valor negativo de la recompensa total no indica
-por sí solo un mal comportamiento: lo que se interpreta es su evolución. La
+El signo de la recompensa total no indica por sí solo la calidad del comportamiento, porque la política se ajusta según la ventaja relativa entre acciones y no según el valor absoluto de la recompensa; por eso, lo que se interpreta es su evolución. La
 Tabla~\ref{tab:terminos-recompensa} muestra que, al final del entrenamiento, los castigos
 siguen superando a los premios en todas las marchas.
 
@@ -577,28 +573,26 @@ análisis posterior.
 
 \begin{table}[H]
 \centering
-\caption[Fuentes de realimentación por articulación según la revisión del 28 de octubre de 2026. En las revisiones del 9 y del 11 de noviembre ninguna articulación tuvo lectura útil.]{Fuentes de realimentación por articulación según la revisión del 28 de octubre de 2026. En las revisiones del 9 y del 11 de noviembre ninguna articulación tuvo lectura útil. Fuente: \texttt{sensores\_robot.json} y revisiones de sensores de \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
+\caption[Fuentes de realimentación por articulación según la revisión del 28 de octubre de 2026. En las revisiones del 9 y del 11 de noviembre ninguna articulación tuvo lectura útil.]{Fuentes de realimentación por articulación según la revisión del 28 de octubre de 2026. En las revisiones del 9 y del 11 de noviembre ninguna articulación tuvo lectura útil. Numeración de las articulaciones como en la Tabla~\ref{tab:mapa-articulaciones}. Fuente: \texttt{sensores\_robot.json} y revisiones de sensores de \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
 \label{tab:sensores-articulaciones}
 \footnotesize
-\begin{tabular}{llll}
+\begin{tabular}{lll>{\raggedright\arraybackslash}p{0.36\textwidth}}
 \toprule
 Articulación & Principal & Respaldo & Estado \\
 \midrule
-Fémur 1 (delantera derecha) & potenciómetro C8 & encoder ENC\_F1 & operativo hasta el 5-nov \\
-Fémur 2 (delantera izquierda) & potenciómetro C5 & encoder en 0x70/4 & operativo hasta el 5-nov \\
-Fémur 3 (trasera derecha) & potenciómetro C9 & --- & operativo hasta el 5-nov \\
-Fémur 4 (trasera izquierda) & potenciómetro C6 & encoder ENC\_F4 & operativo hasta el 5-nov \\
+Fémur 1 & potenciómetro C8 & encoder ENC\_F1 & operativo hasta el 5-nov \\
+Fémur 2 & potenciómetro C5 & encoder en 0x70/4 & operativo hasta el 5-nov \\
+Fémur 3 & potenciómetro C9 & --- & operativo hasta el 5-nov \\
+Fémur 4 & potenciómetro C6 & encoder ENC\_F4 & operativo hasta el 5-nov \\
 Tibia 1 & --- & --- & sin sensor: orden retrasada \\
 Tibia 2 & encoder ENC\_T2 (0x70/3) & --- & operativo hasta el 5-nov \\
-Tibia 3 & potenciómetro C12 & --- & responde, sin transmitir: orden retrasada \\
+Tibia 3 & potenciómetro C12 & --- & responde, pero no se transmite: orden retrasada \\
 Tibia 4 & potenciómetro C10 & --- & dejó de seguir al servo el 5-nov \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Las coxas se miden con los potenciómetros C0 a C3; el de la coxa 2 (C1) no sigue a
-la coxa, por lo que su lectura no se considera fiable, y por eso el firmware no
-corregía su caída. El encoder del fémur 2 (0x70/4) se desconectó el 28 de octubre
+Las coxas se miden con los potenciómetros C0 a C3; el de la coxa 2 (C1) no seguía a la coxa, por lo que su lectura no se consideró fiable y el firmware no podía corregir su caída. El encoder del fémur 2 (0x70/4) se desconectó el 28 de octubre
 porque colgaba el bus I$^2$C, y en la revisión de esa noche, reconectado, volvió a
 funcionar. En las tres revisiones del 9 y del 11 de noviembre
 (\path{revision_sensores_20261109_1814.md}, \path{revision_sensores_20261109_2015.md} y
@@ -625,7 +619,7 @@ robot--modelo:
     (antes, hasta $50^\circ$).
     \item \textbf{Topes del firmware.} Las correcciones de postura llevaban a
     las tibias 2 y 4 más allá de sus topes de seguridad, donde quedaban fijas.
-    El programa respeta ahora esos topes y reserva margen para levantar el pie.
+    Desde entonces, el programa respeta esos topes y reserva margen para levantar el pie.
     \item \textbf{Escala de los sensores.} En la postura nueva los
     potenciómetros daban $3{,}2$ a $3{,}7$ cuentas por grado frente a las
     $2{,}5$ de la calibración anterior; la cámara confirmó que el motor sí se

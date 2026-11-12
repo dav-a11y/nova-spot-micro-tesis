@@ -3,8 +3,7 @@
 
 El proyecto se desarrolló como una investigación aplicada, cuantitativa y
 experimental, acompañada por actividades de desarrollo tecnológico. Se empleó
-una ruta combinada de diseño de prototipo, modelado y simulación, y preparación
-de una comparación de aprendizaje por refuerzo. Cada etapa produjo artefactos
+una ruta combinada de diseño de prototipo, modelado y simulación, y evaluación comparativa de una capa de aprendizaje por refuerzo. Cada etapa produjo artefactos
 verificables: código versionado, configuraciones, pruebas, bolsas de datos,
 tablas, gráficas, decisiones técnicas e informes.
 
@@ -15,9 +14,7 @@ cinemático y dinámico; OE3, la estrategia aprendida de coordinación; y OE4,
 la evaluación mediante tres pruebas. La marcha convencional y la comparación
 con y sin correcciones son procedimientos de apoyo dentro de esta estructura.
 
-La Prueba de Margen de Estabilidad Estática debe relacionar la proyección del
-centro de masa con el polígono de apoyo y conservar su evolución durante la
-marcha. La Prueba de Seguimiento de Posición Articular contrasta referencias
+La Prueba de Margen de Estabilidad Estática relaciona la proyección del centro de masa con el polígono de apoyo y registra su evolución durante la marcha. La Prueba de Seguimiento de Posición Articular contrasta referencias
 con posiciones observadas, mediante errores por articulación. La Prueba de
 Repetibilidad del Patrón de Marcha compara ensayos independientes de una misma
 configuración. Las tres pruebas se aplicaron en simulación; en el robot suspendido se
@@ -140,18 +137,16 @@ de cada masa disponible. Las longitudes de los eslabones se definieron entre
 ejes de rotación para evitar depender de los bordes externos de las piezas.
 
 La segunda actividad quedó condicionada a la aprobación de la alimentación y
-la parada física por OE. Su protocolo prevé medir individualmente el centro PWM,
+la parada física por OE. Su protocolo preveía medir individualmente el centro PWM,
 los límites mecánicos conservadores, el sentido y la velocidad de cada uno de los doce
-servos, sin copiar valores entre articulaciones ni habilitar el hardware mientras
-existan campos sin medir.
+servos, sin copiar valores entre articulaciones ni habilitar el hardware mientras existieran campos sin medir.
 
 Para una magnitud $x$ se definieron la media y la diferencia respecto del
 modelo nominal $x_0$ como
 \begin{equation}
   \bar{x}=\frac{x_1+x_2+x_3}{3}, \qquad \Delta x=\bar{x}-x_0.
 \end{equation}
-Si el intervalo entre la mayor y la menor repetición supera dos veces la
-resolución del instrumento, la medición debe repetirse. El protocolo, las
+Si el intervalo entre la mayor y la menor repetición supera dos veces la resolución del instrumento, el protocolo exige repetir la medición. El protocolo, las
 fichas y los CSV se dejaron versionados antes de capturar datos. En esta etapa
 se preparó el método; los valores físicos medidos después (posición base, topes,
 sentido de cada servo y actuador) se reportan en el capítulo~\ref{cap:plataforma-fisica}.
@@ -180,14 +175,13 @@ mensajes y un tiempo límite (\emph{timeout}) de 0,10~s, del estado filtrado. La
 
 También se integró una IMU simulada de 100~Hz. Un monitor calculó el polígono de
 soporte mediante las posiciones nominales de los pies en contacto y publicó un
-margen estático firmado. Debido a que el centro de masa y la geometría física
-no están identificados, esta magnitud se reportó explícitamente como nominal.
+margen estático firmado. Debido a que el centro de masa y la geometría física no estaban identificados, esta magnitud se reportó explícitamente como nominal.
 
 \section{Seguridad}
 
 El supervisor verificó altura, inclinación, finitud, límites y discontinuidades
 de las referencias articulares. Nueve escenarios ROS~2 aislados provocaron
-altura baja y alta, roll, pitch, pérdida de contacto, margen negativo, datos
+altura baja y alta, alabeo, cabeceo, pérdida de contacto, margen negativo, datos
 vencidos, exceso de límite articular y discontinuidad. Cada criterio exigió el
 motivo esperado, la activación enclavada y la orden \texttt{stand}. No se
 implementó un rearme automático; contacto, margen y tiempo límite permanecieron
@@ -195,7 +189,7 @@ deshabilitados por defecto hasta medir falsos positivos en campañas largas.
 
 \section{Preparación experimental final}
 
-La comparación prevista incluye, para gateo y marcha paso, cinco ensayos de 20
+La comparación prevista incluía, para gateo y marcha paso, cinco ensayos de 20
 ciclos con control nominal y cinco con la misma marcha más corrección aprendida.
 El ensayo es la unidad independiente; los ciclos no se tratan como réplicas.
 Las semillas de entrenamiento se fijaron en 11, 23, 37, 53 y 71, y los
@@ -205,7 +199,7 @@ Esta comparación, prevista sobre el suelo, no se ejecutó dentro de esta tesis.
 realizó una comparación con el robot suspendido, descrita en el
 capítulo~\ref{cap:plataforma-fisica}: varias repeticiones de 3~min por
 condición, en orden alternado, con comprobación de salud tras cada caminata. Las
-semillas de entrenamiento se ampliaron más allá de las cinco congeladas
+semillas de entrenamiento se ampliaron más allá de las cinco fijadas
 (capítulo~\ref{cap:ppo-fisico}). En octubre las políticas se eligieron con los datos
 del robot (ciclo de mejora); las políticas finales, del 5 y el 6 de noviembre, se
 eligieron por su viabilidad en simulación y su parecido con el robot.

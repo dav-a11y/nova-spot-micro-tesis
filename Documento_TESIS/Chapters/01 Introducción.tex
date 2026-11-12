@@ -10,11 +10,9 @@ Los enfoques modernos incorporan el estado del robot y la interacción pie--suel
 En plataformas de bajo costo, la incorporación de aprendizaje por refuerzo
 requiere una delimitación adicional. Una política aprendida puede modificar la
 respuesta locomotora, pero si actúa directamente sobre los actuadores o si se
-entrena con observaciones que no existen en el robot físico, la comparación
-deja de ser trazable y aumenta el riesgo de transferencia. Por esta razón, en
+entrena con observaciones que no existen en el robot físico, la comparación deja de ser trazable y aumenta el riesgo al transferirla al robot. Por esta razón, en
 esta tesis el aprendizaje por refuerzo se plantea como una capa correctiva
-acotada sobre una marcha nominal: la referencia de paso o gateo define el
-movimiento principal y la política solo puede proponer ajustes limitados,
+acotada sobre una marcha nominal: la referencia de la marcha (gateo, paso u otra) define el movimiento principal y la política solo puede proponer ajustes limitados,
 supervisados y comparables contra esa misma referencia sin aprendizaje.
 
 El presente proyecto desarrolló progresivamente el sistema de locomoción de la
@@ -57,6 +55,7 @@ El documento sigue el orden del trabajo:
     \item \textbf{Anexos.} El anexo~\ref{cap:anexos} reúne la matriz objetivo--evidencia, los protocolos, la lista de materiales, los comandos de reproducción y las gráficas de la sustentación.
 \end{itemize}
 
+\begin{sloppypar}
 Cada resultado se puede rastrear hasta sus datos. Los programas, los registros y las
 políticas están en el repositorio Git del proyecto
 (\url{https://github.com/dav-a11y/nova-spot-micro-tesis}), cuyas carpetas tienen un
@@ -64,6 +63,7 @@ archivo \texttt{README.md} que explica su contenido, y la bitácora
 \texttt{CONTINUIDAD.md} registra cada jornada con su fecha. La
 Tabla~\ref{tab:trazabilidad} indica dónde está la evidencia de los resultados
 principales.
+\end{sloppypar}
 
 \begin{table}[H]
 \centering
@@ -72,7 +72,7 @@ principales.
 \footnotesize
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}}
 \toprule
-Resultado & Sección & Carpeta o archivo del repositorio \\
+Resultado & Capítulo o sección & Carpeta o archivo del repositorio \\
 \midrule
 Marchas nominales y contacto en simulación & \ref{cap:resultados} & \path{Experimentos/} (informes por campaña) \\
 Supervisor de seguridad & \ref{cap:resultados} & \path{Experimentos/pruebas_dinamicas_supervisor_20260902/} \\

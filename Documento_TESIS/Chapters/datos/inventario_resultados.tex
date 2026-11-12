@@ -1,4 +1,4 @@
-% Generado por generar_inventario_resultados.py el 2026-11-12 14:05. No editar a mano.
+% Generado por generar_inventario_resultados.py el 2026-11-12 14:26. No editar a mano.
 \newcommand{\InvSimulacion}{132}
 \newcommand{\InvReal}{287}
 \newcommand{\InvRealDistintas}{275}
@@ -8,36 +8,39 @@
 \newcommand{\InvCaminatasValidas}{103}
 \newcommand{\InvCaminatasFallo}{16}
 \newcommand{\InvGrabaciones}{236}
-\begin{table}[H]
-\centering
-\small
-\caption{Entrenamientos PPO realizados por fase y marcha.}
-\label{tab:inventario-entrenamientos}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}rrr}
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.55\textwidth}rr}
+\caption[Entrenamientos PPO realizados por fase y marcha.]{Entrenamientos PPO realizados por fase y marcha. Fuente: \texttt{generar\_inventario\_resultados.py} sobre las carpetas de campañas de \texttt{Experimentos/}.}
+\label{tab:inventario-entrenamientos}\\
 \toprule
-Marcha & Campañas (semillas) & Semillas & Distintas & En curso \\
+Marcha & Campañas (semillas) & Semillas & Distintas \\
 \midrule
-\multicolumn{5}{l}{\textit{Fase de simulación con el modelo nominal (septiembre)}} \\
-Todas & distribuida step s23 (80), entrenamiento ppo gazebo (1), entrenamiento ppo mujoco (1), ppo residual (10), reentrenamiento ppo completo (20), reentrenamiento ppo extendido (3), reentrenamiento ppo largo (2), step estabilidad w32 (5), step estabilidad xy w32 (5), step estabilidad xy48 w32 l64 (5) & 132 & --- & 0 \\
-\multicolumn{5}{l}{\textit{Fase con el modelo del robot real (octubre y noviembre)}} \\
-Gateo & ciclo1 gateo (4), ciclo2 gateo (4), v10 gateo (5), v12 gateo (4), v13 gateo abierto (15), v14 gateo (5), v22 gateo (4), v24 gateo (4), v25 gateo (4), v26 gateo (4), v27 gateo (4), v30 gateo monitor (1), v31 gateo (1), v32 gateo (4), v33 gateo (1) & 64 & 58 & 0 \\
-Trote & ciclo1 trote (4), ciclo2 trote (4), trote (8), trote abierto (15), v14 trote (5), v15 trote (7), v22 trote (4), v24 trote (4), v29 trote pérdidas (3), v30 trote monitor (1), v31 trote (1), v32 trote (4), v33 trote (1) & 61 & 55 & 0 \\
-Paso & v10 paso (5), v11 paso (8), v16 paso (8), v17 paso (4), v22 paso (6), v24 paso (4), v30 paso monitor (1), v31 paso (1), v32 paso (4), v33 paso (1) & 42 & 42 & 0 \\
-Carrera & v18 carrera (4), v22 carrera (4), v24 carrera (4), v30 carrera monitor (1), v31 carrera (1), v32 carrera (4), v33 carrera (1) & 19 & 19 & 0 \\
-Galope & v18 galope (4), v19 galope coxas (4), v20 galope (4), v21 galope (4), v23 galope (8), v24 galope (4), v25 galope (4), v26 galope (4), v27 galope (6), v28 galope (8), v30 galope monitor (1), v31 galope (1), v32 galope (4), v33 galope (1) & 57 & 57 & 0 \\
-Pace & v34 pace (4), v34 pace desde trote (8), v34 pace desde trote parte2 (2) & 14 & 14 & 0 \\
-Versiones previas del entorno & ppo (5), v2 (5), v3 (5), v4 (5), v5 (5), v6 (5) & 30 & 30 & 0 \\
+\endfirsthead
+\toprule
+Marcha & Campañas (semillas) & Semillas & Distintas \\
 \midrule
-\textbf{Total} & & \textbf{419} & & 0 \\
-\multicolumn{5}{p{0.9\textwidth}}{\footnotesize «Distintas» descuenta las semillas que repitieron la misma ejecución (campañas del ciclo de mejora, error corregido el 22 de octubre). 32 entrenamientos de octubre se detuvieron antes de su política final y se conservan solo con copias intermedias.} \\
+\endhead
+\multicolumn{4}{l}{\textit{Fase de simulación con el modelo nominal (septiembre)}} \\
+Todas & distribuida step s23 (80), entrenamiento ppo gazebo (1), entrenamiento ppo mujoco (1), ppo residual (10), reentrenamiento ppo completo (20), reentrenamiento ppo extendido (3), reentrenamiento ppo largo (2), step estabilidad w32 (5), step estabilidad xy w32 (5), step estabilidad xy48 w32 l64 (5) & 132 & --- \\
+\multicolumn{4}{l}{\textit{Fase con el modelo del robot real (octubre y noviembre)}} \\
+Gateo & ciclo1 gateo (4), ciclo2 gateo (4), v10 gateo (5), v12 gateo (4), v13 gateo abierto (15), v14 gateo (5), v22 gateo (4), v24 gateo (4), v25 gateo (4), v26 gateo (4), v27 gateo (4), v30 gateo monitor (1), v31 gateo (1), v32 gateo (4), v33 gateo (1) & 64 & 58 \\
+Trote & ciclo1 trote (4), ciclo2 trote (4), trote (8), trote abierto (15), v14 trote (5), v15 trote (7), v22 trote (4), v24 trote (4), v29 trote pérdidas (3), v30 trote monitor (1), v31 trote (1), v32 trote (4), v33 trote (1) & 61 & 55 \\
+Paso & v10 paso (5), v11 paso (8), v16 paso (8), v17 paso (4), v22 paso (6), v24 paso (4), v30 paso monitor (1), v31 paso (1), v32 paso (4), v33 paso (1) & 42 & 42 \\
+Carrera & v18 carrera (4), v22 carrera (4), v24 carrera (4), v30 carrera monitor (1), v31 carrera (1), v32 carrera (4), v33 carrera (1) & 19 & 19 \\
+Galope & v18 galope (4), v19 galope coxas (4), v20 galope (4), v21 galope (4), v23 galope (8), v24 galope (4), v25 galope (4), v26 galope (4), v27 galope (6), v28 galope (8), v30 galope monitor (1), v31 galope (1), v32 galope (4), v33 galope (1) & 57 & 57 \\
+Pace & v34 pace (4), v34 pace desde trote (8), v34 pace desde trote parte2 (2) & 14 & 14 \\
+Versiones previas del entorno & ppo (5), v2 (5), v3 (5), v4 (5), v5 (5), v6 (5) & 30 & 30 \\
+\midrule
+\textbf{Total} & & \textbf{419} & \\
+\multicolumn{4}{p{0.9\textwidth}}{\footnotesize «Distintas» descuenta las semillas que repitieron la misma ejecución (campañas del ciclo de mejora, error corregido el 22 de octubre). 32 entrenamientos de octubre se detuvieron antes de su política final y se conservan solo con copias intermedias.} \\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{longtable}
+}
 
 \begin{table}[H]
 \centering
 \small
-\caption{Caminatas de comparación en el robot suspendido por sesión (repeticiones por condición).}
+\caption[Caminatas de comparación en el robot suspendido por sesión.]{Caminatas de comparación en el robot suspendido por sesión (repeticiones por condición). Fuente: \texttt{generar\_inventario\_resultados.py} sobre \texttt{Experimentos/camaras/grabaciones/} y los archivos \texttt{repetibilidad\_*.csv}.}
 \label{tab:inventario-ensayos}
 \begin{tabular}{l>{\raggedright\arraybackslash}p{0.7\textwidth}}
 \toprule
