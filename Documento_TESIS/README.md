@@ -52,8 +52,8 @@ tablas y gráficas reproducibles sin duplicar las bases de datos.
 
 ## Primera versión compilable
 
-La fuente principal es `Thesis.tex` y el PDF generado se publica como
-`Documento_TESIS_PRELIMINAR.pdf`. Esta versión integra el contenido reutilizable
+La fuente principal es `Thesis.tex` y `compilar.sh` genera el único PDF de la tesis,
+`Tesis_Nova_Spot_Micro.pdf`. Esta versión integra el contenido reutilizable
 del anteproyecto con capítulos nuevos de metodología ejecutada, desarrollo,
 resultados, discusión, conclusiones provisionales y trabajo pendiente.
 

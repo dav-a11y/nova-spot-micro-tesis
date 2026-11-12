@@ -2928,3 +2928,17 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
 - B8 (velocidades 0,945/0,372 frente a 1,017/0,406 rad/s): la diferencia es la postura (coxa 0,10 rad frente a 0 rad); reproducido con el generador del 1 y 2 de septiembre.
 - B7: el ejemplo del cap. 9 usa longitudes ilustrativas (90/105/132 mm); ROS 2/URDF usan 38,1/107,95/135,89 mm, MuJoCo de referencia 153,89 mm de tibia hasta el pie y el modelo real 35/108/155 mm.
 - generar_inventario_resultados.py cuenta el pace (incluidas las semillas que continúan el trote). PDF: 155 páginas, en ~/Escritorio/Tesis_Nova_Spot_Micro_entrega_final_12nov.pdf.
+
+## 12-nov-2026 (tarde): 62 correcciones y un único PDF de la tesis
+
+- Se aplicaron las 62 correcciones de `Correcciones_Tesis_20261112.docx` (rama `tesis/entrega-final`): el sistema
+  físico se presenta con PC + Arduino Uno y la Raspberry Pi solo como propuesta futura; la dinámica se desarrolló y
+  se comprobó en simulación y la cinemática en el robot suspendido; redacción neutra sobre la instrumentación; datos
+  internos unificados; tres referencias nuevas (Lee 2020, Kumar 2021, Rudin 2022); figuras junto a su texto.
+- `Experimentos/camaras/validar_vigilancia_movimiento.py` aplica a las grabaciones el criterio de vigilancia de
+  movimiento: de 193 caminatas, 188 sin detención y 5 detenidas (`informes/VALIDACION_VIGILANCIA_MOVIMIENTO.md`).
+- La gráfica del pace v34 9517 se rehízo con las cuatro líneas en el mismo punto (1,1 M pasos, episodio 2 511,
+  época 5 360). Las diapositivas 15 y 16 de la sustentación ya no presentan la Raspberry como controlador.
+- Un solo PDF de la tesis: `Documento_TESIS/Tesis_Nova_Spot_Micro.pdf` (lo genera `compilar.sh`); en el
+  Escritorio hay un acceso directo a él. Se borraron las copias antiguas (22-oct, 5-nov, preliminar y la del
+  Escritorio).
