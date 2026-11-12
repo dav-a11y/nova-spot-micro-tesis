@@ -1,4 +1,5 @@
 \chapter{Introducción}
+\label{cap:introduccion}
 
 La locomoción de robots cuadrúpedos ha sido ampliamente estudiada debido a su capacidad para desplazarse sobre terrenos irregulares y mantener la estabilidad ante perturbaciones. Plataformas como MIT Cheetah~3 y ANYmal muestran que una arquitectura mecánica articulada, combinada con estimación de estado y control de cuerpo completo, permite ejecutar desplazamientos robustos en condiciones experimentales exigentes~\cite{bledt2018cheetah3,hutter2016anymal}.
 
@@ -29,7 +30,7 @@ y análisis. Este criterio permitió identificar que el avance visual del robot
 no garantizaba el cumplimiento del patrón de contactos previsto. Los resultados
 presentados distinguen los componentes comprobados en simulación de los
 comprobados en el robot físico suspendido, y estos de la locomoción apoyada en
-el suelo, que todavía no tiene evidencia.
+el suelo, que queda fuera del alcance de los ensayos realizados.
 
 La evaluación se estructura alrededor de una comparación entre dos condiciones:
 la marcha nominal y la misma marcha nominal con corrección aprendida. El
@@ -41,4 +42,47 @@ documentaron modelos, supervisión y un resultado negativo de PPO residual. Las
 campañas posteriores, con un modelo del actuador identificado en el robot real,
 llevaron las políticas al prototipo físico suspendido, donde la política de gateo
 mejoró el seguimiento y la estabilidad de las coxas frente a la marcha nominal.
-La validación de la locomoción apoyada en el suelo sigue pendiente.
+La validación de la locomoción apoyada en el suelo se plantea como la siguiente etapa
+del trabajo (capítulo~\ref{cap:trabajo-futuro}).
+
+\section{Estructura del documento y trazabilidad}
+\label{sec:guia-lectura}
+
+El documento sigue el orden del trabajo:
+\begin{itemize}
+    \item \textbf{Problema y alcance.} Los capítulos~\ref{cap:planteamiento} a~\ref{cap:alcance} plantean el problema, los objetivos, la justificación y el alcance.
+    \item \textbf{Fundamentos.} Los capítulos~\ref{cap:marco-teorico} a~\ref{cap:estado-arte} reúnen el marco teórico (cinemática, dinámica, aprendizaje por refuerzo y PPO), el marco conceptual y el estado del arte.
+    \item \textbf{Desarrollo.} El capítulo~\ref{cap:modelo} presenta el modelo matemático implementado, y los capítulos~\ref{cap:metodologia} y~\ref{cap:desarrollo}, la metodología y el desarrollo en simulación. El capítulo~\ref{cap:plataforma-fisica} describe el robot físico y su instrumentación, y el capítulo~\ref{cap:ppo-fisico}, el entrenamiento de las políticas PPO con el modelo del robot real.
+    \item \textbf{Resultados y cierre.} Los capítulos~\ref{cap:resultados} a~\ref{cap:conclusiones} contienen los resultados, la discusión y las conclusiones por objetivo. El capítulo~\ref{cap:trabajo-futuro} propone la siguiente etapa, y el capítulo~\ref{cap:cronograma}, el cronograma y el presupuesto.
+    \item \textbf{Anexos.} El anexo~\ref{cap:anexos} reúne la matriz objetivo--evidencia, los protocolos, la lista de materiales, los comandos de reproducción y las gráficas de la sustentación.
+\end{itemize}
+
+Cada resultado se puede rastrear hasta sus datos. Los programas, los registros y las
+políticas están en el repositorio Git del proyecto
+(\url{https://github.com/dav-a11y/nova-spot-micro-tesis}), cuyas carpetas tienen un
+archivo \texttt{README.md} que explica su contenido, y la bitácora
+\texttt{CONTINUIDAD.md} registra cada jornada con su fecha. La
+Tabla~\ref{tab:trazabilidad} indica dónde está la evidencia de los resultados
+principales.
+
+\begin{table}[H]
+\centering
+\caption{Ubicación de la evidencia de los resultados principales.}
+\label{tab:trazabilidad}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}}
+\toprule
+Resultado & Sección & Carpeta o archivo del repositorio \\
+\midrule
+Marchas nominales y contacto en simulación & \ref{cap:resultados} & \path{Experimentos/} (informes por campaña) \\
+Supervisor de seguridad & \ref{cap:resultados} & \path{Experimentos/pruebas_dinamicas_supervisor_20260902/} \\
+Modelo del actuador y geometría del robot real & \ref{cap:plataforma-fisica} y~\ref{cap:ppo-fisico} & \path{Experimentos/entrenamiento_real_20261016/actuadores_*.json}, \path{src/nova_sm3_description/mujoco/nova_sm3_real.xml} \\
+Campañas PPO y convergencia & \ref{sec:convergencia-marchas} & \path{Experimentos/entrenamiento_real_20261016/ppo_v*/}, \path{graficas/} \\
+Políticas elegidas y su verificación & \ref{sec:viabilidad-resultados} & \path{Experimentos/entrenamiento_real_20261016/politicas_elegidas_20261105/} y \path{politica_pace_20261106/} \\
+Caminatas en el robot suspendido & \ref{sec:resultados-robot-fisico} & \path{Experimentos/camaras/grabaciones/} e \path{informes/} \\
+Parecido robot--simulación & \ref{sec:parecido-sim-real} & \path{comparacion_sim_real.json} de cada caminata \\
+Firmware de la interfaz de E/S & \ref{cap:plataforma-fisica} & \path{Arduino/movimiento_suspendido_11_servos/} \\
+\bottomrule
+\end{tabular}
+\end{table}
+

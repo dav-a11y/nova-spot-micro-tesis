@@ -122,7 +122,7 @@ chocar; con la apertura el hueco mínimo entre pies sube a 133~mm.
 
 Desde el 27 de octubre la tibia de cada pata amplía su movimiento con una ganancia
 propia (tibias 1 a 4: 2,0; 1,4; 1,6 y 1,8), y las tibias 2 y 4 se mueven en sentido
-de servo contrario a las 1 y 3. Es la postura de trabajo aprobada por el operador. Estas
+de servo contrario a las 1 y 3. Es la postura de trabajo adoptada a partir de esa fecha. Estas
 ganancias se incorporaron a la simulación desde la campaña v24; la lectura de los
 sensores se divide por la misma ganancia, de modo que la política ve el ángulo del
 modelo. Con ellas, el galope anterior (fémur $16^\circ$, tibia $14^\circ$) se caía
@@ -633,14 +633,14 @@ robot--modelo:
     de 40~ms de retraso. Se reservaron dos núcleos para el bucle de control, la
     red se evalúa con un único hilo y los análisis corren con prioridad mínima;
     con el PC entrenando a la vez, el número de pasos tardíos bajó a cero.
-    \item \textbf{Postura de trabajo} (27 de octubre). El operador aprobó una postura
+    \item \textbf{Postura de trabajo} (27 de octubre). Se adoptó una postura
     nueva, con otras posiciones de apoyo y el movimiento de las tibias 2 y 4 invertido
     (sección de marchas nominales). Las comparaciones anteriores se repitieron por
     ello (sección~\ref{sec:postura27}). Ese día se detectó también que las políticas
     de gateo v14 y trote v15 se habían ejecutado sin la apertura de los fémures, porque
     un programa de selección dañó sus metadatos; se corrigió y se repararon los archivos.
     \item \textbf{Coxa 2} (28 de octubre). Se caía hacia adentro al caminar. Se ajustó
-    en vivo con el operador hasta que dejó de caer: su base pasó de $48^\circ$ a
+    en vivo, con el robot en marcha, hasta que dejó de caer: su base pasó de $48^\circ$ a
     $42^\circ$ en el firmware y en el programa de control.
     \item \textbf{Escala de la tibia 2} (28 de octubre). La escala de su encoder
     duplicaba la amplitud medida. Una regresión de la lectura frente a la orden en tres

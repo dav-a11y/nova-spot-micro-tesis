@@ -1,4 +1,5 @@
 \chapter{Desarrollo del sistema}
+\label{cap:desarrollo}
 
 \section{Arquitectura de software}
 
@@ -89,7 +90,7 @@ arrow/.style={-latex,semithick}]
 \end{tikzpicture}%
 }
 \caption{Arquitectura de transición segura desde la plataforma computacional
-verificada hasta la validación física pendiente. Los bloques verdes se
+verificada hasta la validación física sobre el suelo. Los bloques verdes se
 completaron (los ensayos suspendidos, con la interfaz de E/S); los
 discontinuos no se presentan como resultados terminados. Fuente: elaboración propia.}
 \label{fig:arquitectura-fisica-segura}
@@ -168,8 +169,9 @@ articulares acotadas a $\pm0{,}08$ rad, con variación máxima de $0{,}02$ rad p
 paso. La corrección se suma a la marcha nominal y vuelve a limitarse con la
 envolvente articular; no produce PWM ni puede anular el supervisor. La función
 de recompensa penaliza inclinación, error de altura, error articular, magnitud
-de acción y activaciones de seguridad. Esta interfaz fue probada, pero aún no
-es una política entrenada ni un entorno dinámico completo.
+de acción y activaciones de seguridad. Esta interfaz se probó como banco de
+integración; las políticas entrenadas y el entorno dinámico completo se describen en el
+capítulo~\ref{cap:ppo-fisico}.
 
 Como preparación del entrenamiento se implementó un banco PPO residual en
 NumPy con las cinco semillas congeladas (11, 23, 37, 53 y 71). El entorno

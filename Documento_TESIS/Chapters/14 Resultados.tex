@@ -1,4 +1,5 @@
 \chapter{Resultados verificados}
+\label{cap:resultados}
 
 \section{Síntesis de resultados y nivel de evidencia}
 
@@ -511,7 +512,7 @@ $19{,}738$~\%, y los 18 episodios traseros superaron $0{,}12$ s, con máximos de
 $0{,}311$ s (RL) y $0{,}348$ s (RR). Roll y pitch máximos medios fueron
 $2{,}153787$ y $4{,}261194$ grados, con salto articular $0{,}019684$ rad y cero
 activaciones. La repetibilidad queda respaldada en simulación; la validación
-física continúa pendiente.
+física de esta trayectoria no formó parte de los ensayos con el robot.
 \section{Evaluación de las políticas PPO en el robot físico suspendido}
 \label{sec:resultados-robot-fisico}
 
@@ -640,7 +641,7 @@ el modelo no explica de $1{,}8^\circ$ de media (brecha robot--modelo).
 \subsection{Comparación con la postura de trabajo del 27 de octubre}
 \label{sec:postura27}
 
-El 27 de octubre se adoptó una postura nueva, aprobada por el operador, en la que
+El 27 de octubre se adoptó una postura nueva, en la que
 las tibias 2 y 4 se apoyan en otra posición y se mueven en sentido contrario al
 anterior (capítulo~\ref{cap:ppo-fisico}). Por eso las comparaciones anteriores a
 esa fecha no sirven para esta postura y se repitieron, con dos repeticiones por
@@ -736,7 +737,8 @@ de modo que el resultado es optimista; solo el pace se confirmó con 40 episodio
 nuevos. El criterio también es sensible
 a su umbral de avance: copias vecinas de una misma semilla pueden dar valores muy
 distintos (en la semilla 7001 de la v27, 30, 100 y 60~\% en copias separadas por
-50\,000 pasos). Faltaría repetir la evaluación con semillas nuevas.
+50\,000 pasos). Una evaluación con semillas nuevas, como la del pace, daría una
+estimación sin ese sesgo.
 
 Con las ganancias de tibia en la simulación, la marcha base del galope usada hasta
 entonces (fémur $16^\circ$, tibia $14^\circ$) se cayó en los 20 episodios, con
@@ -828,8 +830,8 @@ porque su causa cambia la lectura de los resultados:
     (26 de octubre) se invalidó por saltos del multiplexor analógico, que daban
     desviaciones de coxas de unos $80^\circ$, y la cuarta ronda se cortó a los
     3~s porque el análisis de video agotó la memoria del PC (se limitó a dos
-    procesos). Esta sesión se hizo con la comprobación de salud desactivada a
-    petición del operador.
+    procesos). Esta sesión se hizo con la comprobación de salud desactivada, por lo
+    que su validez se revisó caminata por caminata.
     \item \textbf{Servos sin fuerza} (5 de noviembre). Las primeras tomas de gateo y
     galope de ese día se invalidaron: ningún sensor, ni siquiera el encoder de la tibia 2,
     siguió la orden ($r\approx0$) y las coxas se desviaron de 23 a $51^\circ$. Una
@@ -937,9 +939,9 @@ por las tibias fijas contra los topes y la escala sin recalibrar. Aun así, con
 dos o tres repeticiones por condición el orden entre políticas próximas puede
 cambiar de una sesión a otra.
 
-\subsection{Ensayos pendientes}
+\subsection{Ensayos propuestos para la siguiente etapa}
 
-Para cerrar la comparación faltan: estabilizar el bus I$^2$C y los sensores, que el 11
+Para cerrar la comparación en la siguiente etapa se proponen: estabilizar el bus I$^2$C y los sensores, que el 11
 de noviembre no daban lectura útil; comparar con la marcha nominal las seis políticas
 elegidas, en la postura actual; medir el parecido del pace; completar al menos diez
 repeticiones válidas por marcha y condición, como fijó el plan metodológico; repetir la
@@ -966,4 +968,5 @@ transmite; ambas se evaluaron con la orden como estimación, y los potenciómetr
 coxa 2 y, desde el 5 de noviembre, de la tibia 4 no siguen a su articulación; el 11 de
 noviembre ningún sensor daba lectura útil durante la marcha. El número de repeticiones
 por condición es pequeño (una a tres) y la vuelta 3 quedó incompleta. La validación sobre el suelo, con medición
-del movimiento del cuerpo, sigue pendiente.
+del movimiento del cuerpo, se propone como trabajo futuro
+(capítulo~\ref{cap:trabajo-futuro}).

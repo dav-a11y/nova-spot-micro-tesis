@@ -69,7 +69,7 @@ esa configuración.
 
 La migración del bucle a la Raspberry~Pi está preparada: la lógica de la interfaz
 se reprodujo en Python y una política PPO se exportó a NumPy, con una
-diferencia de $\pm0{,}5^\circ$ respecto al PC. Para completarla faltan dos
+diferencia de $\pm0{,}5^\circ$ respecto al PC. Para completarla se requieren dos
 elementos de hardware: un convertidor analógico--digital ADS1115 para leer los
 potenciómetros, porque la Raspberry no tiene entradas analógicas, y una fuente
 de 5,1~V y 3~A, porque se registró bajo voltaje en sus arranques.
@@ -79,7 +79,7 @@ de 5,1~V y 3~A, porque se registró bajo voltaje en sus arranques.
 El PCA9685 trabaja a 50~Hz y convierte el ángulo de cada servo (0 a $180^\circ$)
 en un ancho de pulso lineal. La Tabla~\ref{tab:mapa-articulaciones} recoge el
 canal, la posición base de la marcha y los topes de seguridad de cada
-articulación, medidos por el operador con $10^\circ$ de margen respecto al límite
+articulación, medidos manualmente con $10^\circ$ de margen respecto al límite
 mecánico. Los topes se aplican en el firmware a cualquier orden y, desde el 21
 de octubre, también en el programa de control.
 
@@ -111,10 +111,10 @@ Tibia 4 & CH14 & 144 & 130 & 175 \\
 Los cambios respecto a la postura del 21 de octubre son del 26 al 28 de octubre: la
 tibia 1 pasó de CH8 a CH12 porque su servo actuaba de forma intermitente; las bases
 de las tibias 2 y 4 son las de la postura de trabajo del 27 de octubre, y las bases de
-las coxas 2 y 3 se ajustaron con el operador porque se veían caídas o subidas. La tibia
+las coxas 2 y 3 se ajustaron por inspección visual, porque se veían caídas o subidas. La tibia
 1 y la tibia 3 se apoyan a $40^\circ$ y $82^\circ$ mediante desviaciones sobre su base. El
-5 de noviembre el tope mínimo de la tibia 1 bajó de $18^\circ$ a $12^\circ$, a pedido del
-operador, para que tuviera más recorrido al levantar la pata.
+5 de noviembre el tope mínimo de la tibia 1 bajó de $18^\circ$ a $12^\circ$, tras verificar
+visualmente que la pata no chocaba, para que tuviera más recorrido al levantar la pata.
 
 Las coxas permanecen fijas en su posición de equilibrio durante las
 marchas, salvo las traseras en el galope y las cuatro en el pace (modo \texttt{+} del

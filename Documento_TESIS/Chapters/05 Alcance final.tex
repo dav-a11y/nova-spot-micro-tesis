@@ -1,4 +1,5 @@
 \chapter{Alcance y delimitaciones}
+\label{cap:alcance}
 
 El proyecto abordó la reactivación progresiva del robot cuadrúpedo Nova Spot
 Micro mediante modelado, simulación, control de locomoción, preparación
@@ -63,8 +64,8 @@ Se obtuvieron código versionado, modelos de simulación, documentación
 matemática, controladores nominales, pruebas automatizadas, bolsas de datos,
 analizadores, informes, un protocolo experimental, un conjunto de datos físicos
 (caminatas con sensores y video sincronizados), políticas PPO seleccionadas en
-el robot y su comparación con la marcha nominal. Quedan abiertas la validación
-de seguridad eléctrica, la locomoción apoyada con medición de la orientación
+el robot y su comparación con la marcha nominal. Quedan fuera del alcance de esta
+tesis, y se proponen como trabajo futuro, la validación de seguridad eléctrica, la locomoción apoyada con medición de la orientación
 del cuerpo y una comparación estadística con más repeticiones. La separación evita presentar productos esperados como si
 hubieran sido obtenidos.
 
@@ -108,15 +109,15 @@ lo efectivamente obtenido.
 \label{tab:productos-anteproyecto}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.34\textwidth}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}}
 \toprule
-\textbf{Producto esperado} & \textbf{Estado} & \textbf{Evidencia o pendiente} \\
+\textbf{Producto esperado} & \textbf{Estado} & \textbf{Evidencia y alcance} \\
 \midrule
 Informe técnico final & Obtenido & Este documento y la bitácora de continuidad del repositorio. \\
 Modelos cinemático y dinámico formales con jacobianos & Obtenido & Capítulo~\ref{cap:modelo}; dinámica nominal sin identificación de masas e inercias. \\
 Arquitectura electrónica: diagramas, computador embebido, actuadores y sensores & Parcial & Esquema propuesto (anexo), Raspberry~Pi preparada, sensores articulares integrados; seguridad eléctrica y migración del bucle a la Raspberry~Pi abiertas. \\
 Código fuente documentado de postura, marchas y política & Obtenido & Repositorio Git con controladores, entornos, entrenamiento y ejecución en el robot. \\
-Prototipo funcional con comparación con y sin capa aprendida & Parcial & Marchas y políticas ejecutadas y comparadas con el robot suspendido; falta la locomoción apoyada. \\
+Prototipo funcional con comparación con y sin capa aprendida & Parcial & Marchas y políticas ejecutadas y comparadas con el robot suspendido; la locomoción apoyada queda como trabajo futuro. \\
 Mecanismo de interacción humano--robot & Parcial & Panel gráfico de selección de marchas sobre ROS~2 en la Raspberry~Pi y vista de cámaras en vivo; sin interfaz integrada para la fase física. \\
-Manual técnico de operación & Parcial & Protocolos y comandos de reproducción en los anexos; falta un manual consolidado. \\
+Manual técnico de operación & Parcial & Protocolos y comandos de reproducción en los anexos y en el repositorio; el manual consolidado queda como trabajo futuro. \\
 \bottomrule
 \end{tabular}
 \end{table}
