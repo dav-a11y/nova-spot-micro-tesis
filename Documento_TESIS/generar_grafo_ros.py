@@ -32,19 +32,41 @@ for linea in INFO.read_text().splitlines():
             continue
         (pubs if seccion == "Publishers" else subs).setdefault(t, set()).add(nodo)
 
-topicos = sorted(t for t in set(pubs) | set(subs) if pubs.get(t) and subs.get(t))
-lineas = ['digraph G {', 'rankdir=LR; splines=true; nodesep=0.25; ranksep=0.9;',
-          'node [fontname="TeX Gyre Pagella", fontsize=11];', 'edge [arrowsize=0.6, penwidth=0.8];']
-nodos = sorted({n for t in topicos for n in pubs[t] | subs[t]})
-for n in nodos:
-    lineas.append(f'"{n}" [shape=ellipse, style=filled, fillcolor="#dfe7f2"];')
+# Los cuatro tópicos de contacto se agrupan en uno solo (mismos nodos en ambos extremos).
+def agrupar(t):
+    return "/nova/contacts/*" if t.startswith("/nova/contacts/") else t
+
+
+P, S = {}, {}
+for t, ns in pubs.items():
+    P.setdefault(agrupar(t), set()).update(ns)
+for t, ns in subs.items():
+    S.setdefault(agrupar(t), set()).update(ns)
+topicos = sorted(t for t in set(P) | set(S) if P.get(t) and S.get(t))
+GRUPOS = {
+    "Simulación (Gazebo)": ("#e8f1e4", ["/ros_gz_bridge", "/joint_state_broadcaster"]),
+    "Control de la marcha": ("#e3ecf7", ["/gait_controller", "/ppo_residual_node", "/joint_trajectory_controller"]),
+    "Monitoreo y seguridad": ("#fbeee2", ["/nova_stability_monitor", "/nova_contact_comparator", "/nova_metrics",
+                                          "/nova_safety_supervisor", "/robot_state_publisher"]),
+}
+ETIQ = {"/nova/contacts/*": "/nova/contacts/*\\n(4 patas)", "/world/empty/dynamic_pose/info": "/world/empty/\\ndynamic_pose/info",
+        "/joint_trajectory_controller/joint_trajectory": "/joint_trajectory_controller/\\njoint_trajectory"}
+lineas = ['digraph G {', 'rankdir=LR; splines=true; nodesep=0.18; ranksep=0.55; newrank=true; compound=true;',
+          'node [fontname="TeX Gyre Pagella", fontsize=15];', 'edge [arrowsize=0.7, penwidth=1.0, color="#444444"];',
+          'graph [fontname="TeX Gyre Pagella", fontsize=16];']
+for k, (nombre, (color, ns)) in enumerate(GRUPOS.items()):
+    lineas.append(f'subgraph cluster_{k} {{ label="{nombre}"; style="rounded,filled"; fillcolor="{color}"; color="#999999";')
+    for n in ns:
+        lineas.append(f'"{n}" [shape=ellipse, style=filled, fillcolor=white];')
+    lineas.append("}")
 for t in topicos:
-    lineas.append(f'"t{t}" [label="{t}", shape=box, fontsize=9.5];')
-    for n in sorted(pubs[t]):
+    lineas.append(f'"t{t}" [label="{ETIQ.get(t, t)}", shape=box, fontsize=13, style=filled, fillcolor="#f4f4f4"];')
+    for n in sorted(P[t]):
         lineas.append(f'"{n}" -> "t{t}";')
-    for n in sorted(subs[t]):
+    for n in sorted(S[t]):
         lineas.append(f'"t{t}" -> "{n}";')
 lineas.append("}")
+nodos = {n for t in topicos for n in P[t] | S[t]}
 (SALIDA.with_suffix(".dot")).write_text("\n".join(lineas))
 subprocess.run(["dot", "-Tpdf", str(SALIDA.with_suffix(".dot")), "-o", str(SALIDA.with_suffix(".pdf"))], check=True)
 subprocess.run(["dot", "-Tpng", "-Gdpi=200", str(SALIDA.with_suffix(".dot")), "-o", str(SALIDA.with_suffix(".png"))], check=True)

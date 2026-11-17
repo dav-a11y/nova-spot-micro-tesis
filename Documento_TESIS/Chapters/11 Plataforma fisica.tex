@@ -66,8 +66,8 @@ y el supervisor de seguridad vigila la estabilidad y puede detener la marcha.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{Desarrollo/grafo_ros2.pdf}
-\caption[Grafo de nodos y tópicos de ROS~2 (rqt\_graph).]{Grafo de nodos (óvalos) y tópicos (rectángulos) de ROS~2 con la política PPO residual en Gazebo. Se omiten los tópicos internos (\texttt{/rosout}, \texttt{/parameter\_events}, \texttt{/clock}), como en \texttt{rqt\_graph}. Fuente: \texttt{ros2 node info} sobre \texttt{ppo\_gazebo.launch.py} (17 de noviembre de 2026) y \texttt{generar\_grafo\_ros.py}.}
+\input{Figures/Desarrollo/grafo_ros2.tex}
+\caption[Grafo de nodos y tópicos de ROS~2 (rqt\_graph).]{Grafo de nodos (recuadros redondeados, coloreados por función) y tópicos (rectángulos) de ROS~2 con la política PPO residual en Gazebo; los cuatro tópicos de contacto se muestran juntos. Se omiten los tópicos internos (\texttt{/rosout}, \texttt{/parameter\_events}, \texttt{/clock}), como en \texttt{rqt\_graph}. Fuente: \texttt{ros2 node info} sobre \texttt{ppo\_gazebo.launch.py} (17 de noviembre de 2026) y \texttt{generar\_grafo\_ros.py}.}
 \label{fig:grafo-ros}
 \end{figure}
 
