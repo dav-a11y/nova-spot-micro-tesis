@@ -98,33 +98,48 @@ def secuencias_muybridge():
 
 
 def diagrama_apoyos():
-    fig, axs = plt.subplots(3, 2, figsize=(7.2, 6.4), sharex=True)
-    c = np.linspace(0, 1, 2001)[:-1]
-    for ax, (nombre, apoyo, beta, _) in zip(axs.T.flat, MARCHAS):
-        for fila, pata in enumerate(PATAS):
-            y = 3 - fila
-            en_suelo = np.array([apoyo(x, pata) for x in c])
-            bordes = np.flatnonzero(np.diff(np.r_[0, en_suelo.astype(int), 0]))
-            for ini, fin in zip(bordes[::2], bordes[1::2]):
-                ax.barh(y, (fin - ini) / len(c), left=ini / len(c), height=0.62,
-                        color=COLOR[pata], edgecolor="white", linewidth=1)
-        ax.set_yticks(range(4), [NOMBRE[p] for p in reversed(PATAS)], fontsize=8)
-        ax.set_xlim(0, 1)
-        ax.set_ylim(-0.6, 3.6)
-        ax.set_xticks([0, .25, .5, .75, 1], ["0", "0,25", "0,5", "0,75", "1"])
-        ax.grid(axis="x", color=REJILLA, linewidth=0.8)
-        ax.set_axisbelow(True)
-        for s in ("top", "right"):
-            ax.spines[s].set_visible(False)
-        ax.set_title(f"{nombre} (β = {beta:.2f})".replace(".", ","), loc="left", fontsize=9.5)
-    for ax in axs[-1]:
-        ax.set_xlabel("Fracción del ciclo de marcha")
-    h = [plt.Rectangle((0, 0), 1, 1, color=IZQ), plt.Rectangle((0, 0), 1, 1, color=DER)]
-    fig.legend(h, ["Pata izquierda apoyada", "Pata derecha apoyada"], loc="upper center", ncol=2,
-               frameon=False, bbox_to_anchor=(0.5, 1.0))
-    fig.tight_layout(rect=(0, 0, 1, 0.96))
-    fig.savefig(DIR / "diagrama_apoyos_marchas.png", dpi=220, facecolor="white")
-    plt.close(fig)
+    """Diagrama de apoyos en el estilo de Hildebrand: barra negra = pata en el suelo."""
+    from matplotlib import font_manager
+    for f in Path("/usr/share/texmf/fonts/opentype/public/tex-gyre").glob("texgyrepagella-*.otf"):
+        font_manager.fontManager.addfont(str(f))
+    estilo = {"font.family": "TeX Gyre Pagella", "font.size": 9, "axes.edgecolor": "black",
+              "axes.linewidth": 0.8, "xtick.color": "black", "ytick.color": "black",
+              "xtick.direction": "in", "ytick.direction": "in", "xtick.major.size": 3,
+              "ytick.major.size": 0, "text.color": "black", "axes.labelcolor": "black"}
+    abrev = {"FL": "DI", "FR": "DD", "RL": "TI", "RR": "TD"}
+    with plt.rc_context(estilo):
+        fig, axs = plt.subplots(3, 2, figsize=(7.0, 6.2), sharex=True)
+        c = np.linspace(0, 1, 2001)[:-1]
+        for k, (ax, (nombre, apoyo, beta, _)) in enumerate(zip(axs.T.flat, MARCHAS)):
+            for fila, pata in enumerate(PATAS):
+                y = 3 - fila
+                en_suelo = np.array([apoyo(x, pata) for x in c])
+                bordes = np.flatnonzero(np.diff(np.r_[0, en_suelo.astype(int), 0]))
+                for ini, fin in zip(bordes[::2], bordes[1::2]):
+                    ax.barh(y, (fin - ini) / len(c), left=ini / len(c), height=0.5,
+                            color="0.15", edgecolor="black", linewidth=0.6)
+                ax.axhline(y, color="0.75", linewidth=0.4, zorder=0)
+            ax.set_yticks(range(4), [abrev[p] for p in reversed(PATAS)])
+            ax.set_xlim(0, 1)
+            ax.set_ylim(-0.6, 3.6)
+            ax.set_xticks([0, .25, .5, .75, 1], ["0", "0,25", "0,50", "0,75", "1"])
+            for x in (.25, .5, .75):
+                ax.axvline(x, color="0.6", linewidth=0.5, linestyle=(0, (2, 2)), zorder=0)
+            ax.set_title(f"({'abcdef'[k]}) {nombre}", loc="left", fontsize=10)
+            ax.set_title(f"β = {beta:.2f}".replace(".", ","), loc="right", fontsize=9.5)
+        for ax in axs[-1]:
+            ax.set_xlabel("Fracción del ciclo de marcha")
+        for ax in axs[:, 0]:
+            ax.set_ylabel("Pata")
+        h = [plt.Rectangle((0, 0), 1, 1, facecolor="0.15", edgecolor="black", linewidth=0.6),
+             plt.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor="black", linewidth=0.6)]
+        fig.legend(h, ["Fase de apoyo (pata en el suelo)", "Fase de vuelo (pata en el aire)"],
+                   loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.0), fontsize=9)
+        fig.text(0.5, 0.005, "DI: delantera izquierda · DD: delantera derecha · TI: trasera izquierda · "
+                 "TD: trasera derecha · β: factor de apoyo", ha="center", va="bottom", fontsize=8.5)
+        fig.tight_layout(rect=(0, 0.03, 1, 0.96), h_pad=1.2, w_pad=1.5)
+        fig.savefig(DIR / "diagrama_apoyos_marchas.png", dpi=300, facecolor="white")
+        plt.close(fig)
 
 
 def instantes_de_vuelo(apoyo):
