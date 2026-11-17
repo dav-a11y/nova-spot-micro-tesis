@@ -8,7 +8,7 @@ tienda lo indica). Son precios de referencia por unidad, no facturas de compra.
 | Servomotor MG996R | 38.000 | Falabella Colombia (vendedor yorobotics) | https://www.falabella.com.co/falabella-co/product/126040532/Servomotor-Tower-Pro-Pinoneria-Metalica-MG996r-MG996-10kg-cm/126040533 |
 | Encoder magnético AS5600 | 22.000 | Mercado Libre Colombia | https://articulo.mercadolibre.com.co/MCO-814277539-modulo-encoder-magnetico-as5600-_JM |
 | Arduino Uno R3 (compatible) | 53.900 | Electronilab | https://electronilab.co/tienda/arduino-uno-r3/ |
-| Cámara web Logitech C170 | 61.900 | Mercado Libre Colombia | https://listado.mercadolibre.com.co/camara-web-logitech-c170 |
+| Cámara web USB, referencia Logitech C170 (5 unidades) | 61.900 | Mercado Libre Colombia | https://listado.mercadolibre.com.co/camara-web-logitech-c170 |
 | Controlador PWM PCA9685 | 31.900 | Electronilab | https://electronilab.co/tienda/pca9685-controlador-16-canales-pwm-servomotores-i2c/ |
 | Multiplexor I2C TCA9548A | 10.000 | Mercado Libre Colombia | https://articulo.mercadolibre.com.co/MCO-986688709-modulo-multiplexor-i2c-tca9548a-_JM |
 | Potenciómetro lineal B10K | 1.500 | Electronilab | https://electronilab.co/tienda/potenciometro-lineal-b-10k-ohm-15mm/ |
