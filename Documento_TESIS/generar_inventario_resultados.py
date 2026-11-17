@@ -169,7 +169,10 @@ def main():
           rf"\multicolumn{{2}}{{p{{0.9\textwidth}}}}{{\footnotesize Caminatas de comparación grabadas: {validas} válidas y {fallo} descartadas por la comprobación de salud; {otras} grabaciones adicionales de calibración, cámaras y sincronía.}} \\",
           r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     SALIDA.parent.mkdir(exist_ok=True)
-    SALIDA.write_text("\n".join(L) + "\n")
+    # 17-nov-2026: la tesis solo usa las cifras (macros); las tablas quedan en un archivo aparte.
+    macros = [x for x in L if x.startswith(("%", "\\newcommand"))]
+    SALIDA.write_text("\n".join(macros) + "\n")
+    SALIDA.with_name("inventario_tablas.tex").write_text("\n".join(L) + "\n")
     print(f"simulación {sim} {dict(campanas_sim)}, real {t_real} ({d_real} distintas, {curso} en curso, {incompletas} incompletas), "
           f"caminatas {validas} válidas + {fallo} fallo + {otras} otras -> {SALIDA.relative_to(AQUI)}")
 

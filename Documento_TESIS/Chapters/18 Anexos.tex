@@ -28,31 +28,8 @@ OE4 & Seguimiento articular, repetibilidad y parecido con la simulación medidos
 La versión completa de la matriz, con el criterio de cierre y la ruta de cada archivo, se conserva en
 \path{Documento_TESIS/MATRIZ_OBJETIVO_EVIDENCIA.md}.
 
-\section{Protocolos aplicables}
-
-Los procedimientos no se transcriben de forma abreviada para evitar dos
-versiones divergentes. Las fuentes versionadas son:
-
-\begin{itemize}
-\item \path{Documentacion/PROTOCOLO_EXPERIMENTAL_BORRADOR.md}: ensayo, ciclo,
-fallo, intervención, métricas y criterios provisionales;
-\item \path{Documentacion/PROTOCOLO_CARACTERIZACION_FISICA.md}: fotografías,
-geometría, masas y mapa de canales;
-\item \path{Documentacion/PROTOCOLOS_FISICOS/}: puesta en marcha, calibración,
-identificación y progresión de la marcha;
-\item \path{Experimentos/PROTOCOLO_NODO_PRUEBAS_SEGURIDAD.md}: estímulos
-aislados del supervisor;
-\item \path{Experimentos/PROTOCOLO_PERTURBACIONES_GAZEBO.md}: condiciones para
-fricción, empujes, ruido y retardos;
-\item \path{Experimentos/PROTOCOLO_PPO_RESIDUAL.md}: contrato y campaña de la
-capa aprendida;
-\item \path{Experimentos/camaras/protocolo_repetibilidad.py}: ensayos físicos
-con orden alternado, comprobación de salud y análisis tras cada caminata;
-\item \path{Experimentos/camaras/ciclo_mejora.py}: ciclo de prueba en el robot,
-actualización del modelo del actuador y reentrenamiento;
-\item \path{Experimentos/camaras/calibrar_postura_colores.py}: ajuste de la
-postura base del robot a la de la simulación con las cámaras.
-\end{itemize}
+Los protocolos de ensayo, los comandos de reproducción y las reglas de integridad de los datos
+están en \path{Documento_TESIS/README.md}.
 
 \section{Lista de materiales}
 \label{sec:lista-materiales}
@@ -165,117 +142,13 @@ alimentación; negro: señales. Fuente: elaboración propia.}
 \label{fig:esquema-propuesto}
 \end{figure}
 
-\section{Comandos mínimos de reproducción}
-
-La construcción y las pruebas deterministas se ejecutan desde la raíz:
-
-{\footnotesize
-\begin{verbatim}
-source /opt/ros/humble/setup.bash
-colcon build --packages-select \
-  nova_sm3_description nova_gait_controller
-source install/setup.bash
-python3 -m pytest -q src/nova_gait_controller/test
-\end{verbatim}
-}
-
-Los nueve escenarios dinámicos del supervisor se reproducen con:
-
-{\footnotesize
-\begin{verbatim}
-ROS_DOMAIN_ID=93 \
-Experimentos/ejecutar_pruebas_dinamicas_supervisor.sh \
-  /tmp/pruebas_dinamicas_supervisor
-\end{verbatim}
-}
-
-La línea base se lanza con \texttt{demo.launch.py}; antes de grabar se debe
-comprobar instancia única mediante \texttt{ros2 node list | sort | uniq -c} y
-confirmar los suscriptores del grabador en el tópico de órdenes. El análisis se
-realiza con \path{Experimentos/analizar_gateo_rosbag.py} y
-\path{Experimentos/analizar_contactos_rosbag.py}. La equivalencia se agrega con
-\path{Experimentos/comparar_simuladores_equivalentes.py}; en MuJoCo se reinicia
-primero la postura clave (\emph{keyframe}) \texttt{stand}. Las rutas exactas de bolsa,
-configuración y hashes se toman del registro de cada ensayo, nunca de una bolsa
-con marca \texttt{ENSAYO\_INVALIDO.md}.
-
-\section{Comandos de la fase física}
-
-Entrenamiento de una semilla con el actuador real (ejemplo de gateo, desde
-\path{Experimentos/entrenamiento_real_20261016}):
-
-{\footnotesize
-\begin{verbatim}
-python -I entrenar_ppo_real.py --completo --aleatorizar \
-  --marcha gateo --femur 15 --tibia 10 --apertura 8 \
-  --timesteps 3000000 --lr 1e-4 --target-kl 0.03 --n-steps 2048 \
-  --actuador actuadores_reales_v5.json --dt 0.03 \
-  --w-avance 10 --w-actitud 30 --w-lateral 20 --w-giro 10 \
-  --w-giro-ciclo 5 --w-suavidad 0.3 --w-coxas 1.0 \
-  --seed 13 --output ppo_v14_gateo
-\end{verbatim}
-}
-
-Selección de la mejor copia de una campaña y prueba en el robot (desde
-\path{Experimentos/camaras}):
-
-{\footnotesize
-\begin{verbatim}
-python -I ../entrenamiento_real_20261016/seleccionar_copias.py \
-  --marcha gateo --carpeta ppo_v14_gateo --semillas 2
-python3 protocolo_repetibilidad.py --sesion <nombre> --repeticiones 3 \
-  --duracion-s 180 --pausa-s 120 \
-  --condicion "gateo_base:gateo::--apertura 8" \
-  --condicion "gateo_ppo:gateo:<política>/policy.zip"
-python3 analizar_repetibilidad.py --sesion <nombre>
-python3 ciclo_mejora.py --vueltas 2
-\end{verbatim}
-}
-
-Las figuras de la fase física se regeneran con
-\path{Documento_TESIS/generar_figuras_ppo_fisico.py}, y las tablas de inventario
-de entrenamientos y ensayos con
-\path{Documento_TESIS/generar_inventario_resultados.py}. Los videos no se versionan
-por su tamaño; los registros de sensores, diagnósticos, análisis de video y
-catálogos (\path{grabaciones/catalogo.csv} y \path{grabaciones/ciclos.csv}) sí.
-
-\section{Reglas de integridad y repetición}
-
-Cada resultado debe conservar fecha, versión, parámetros, marcadores de inicio
-y fin, número de ciclos, criterio de exclusión y SHA-256. El ciclo 1 se mantiene
-como transitorio; la unidad independiente es el ensayo. No se mezclan bolsas
-creadas con cadencias, geometrías o perfiles diferentes. Las tentativas fallidas
-se conservan con su causa y no entran en las estadísticas aceptadas.
-
-El flujo de integración continua en
-\path{.github/workflows/pruebas-automaticas.yml} compila los dos paquetes,
-ejecuta las pruebas Python y repite los escenarios dinámicos en cada
-\texttt{push} y \texttt{pull\_request}. Esto detecta regresiones del software, pero no reemplaza las campañas dinámicas extensas ni la validación física.
-
-\section{Lista de transición al prototipo}
-
-El orden F0--F4 se conserva en el plan de validación física fechado el 2 de
-septiembre y versionado en el repositorio. La
-secuencia prevista es: ensamble y caracterización sin energía; seguridad
-eléctrica y OE; calibración canal por canal; integración suspendida y luego con
-soporte; instrumentación y contraste del modelo. En la fase de octubre y noviembre se ejecutaron la calibración, la integración suspendida y la instrumentación, y las
-políticas PPO se ejecutaron solo con el robot suspendido, aunque la seguridad eléctrica no se había completado; ese riesgo lo mitigaron los topes por
-articulación, el límite de cambio por paso y la orden de apagado del firmware.
-La integración con soporte y la marcha sobre el suelo requieren completar antes la seguridad eléctrica y la alimentación.
-
 \section{Gráficas de entrenamiento de la sustentación}
 \label{sec:anexo-graficas-sustentacion}
 
-Las Figuras~\ref{fig:sust-pace} a~\ref{fig:sust-galope} son las gráficas de
-entrenamiento que se mostraron en la sustentación. Cada una tiene cuatro paneles:
-\begin{itemize}
-    \item la recompensa por episodio frente a los pasos de entrenamiento;
-    \item la misma recompensa frente a los episodios;
-    \item la misma recompensa frente a las épocas de PPO;
-    \item el castigo total del episodio frente a los pasos.
-\end{itemize}
-El tono claro es el valor de cada episodio y el oscuro, su media móvil; la línea
-discontinua marca el punto de convergencia.
+La Figura~\ref{fig:sust-pace} reúne las gráficas de
+entrenamiento que se mostraron en la sustentación. Cada una tiene cuatro paneles: la recompensa por episodio frente a los
+pasos, los episodios y las épocas, y el castigo frente a los pasos; la línea discontinua marca el
+punto de convergencia.
 
 Difieren de las de la sección~\ref{sec:convergencia-marchas} en tres aspectos:
 \begin{itemize}
@@ -295,26 +168,8 @@ gráficas se generan con \path{graficas_presentacion_pace_v34.py} y están en
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.74\textwidth]{Resultados/sustentacion_pace_v34_9517.png}
-\caption[Pace v34, semilla 9517: recompensa frente a pasos, episodios y épocas, y castigo frente a pasos. Continúa el trote v32 elegido; las dos partes del entrenamiento están unidas. Líneas de convergencia situadas a mano.]{Pace v34, semilla 9517: recompensa frente a pasos, episodios y épocas, y castigo frente a pasos. Continúa el trote v32 elegido; las dos partes del entrenamiento están unidas. Líneas de convergencia situadas a mano. Fuente: \texttt{graficas\_presentacion\_pace\_v34.py} sobre los registros de \texttt{ppo\_v34\_pace\_desde\_trote/semilla\_9517}.}
+\includegraphics[width=\textwidth]{Resultados/sustentacion_resumen.png}
+\caption[Gráficas de entrenamiento mostradas en la sustentación.]{Gráficas de entrenamiento mostradas en la sustentación: recompensa frente a pasos, episodios y épocas, y castigo frente a pasos. a) Pace v34, que continúa el trote v32 elegido, con las líneas de convergencia situadas a mano. b) a d) Gateo, trote y galope v33, desde cero con el modelo de servos ajustado y banda de convergencia de $\pm3$~\%. Fuente: \texttt{graficas\_presentacion\_pace\_v34.py} sobre los registros de \texttt{ppo\_v34\_pace\_desde\_trote/semilla\_9517} y \texttt{ppo\_v33\_*/semilla\_9900}.}
 \label{fig:sust-pace}
-\end{figure}
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.74\textwidth]{Resultados/sustentacion_gateo_v33_9900.png}
-\caption[Gateo v33, semilla 9900, desde cero con el modelo de servos ajustado: recompensa frente a pasos, episodios y épocas, y castigo frente a pasos. Convergencia con banda de $\pm3$~\%.]{Gateo v33, semilla 9900, desde cero con el modelo de servos ajustado: recompensa frente a pasos, episodios y épocas, y castigo frente a pasos. Convergencia con banda de $\pm3$~\%. Fuente: \texttt{graficas\_presentacion\_pace\_v34.py} sobre los registros de \texttt{ppo\_v33\_gateo/semilla\_9900}.}
-\label{fig:sust-gateo}
-\end{figure}
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.74\textwidth]{Resultados/sustentacion_trote_v33_9900.png}
-\caption[Trote v33, semilla 9900, desde cero con el modelo de servos ajustado: recompensa frente a pasos, episodios y épocas, y castigo frente a pasos. Convergencia con banda de $\pm3$~\%.]{Trote v33, semilla 9900, desde cero con el modelo de servos ajustado: recompensa frente a pasos, episodios y épocas, y castigo frente a pasos. Convergencia con banda de $\pm3$~\%. Fuente: \texttt{graficas\_presentacion\_pace\_v34.py} sobre los registros de \texttt{ppo\_v33\_trote/semilla\_9900}.}
-\label{fig:sust-trote}
-\end{figure}
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.74\textwidth]{Resultados/sustentacion_galope_v33_9900.png}
-\caption[Galope v33, semilla 9900, desde cero con el modelo de servos ajustado: recompensa frente a pasos, episodios y épocas, y castigo frente a pasos. Convergencia con banda de $\pm3$~\%.]{Galope v33, semilla 9900, desde cero con el modelo de servos ajustado: recompensa frente a pasos, episodios y épocas, y castigo frente a pasos. Convergencia con banda de $\pm3$~\%. Fuente: \texttt{graficas\_presentacion\_pace\_v34.py} sobre los registros de \texttt{ppo\_v33\_galope/semilla\_9900}.}
-\label{fig:sust-galope}
 \end{figure}
 \endgroup

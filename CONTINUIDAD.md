@@ -2951,3 +2951,13 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
   conceptos, ciclo del aprendizaje por refuerzo, ciclo de PPO, diagrama de bloques del control residual y
   comparación «la red controla todo» frente a «la red solo corrige». Estado del arte e introducción reescritos con
   frases cortas; tabla comparativa con MIT Cheetah 3 y ANYmal.
+
+## 17-nov-2026 (tarde): tesis sintetizada a 89 páginas
+
+- Pedido del profesor (menos texto, más gráficas y tablas, 85–90 páginas): de 141 a 89 páginas. Resultados de
+  simulación en una tabla y tres figuras; campañas PPO en una tabla por etapas; las cinco figuras de convergencia en
+  una (`generar_figura_convergencia_resumen.py`); entorno, firmware, sensores, actuador, cámaras, correcciones de la
+  interfaz, componentes ROS 2, procedimientos, hallazgos y trabajo futuro en tablas; bucle de control y ciclo de
+  mejora en diagramas de flujo; las gráficas de la sustentación en una figura.
+- Los protocolos, comandos de reproducción y reglas de integridad pasaron de los anexos a `Documento_TESIS/README.md`.
+  Las tablas de inventario se generan aparte (`Chapters/datos/inventario_tablas.tex`); la tesis solo usa sus cifras.

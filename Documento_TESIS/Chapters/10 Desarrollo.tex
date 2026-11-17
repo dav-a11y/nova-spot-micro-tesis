@@ -27,7 +27,7 @@ supervisor.
 
 \begin{figure}[H]
 \centering
-\resizebox{0.98\textwidth}{!}{%
+\resizebox{0.85\textwidth}{!}{%
 \begin{tikzpicture}[
 node distance=1.1cm and 1.35cm,
 block/.style={rectangle,draw,rounded corners,fill=blue!12,
@@ -66,7 +66,7 @@ I$^2$C o un barrido limitado como validación del robot completo.
 
 \begin{figure}[H]
 \centering
-\resizebox{0.96\textwidth}{!}{%
+\resizebox{0.85\textwidth}{!}{%
 \begin{tikzpicture}[
 node distance=1.0cm and 0.9cm,
 done/.style={rectangle,draw,rounded corners,fill=green!16,
@@ -102,79 +102,36 @@ discontinuos no se presentan como resultados terminados. Fuente: elaboración pr
 \label{fig:arquitectura-fisica-segura}
 \end{figure}
 
-\section{Temporización reproducible}
-
-La implementación inicial avanzaba cada fase desde el instante tardío de la función de respuesta
-(\emph{callback}) del temporizador. Como consecuencia, una duración configurada de 0,18~s se ejecutaba
-cerca de 0,20~s y el ciclo de gateo alcanzaba aproximadamente 4,80~s. Se
-corrigió el planificador para avanzar desde el vencimiento programado anterior.
-Una validación de seis ciclos midió 0,180003~s por fase y 4,320107~s por ciclo.
-Las bolsas anteriores se conservaron, pero se separaron de la nueva versión.
-
-\section{Marcha de gateo}
-
-El gateo cartesiano coordinó las patas en el orden FL--RR--FR--RL. La trayectoria
-incluyó transferencia de peso, precarga, despegue, vuelo, aterrizaje y contacto
-final. Se mantuvieron configurables la transferencia lateral y longitudinal y
-las curvas de ascenso y descenso. Los parámetros nominales empleados en los
-resultados fueron paso de 18~mm, elevación de 14~mm y ciclo de 4,32~s.
-
-Durante el desarrollo se ensayaron curvas alternativas para corregir el contacto
-trasero. Los candidatos se evaluaron primero por alcanzabilidad, periodicidad y
-salto articular inferior a 0,20~rad. El aumento de altura temprana trasera hasta
-0,80 produjo una mejora temporal pequeña y se rechazó; valores desde 0,85
-excedieron el límite articular adoptado.
-
-\section{Perfiles comunes de Gazebo y MuJoCo}
+\section{Componentes del controlador en simulación}
 \label{sec:perfiles-simuladores}
 
-Para evitar que ambos simuladores usaran parámetros nominalmente equivalentes
-pero codificados por separado, se añadió
-\texttt{digital\_twin\_profiles.yaml}. Un generador produce el URDF y el mundo SDF de Gazebo, el MJCF de MuJoCo y un manifiesto con hashes. Los perfiles varían masa,
-inercia, amortiguamiento, fricción articular y del suelo, holgura, retardos, tensión y
-corriente; el límite del MG996R combina la envolvente de catálogo par--velocidad con una
-cota de corriente, y una capa ROS común aplica retardo, zona muerta y límite de cambio
-de referencia en ambos simuladores. Una auditoría rechaza el par de modelos si la masa total, el
-amortiguamiento, fricción o límite de esfuerzo no coinciden. Se generaron y auditaron
-los perfiles nominal, realista provisional y masa/fricción reducidas; sus valores son hipótesis no contrastadas con el robot físico. Un complemento MuJoCo publicó pose
-corporal, IMU y contactos con los mismos tópicos, tipos y marcos consumidos en Gazebo, lo
-que permitió reutilizar métricas, comparación de contacto, margen y supervisor.
+La Tabla~\ref{tab:componentes-ros} resume los componentes del controlador de ROS~2 y cómo se
+verificó cada uno; sus resultados están en la sección~\ref{sec:resultados-simulacion}.
 
-\section{Marcha paso}
+\begin{table}[htbp]
+\centering
+\small
+\caption[Componentes del controlador de ROS~2 y su verificación.]{Componentes del controlador de ROS~2 y su verificación. Fuente: paquetes \texttt{nova\_sm3\_description} y \texttt{nova\_gait\_controller}.}
+\label{tab:componentes-ros}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.72\textwidth}}
+\toprule
+Componente & Qué hace y cómo se verificó \\
+\midrule
+Temporización & Cada fase avanza desde el vencimiento programado anterior: el ciclo de gateo pasó de $\approx4{,}80$ a 4,32~s. \\
+Gateo & Orden FL--RR--FR--RL con transferencia de peso, precarga, despegue, vuelo y aterrizaje; paso de 18~mm y elevación de 14~mm. \\
+Paso & Mismo orden, con 32 referencias por ciclo, 16~mm de paso, 8~mm de elevación y 4~mm de transferencia lateral; comprobado en Gazebo y MuJoCo con 11 ciclos. \\
+Perfiles comunes & Un solo archivo (\path{digital_twin_profiles.yaml}) genera los modelos de Gazebo y MuJoCo con los mismos parámetros, y MuJoCo publica pose, IMU y contactos con los mismos tópicos que Gazebo. \\
+Monitoreo y supervisor & Publica posición, altura, orientación y estados articulares, y ordena \texttt{stand} ante condiciones inseguras; las entradas de contacto, datos vencidos y margen quedaron deshabilitadas por defecto, porque no se definió un rearme seguro. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-Se implementó una marcha paso independiente con 32 referencias por ciclo,
-longitud de 16~mm, elevación de 8~mm y transferencia lateral de 4~mm. El orden
-de las patas permaneció FL--RR--FR--RL, pero la transferencia de peso y la
-trayectoria se parametrizaron por separado del gateo. La marcha se verificó en
-Gazebo y MuJoCo bajo una campaña común de 11 ciclos completos.
-
-\section{Monitoreo y seguridad}
-
-El nodo de métricas publicó posición, altura, orientación y estados articulares.
-El supervisor ordenó postura segura ante estímulos provocados de altura,
-inclinación, contacto, margen, vencimiento de datos, límite articular y
-discontinuidad. Un nodo de prueba usó tópicos aislados y conservó en JSON la
-activación, el motivo y la orden \texttt{stand}. Las entradas de contacto,
-vencimiento y margen se mantuvieron deshabilitadas por defecto, porque no se definió un rearme seguro ni se cuantificaron los falsos positivos.
-
-\section{Montaje del prototipo}
-
-Dos servomotores fueron sustituidos y se reforzaron acoples mecánicos. Como en esa etapa faltaba completar e inspeccionar el ensamble, las mediciones geométricas parciales no se tomaron como caracterización definitiva; la geometría medida después se presenta en la Tabla~\ref{tab:geometria-real}.
 
 \section{Contrato de corrección residual aprendida}
 \label{sec:contrato-residual}
 
-Se implementó una interfaz independiente del simulador para limitar la política de aprendizaje por refuerzo. La acción consta de doce correcciones
-articulares acotadas a $\pm0{,}08$ rad, con variación máxima de $0{,}02$ rad por
-paso. La corrección se suma a la marcha nominal y vuelve a limitarse con la
-envolvente articular; no produce PWM ni puede anular el supervisor. La función
-de recompensa penaliza inclinación, error de altura, error articular, magnitud
-de acción y activaciones de seguridad. Esta interfaz se probó como banco de
-integración; las políticas entrenadas y el entorno dinámico completo se describen en el
-capítulo~\ref{cap:ppo-fisico}.
-
-Como preparación del entrenamiento se implementó un banco PPO residual en
-NumPy con las cinco semillas fijadas (11, 23, 37, 53 y 71). El entorno
-reducido reproduce observaciones, saturaciones y terminaciones, pero no resuelve
-contacto ni dinámica de Gazebo; por ello sus políticas y curvas de aprendizaje
-son evidencia de integración preparatoria y no una mejora locomotora validada.
+La política se conectó al controlador mediante una interfaz independiente del simulador: doce
+correcciones acotadas a $\pm0{,}08$~rad, que cambian como máximo 0,02~rad por paso y se suman a la
+marcha nominal sin poder anular el supervisor (Figura~\ref{fig:control-residual}). Se probó primero
+con un banco en NumPy, que solo comprueba la integración; el entrenamiento con el robot real está
+en el capítulo~\ref{cap:ppo-fisico}.

@@ -1,27 +1,33 @@
 \chapter{Metodología ejecutada}
 \label{cap:metodologia}
 
-El proyecto se desarrolló como una investigación aplicada, cuantitativa y
-experimental, acompañada por actividades de desarrollo tecnológico. Se empleó
-una ruta combinada de diseño de prototipo, modelado y simulación, y evaluación comparativa de una capa de aprendizaje por refuerzo. Cada etapa produjo artefactos
-verificables: código versionado, configuraciones, pruebas, bolsas de datos,
-tablas, gráficas, decisiones técnicas e informes.
+El proyecto es una investigación aplicada, cuantitativa y experimental. Combinó el diseño del
+prototipo, el modelado y la simulación, y la evaluación comparativa de una capa de aprendizaje por
+refuerzo. Cada etapa dejó productos verificables en el repositorio: código, configuraciones,
+pruebas, datos, gráficas e informes.
 
-\section{Correspondencia con los cuatro objetivos}
+\section{Correspondencia con los objetivos y pruebas de evaluación}
 \label{sec:metodologia-pruebas}
 
-OE1 organiza la implementación de hardware y software; OE2, el modelado
-cinemático y dinámico; OE3, la estrategia aprendida de coordinación; y OE4,
-la evaluación mediante tres pruebas. La marcha convencional y la comparación
-con y sin correcciones son procedimientos de apoyo dentro de esta estructura.
+OE1 corresponde al hardware y el software; OE2, al modelado; OE3, a la estrategia aprendida, y
+OE4, a la evaluación con tres pruebas (Tabla~\ref{tab:pruebas-evaluacion}). Las pruebas provocadas
+del supervisor comprueban su reacción, pero no sustituyen a estas tres.
 
-La Prueba de Margen de Estabilidad Estática relaciona la proyección del centro de masa con el polígono de apoyo y registra su evolución durante la marcha. La Prueba de Seguimiento de Posición Articular contrasta referencias
-con posiciones observadas, mediante errores por articulación. La Prueba de
-Repetibilidad del Patrón de Marcha compara ensayos independientes de una misma
-configuración. Las tres pruebas se aplicaron en simulación; en el robot suspendido se
-aplicaron las de seguimiento y repetibilidad, y la de margen estático requiere el robot
-apoyado (capítulo~\ref{cap:resultados}). Las pruebas
-provocadas del supervisor verifican su reacción y no sustituyen estas tres pruebas.
+\begin{table}[htbp]
+\centering
+\small
+\caption[Pruebas de evaluación de la caminata (OE4) y dónde se aplicaron.]{Pruebas de evaluación de la caminata (OE4) y dónde se aplicaron. Fuente: elaboración propia.}
+\label{tab:pruebas-evaluacion}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\toprule
+Prueba & Qué mide & Dónde se aplicó \\
+\midrule
+Margen de Estabilidad Estática & Distancia de la proyección del centro de masa al borde del polígono de apoyo, durante la marcha & Simulación (requiere el robot apoyado) \\
+Seguimiento de Posición Articular & Error entre la posición ordenada y la medida de cada articulación & Simulación y robot suspendido \\
+Repetibilidad del Patrón de Marcha & Variación entre ensayos independientes de una misma configuración & Simulación y robot suspendido \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Plan metodológico del anteproyecto}
 
@@ -68,18 +74,11 @@ anteproyecto. Fuente: elaboración propia.}
 \label{fig:metodologia_fases}
 \end{figure}
 
-La Tabla~\ref{tab:fases-plan-ejecucion} resume lo que cada fase preveía y cómo
-se ejecutó. La transferencia progresiva prevista (sin servos, servo individual,
-pata suspendida, cuatro patas suspendidas, postura con soporte, transferencia de
-peso, un paso, ciclo completo y marcha continua) se cumplió hasta las cuatro
-patas con el robot suspendido; los pasos con apoyo corresponden a la siguiente etapa. La
-validación preveía al menos diez ciclos válidos por marcha y condición, con
-margen de estabilidad estática, inclinación, desplazamiento, desviación lateral,
-longitud y tiempo de paso, repetibilidad y fallos; con el robot suspendido solo
-fueron medibles el seguimiento articular y la repetibilidad. El anteproyecto ya
-advertía que el seguimiento articular exigía medir la posición real, porque el
-PCA9685 no realimenta; esa fue la razón para instrumentar las articulaciones con
-potenciómetros y encoders.
+La Tabla~\ref{tab:fases-plan-ejecucion} compara lo que preveía cada fase con lo que se ejecutó.
+La transferencia progresiva al robot se cumplió hasta las cuatro patas con el robot suspendido; los
+pasos con apoyo corresponden a la siguiente etapa. Como el PCA9685 no mide la posición de los
+servos, las articulaciones se instrumentaron con potenciómetros y encoders para poder medir el
+seguimiento articular.
 
 \begin{table}[H]
 \centering
@@ -102,116 +101,31 @@ potenciómetros y encoders.
 \end{tabular}
 \end{table}
 
-\section{Trazabilidad y control de versiones}
 
-El código y la documentación se mantuvieron en un repositorio Git. Para cada
-ensayo se registraron la fecha, la configuración de marcha, la versión del
-código, los tópicos almacenados y los hashes SHA-256 de los archivos críticos.
-Las tentativas con nodos duplicados, ausencia de marcadores o pérdida de fases
-se conservaron como evidencia inválida y no se mezclaron con los resultados
-aceptados.
 
-\section{Modelado y verificación de software}
+\section{Procedimientos principales}
 
-Se implementaron la cinemática directa e inversa de cada pata, transformaciones
-homogéneas, jacobianos y componentes de un modelo dinámico nominal. La geometría
-se integró en descripciones URDF/SDF para Gazebo y MJCF para MuJoCo. La
-verificación incluyó alcanzabilidad, límites articulares, continuidad de las
-referencias, compilación de los paquetes ROS~2 y pruebas automatizadas.
+La Tabla~\ref{tab:procedimientos} resume cómo se hizo cada parte del trabajo; los detalles están
+en los capítulos de desarrollo, plataforma física y entrenamiento, y en los protocolos del
+repositorio.
 
-El modelo se trató como nominal computable y no como gemelo digital, debido a
-que en esta fase las masas, la geometría definitiva, la fricción, la holgura y los
-parámetros de los actuadores físicos no se habían identificado. Después se midieron la
-geometría de las patas y el actuador (capítulos~\ref{cap:plataforma-fisica}
-y~\ref{cap:ppo-fisico}); masas, inercias y fricción siguen sin identificarse.
-
-Como preparación para esa identificación se implementó una fuente única de perfiles
-del modelo, común a Gazebo y MuJoCo (sección~\ref{sec:perfiles-simuladores}).
-
-\section{Protocolo de caracterización física}
-
-Se preparó un protocolo trazable para contrastar el modelo con el ejemplar
-construido. El procedimiento separó dos actividades por seguridad. La primera,
-sin energizar el robot, comprendió inventario fotográfico, inspección mecánica,
-confirmación del cableado, tres repeticiones por dimensión y tres repeticiones
-de cada masa disponible. Las longitudes de los eslabones se definieron entre
-ejes de rotación para evitar depender de los bordes externos de las piezas.
-
-La segunda actividad quedó condicionada a la aprobación de la alimentación y
-la parada física por OE. Su protocolo preveía medir individualmente el centro PWM,
-los límites mecánicos conservadores, el sentido y la velocidad de cada uno de los doce
-servos, sin copiar valores entre articulaciones ni habilitar el hardware mientras existieran campos sin medir.
-
-Para una magnitud $x$ se definieron la media y la diferencia respecto del
-modelo nominal $x_0$ como
-\begin{equation}
-  \bar{x}=\frac{x_1+x_2+x_3}{3}, \qquad \Delta x=\bar{x}-x_0.
-\end{equation}
-Si el intervalo entre la mayor y la menor repetición supera dos veces la resolución del instrumento, el protocolo exige repetir la medición. El protocolo, las
-fichas y los CSV se dejaron versionados antes de capturar datos. En esta etapa
-se preparó el método; los valores físicos medidos después (posición base, topes,
-sentido de cada servo y actuador) se reportan en el capítulo~\ref{cap:plataforma-fisica}.
-
-\section{Diseño y evaluación de las marchas nominales}
-
-Se generaron trayectorias de los pies en espacio cartesiano y se transformaron
-a referencias articulares mediante la cinemática inversa propia. El gateo usó
-24 referencias por ciclo, paso de 0,018~m, elevación de 0,014~m y 0,18~s por
-referencia. La marcha paso usó 32 referencias, paso de 0,016~m, elevación de
-0,008~m y la misma duración por referencia.
-
-Cada ensayo comenzó con una orden explícita de marcha y terminó con una orden
-\texttt{stand}. Los ciclos se delimitaron mediante las referencias y fases
-registradas, no únicamente dividiendo el tiempo total por una duración nominal.
-El primer ciclo se conservó como transitorio. Las métricas incluyeron avance,
-velocidad, excursión lateral, altura, inclinación y continuidad articular.
-
-\section{Contacto, IMU y estabilidad}
-
-Se incorporaron cuatro sensores de contacto de Gazebo a 100~Hz. El monitor
-consolidó el estado observado y el comparador lo contrastó con el plan publicado
-por el controlador. Posteriormente se separó el estado crudo, derivado de los
-mensajes y un tiempo límite (\emph{timeout}) de 0,10~s, del estado filtrado. La pérdida debía persistir
-0,12~s y el recontacto 0,03~s antes de modificar el estado estable.
-
-También se integró una IMU simulada de 100~Hz. Un monitor calculó el polígono de
-soporte mediante las posiciones nominales de los pies en contacto y publicó un
-margen estático firmado. Debido a que el centro de masa y la geometría física no estaban identificados, esta magnitud se reportó explícitamente como nominal.
-
-\section{Seguridad}
-
-El supervisor verificó altura, inclinación, finitud, límites y discontinuidades
-de las referencias articulares. Nueve escenarios ROS~2 aislados provocaron
-altura baja y alta, alabeo, cabeceo, pérdida de contacto, margen negativo, datos
-vencidos, exceso de límite articular y discontinuidad. Cada criterio exigió el
-motivo esperado, la activación enclavada y la orden \texttt{stand}. No se
-implementó un rearme automático; contacto, margen y tiempo límite permanecieron
-deshabilitados por defecto hasta medir falsos positivos en campañas largas.
-
-\section{Preparación experimental final}
-
-La comparación prevista incluía, para gateo y marcha paso, cinco ensayos de 20
-ciclos con control nominal y cinco con la misma marcha más corrección aprendida.
-El ensayo es la unidad independiente; los ciclos no se tratan como réplicas.
-Las semillas de entrenamiento se fijaron en 11, 23, 37, 53 y 71, y los
-escenarios de evaluación emparejada en 101, 202, 303, 404 y 505.
-
-Esta comparación, prevista sobre el suelo, no se ejecutó dentro de esta tesis. En su lugar se
-realizó una comparación con el robot suspendido, descrita en el
-capítulo~\ref{cap:plataforma-fisica}: varias repeticiones de 3~min por
-condición, en orden alternado, con comprobación de salud tras cada caminata. Las
-semillas de entrenamiento se ampliaron más allá de las cinco fijadas
-(capítulo~\ref{cap:ppo-fisico}). En octubre las políticas se eligieron con los datos
-del robot (ciclo de mejora); las políticas finales, del 5 y el 6 de noviembre, se
-eligieron por su viabilidad en simulación y su parecido con el robot.
-
-\section{Fase experimental en el robot físico}
-
-La fase física siguió una progresión de menor a mayor riesgo: pruebas por canal
-del PCA9685; identificación de cada articulación y de sus sensores; marcha
-nominal en lazo abierto con el robot suspendido; identificación del actuador con
-esas caminatas; entrenamiento de políticas con el actuador identificado;
-ejecución de las políticas en el robot suspendido; y, por último, un ciclo de
-mejora que alterna pruebas en el robot, actualización del modelo y
-reentrenamiento. En cada paso, los datos del robot (sensores y cámaras) se usaron
-para detectar diferencias con la simulación antes de avanzar al siguiente.
+\begin{table}[htbp]
+\centering
+\small
+\caption[Procedimientos principales de la metodología.]{Procedimientos principales de la metodología. Fuente: elaboración propia a partir de los protocolos de \texttt{Documentacion/} y \texttt{Experimentos/}.}
+\label{tab:procedimientos}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.7\textwidth}}
+\toprule
+Aspecto & Procedimiento \\
+\midrule
+Trazabilidad & Repositorio Git; cada ensayo registra fecha, configuración, versión del código y huellas SHA-256 de sus archivos. Los ensayos inválidos se conservan aparte, con su causa. \\
+Modelo & Cinemática, jacobianos y dinámica nominal, verificados con pruebas automatizadas; descripciones URDF/SDF (Gazebo) y MJCF (MuJoCo) generadas desde perfiles comunes. \\
+Caracterización física & Sin energizar el robot: inventario, inspección, tres repeticiones de cada medida y repetición si la dispersión supera dos veces la resolución del instrumento. Después, posición base, topes, sentido de cada servo y actuador (capítulo~\ref{cap:plataforma-fisica}). \\
+Marchas nominales & Trayectorias de los pies convertidas en ángulos con la cinemática inversa. Gateo: 24 referencias por ciclo, paso de 18~mm y elevación de 14~mm; paso: 32 referencias, 16 y 8~mm. \\
+Contacto y estabilidad & Sensores de contacto e IMU simulados a 100~Hz; un contacto se da por perdido si la pérdida dura 0,12~s; margen estático nominal calculado con los pies apoyados. \\
+Seguridad & Supervisor que ordena \texttt{stand} ante altura, inclinación, contacto, margen, datos vencidos, límites o saltos, comprobado con nueve escenarios provocados. En el robot, topes y límite de cambio del firmware. \\
+Comparación en el robot & Repeticiones de 3~min por condición, en orden alternado, con comprobación de salud tras cada caminata; reemplazó la comparación prevista sobre el suelo (cinco ensayos de 20 ciclos por condición). \\
+Fase física & De menor a mayor riesgo: canales del PCA9685, articulaciones y sensores, marcha nominal en lazo abierto, identificación del actuador, entrenamiento con ese actuador, políticas en el robot y ciclo de mejora. \\
+\bottomrule
+\end{tabular}
+\end{table}

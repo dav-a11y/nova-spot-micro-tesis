@@ -54,32 +54,24 @@ y &= \cos(a)s_il_c-\sin(a)z_p,\label{eq:nova-fky}\\
 z &= \sin(a)s_il_c+\cos(a)z_p.\label{eq:nova-fkz}
 \end{align}
 
-Estas expresiones se implementaron en \texttt{forward\_leg}. Para la postura
-nominal $[q_c;\,q_f;\,q_t]=[0{,}10;\,0{,}42;\,-0{,}84]$ rad, con las longitudes ilustrativas
-$[l_c;\,l_f;\,l_t]=[0{,}090;\,0{,}105;\,0{,}132]$ m, la pata delantera izquierda produjo
+Estas expresiones se implementaron en \texttt{forward\_leg}. Se usaron tres juegos de
+longitudes, cada uno en un modelo (Tabla~\ref{tab:longitudes-modelos}).
 
-\begin{equation}
-{}^{H_{FL}}\mathbf p_{FL}=
-\begin{bmatrix}0{,}0110095&0{,}1111545&-0{,}2063360\end{bmatrix}^{\mathsf T}\text{ m}.
-\label{eq:nova-fk-example}
-\end{equation}
-
-
-La postura nominal de este ejemplo es la posición neutral usada para construir las
-trayectorias cartesianas nominales.
-
-Las longitudes de este ejemplo solo sirven para comprobar las ecuaciones a mano. En el
-trabajo se usaron tres juegos de medidas, cada uno en un modelo distinto:
-\begin{itemize}
-    \item el generador de marchas de ROS~2 y el URDF de Gazebo usan las medidas de
-    referencia del Spot Micro: coxa de 38,1~mm, fémur de 107,95~mm y tibia de 135,89~mm
-    (\path{kinematics.py}, \path{nova_sm3.urdf.xacro});
-    \item el modelo MuJoCo de referencia NovaSM3, usado hasta el 19 de octubre, tiene
-    las mismas coxa y fémur, y 153,89~mm de tibia hasta la punta del pie;
-    \item el modelo MuJoCo del robot real (\path{nova_sm3_real.xml}), usado en el
-    entrenamiento PPO desde el 20 de octubre, toma las medidas del robot: 35, 108 y
-    155~mm (Tabla~\ref{tab:geometria-real}).
-\end{itemize}
+\begin{table}[htbp]
+\centering
+\small
+\caption[Longitudes de la pata en cada modelo.]{Longitudes de la pata en cada modelo (mm). Fuente: \texttt{kinematics.py}, \texttt{nova\_sm3.urdf.xacro}, \texttt{nova\_sm3.xml} y \texttt{nova\_sm3\_real.xml}.}
+\label{tab:longitudes-modelos}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.46\textwidth}rrr}
+\toprule
+Modelo & Coxa & Fémur & Tibia \\
+\midrule
+Generador de marchas de ROS~2 y URDF de Gazebo (medidas de referencia del Spot Micro) & 38,1 & 107,95 & 135,89 \\
+MuJoCo de referencia NovaSM3 (hasta el 19 de octubre; tibia hasta la punta del pie) & 38,1 & 107,95 & 153,89 \\
+MuJoCo del robot real, entrenamiento PPO desde el 20 de octubre & 35 & 108 & 155 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Cinemática inversa y dominio}
 
@@ -172,20 +164,8 @@ El modelo de base flotante se escribió como
 \label{eq:nova-dynamics}
 \end{equation}
 
-La matriz $\mathbf S$ seleccionó las doce articulaciones actuadas. La matriz de
-masa y el vector gravitacional se obtuvieron a partir de energía cinética y
-potencial:
-
-\begin{align}
-K&=\frac12\sum_k\left[m_k\mathbf v_{C_k}^{\mathsf T}\mathbf v_{C_k}+
-\boldsymbol\omega_k^{\mathsf T}\mathbf R_k\mathbf I_k
-\mathbf R_k^{\mathsf T}\boldsymbol\omega_k\right],\\
-U&=\sum_km_kgz_{C_k},\\
-M_{ab}&=\frac{\partial^2K}{\partial\dot q_a\partial\dot q_b},&
-g_a&=\frac{\partial U}{\partial q_a}.
-\end{align}
-
-Para una pata se implementó la dinámica inversa
+La matriz $\mathbf S$ selecciona las doce articulaciones actuadas; la matriz de masa y el vector
+gravitacional se obtienen de las energías cinética y potencial del robot. Para una pata se implementó la dinámica inversa
 
 \begin{equation}
 \boldsymbol\tau_i=\mathbf M_i\ddot{\mathbf q}_i+
@@ -194,50 +174,25 @@ Para una pata se implementó la dinámica inversa
 \label{eq:nova-inverse-dynamics}
 \end{equation}
 
-En el ejemplo nominal, los autovalores de $\mathbf M_i$ fueron
-$(0{,}00226642;\,0{,}00758520;\,0{,}00910534)$ kg m$^2$, todos positivos. Las pruebas
-automatizadas comprobaron simetría, definición positiva, términos de Coriolis
-nulos a velocidad cero y pares finitos. Estos resultados verificaron
-propiedades internas del modelo, no la exactitud de los pares físicos.
+Las pruebas automatizadas comprobaron que la matriz de masa es simétrica y definida positiva, que
+los términos de Coriolis se anulan a velocidad cero y que los pares son finitos: propiedades del
+modelo, no la exactitud de los pares físicos.
 
 \section{Actuador, contacto y estabilidad}
 
-La ficha suministrada para los doce servos MG996R (el proveedor los designa
-«MG996R-360», pero son servos de posición con recorrido de $180^\circ$, los mismos del
-resto del documento) declara 9,4~kgf$\cdot$cm y 0,19~s/60 grados a 4,8~V, y
-11~kgf$\cdot$cm y 0,15~s/60 grados a 6,0~V. El modelo
-interpola entre esos dos puntos mediante una envolvente nominal lineal de
-par--velocidad:
+Según la ficha de los servos MG996R, dan 9,4~kgf$\cdot$cm y 0,19~s/$60^\circ$ a 4,8~V, y
+11~kgf$\cdot$cm y 0,15~s/$60^\circ$ a 6,0~V. El modelo interpola entre esos puntos con una
+envolvente lineal de par y velocidad:
 \begin{equation}
 |\tau_{\max}(\omega,V)|=\tau_{\mathrm{stall}}(V)
 \max\left(0;\,1-\frac{|\omega|}{\omega_0(V)}\right).
 \label{eq:nova-actuator}
 \end{equation}
 
-El par de bloqueo de catálogo no se interpretó como par continuo seguro. La
-misma ficha contradice el rango angular al anunciar 360 grados y describir un
-giro de 60 grados, y no publica corriente. Por ello no se cambió el modelo a rotación continua y los límites eléctricos se tomaron como provisionales. Una caracterización completa requeriría medir en cada servo el centro, los extremos, el sentido, la corriente, la velocidad, la temperatura y la respuesta bajo carga.
-
-Las velocidades de las referencias nominales se obtuvieron por diferencias
-finitas hacia adelante entre muestras consecutivas, incluido el cierre del
-ciclo. La Figura~\ref{fig:velocidades-articulares} muestra máximos de
-0,944520~rad/s para gateo (4,32~s/ciclo) y 0,372327~rad/s para paso
-(5,76~s/ciclo), ambos por debajo del límite provisional del URDF
-(6,981~rad/s). Es una verificación de las referencias discretas, no una
-caracterización del servo bajo carga. Estos valores corresponden a la postura nominal con la coxa en
-0,10~rad; con la coxa en 0~rad, la postura que usó la criba de velocidades del
-capítulo de resultados, los máximos son 1,017 y 0,406~rad/s.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\textwidth]{Resultados/velocidades_articulares.png}
-\caption[Envolventes de velocidad de coxa, fémur y tibia, y máximo entre las
-doce articulaciones, para las referencias nominales de gateo y paso. La línea
-discontinua indica el límite provisional del URDF.]{Envolventes de velocidad de coxa, fémur y tibia, y máximo entre las
-doce articulaciones, para las referencias nominales de gateo y paso. La línea
-discontinua indica el límite provisional del URDF. Fuente: elaboración propia con \texttt{Experimentos/generar\_graficas\_cinematica.py}, a partir de las referencias nominales del generador de marchas.}
-\label{fig:velocidades-articulares}
-\end{figure}
+El par de bloqueo del catálogo no se tomó como par continuo seguro, y los límites eléctricos se
+consideraron provisionales porque la ficha no publica la corriente. Las velocidades de las
+referencias nominales no superan 0,95~rad/s en el gateo y 0,37~rad/s en el paso, muy por debajo
+del límite del URDF (6,98~rad/s).
 
 Para el contacto unilateral se emplearon las condiciones
 

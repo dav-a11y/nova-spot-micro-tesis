@@ -113,177 +113,145 @@ octubre (capítulo~\ref{cap:ppo-fisico}).
 
 \section{Firmware de la interfaz de E/S}
 
-El firmware del Arduino Uno (\path{movimiento_suspendido_11_servos.ino}) ofrece estos
-modos de operación relevantes:
-\begin{itemize}
-    \item \textbf{Reposo con telemetría}: arranca con las salidas apagadas y
-    transmite cada 100~ms una trama \texttt{DATA} con el estado de los servos y
-    las dieciséis entradas del multiplexor analógico.
-    \item \textbf{Caminata en lazo abierto} (orden \texttt{b}): ejecuta el gateo
-    nominal en la propia interfaz. Fue la primera marcha física y la referencia para
-    identificar el actuador.
-    \item \textbf{Transmisión continua} (orden \texttt{@}): el PC envía en cada
-    paso una línea con los doce ángulos y la interfaz responde con todas las
-    lecturas de sensores. Es el modo de las marchas nominales y de las políticas
-    PPO desde el PC.
-    \item \textbf{Transmisión con coxas} (orden \texttt{+}): igual que la anterior,
-    pero las coxas también siguen órdenes, con una corrección de su caída por el peso.
-    Se usa para el galope y el pace, y para ajustar coxas en vivo.
-    \item \textbf{Revisión de sensores} (órdenes \texttt{\$} y \texttt{\^{}}): transmite
-    los dieciséis canales del multiplexor y dieciséis encoders, y explora el bus I$^2$C.
-\end{itemize}
-El firmware incluye además código para una IMU BNO055 en la dirección 0x28, cuyos
-campos se añaden a la respuesta. El robot no tiene una IMU instalada, por lo que esos campos llegan con el valor $-1$.
-Como protecciones, el firmware recorta cada orden a los topes de su canal,
-limita el cambio de cada articulación a $3^\circ$ por línea, apaga todas las
-salidas con la orden \texttt{x} y usa un tiempo máximo en el bus I$^2$C para no
-quedar bloqueado si una línea se queda fija. El bit de respuesta a la dirección
-común del PCA9685 se desactivó, porque coincidía con la dirección 0x70 del
-primer multiplexor I$^2$C. Además, un servicio del sistema del PC de control envía
-\texttt{x} al apagarse el equipo, para no dejar servos activos.
+El firmware del Arduino Uno (\path{movimiento_suspendido_11_servos.ino}) recibe órdenes de una
+letra desde el PC (Tabla~\ref{tab:modos-firmware}). Como protecciones, recorta cada orden a los
+topes de su canal, limita el cambio de cada articulación a $3^\circ$ por orden, apaga todas las
+salidas con la orden \texttt{x} y no queda bloqueado si el bus I$^2$C deja de responder. Además,
+el PC envía \texttt{x} al apagarse, para no dejar servos activos.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Modos de operación del firmware de la interfaz de E/S.]{Modos de operación del firmware de la interfaz de E/S. Fuente: \texttt{movimiento\_suspendido\_11\_servos.ino}.}
+\label{tab:modos-firmware}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.1\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.53\textwidth}}
+\toprule
+Orden & Modo & Uso \\
+\midrule
+--- & Reposo con telemetría & Arranca con las salidas apagadas y envía cada 100~ms el estado de los servos y de las 16 entradas analógicas. \\
+\texttt{b} & Caminata en lazo abierto & Gateo nominal ejecutado por el propio Arduino; fue la primera marcha física y sirvió para identificar el actuador. \\
+\texttt{@} & Transmisión continua & El PC envía los doce ángulos en cada paso y el Arduino responde con todas las lecturas; es el modo de las marchas y de las políticas PPO. \\
+\texttt{+} & Transmisión con coxas & Igual, pero las coxas también siguen órdenes; se usa en el galope y el pace. \\
+\texttt{\$}, \texttt{\^{}} & Revisión de sensores & Envía todos los canales analógicos y los encoders, y explora el bus I$^2$C. \\
+\texttt{x} & Apagado & Apaga las salidas de los doce servos. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Bucle de control}
 \label{sec:bucle-control}
 
-El programa de control (\path{ejecutar_politica_robot.py}) repite cada 30~ms: cálculo de la
-fase y de la referencia nominal; lectura de los sensores de la respuesta
-anterior; construcción de la observación; evaluación de la política (si la hay);
-saturaciones; conversión a grados de servo; envío; y registro en un archivo CSV
-con la hora, la fase, las órdenes, la referencia nominal, todas las lecturas y la
-corrección aplicada. El periodo real medido es de 33~ms. Cada caminata guarda
-también su configuración completa (marcha, amplitudes, apertura, política y
-calibración) para poder reproducirla. Desde el 11 de noviembre el programa detiene la
-caminata si el robot no se mueve aunque la orden cambie
-(sección~\ref{sec:control-realimentacion}).
+El programa de control (\path{ejecutar_politica_robot.py}) corre en el PC y repite cada 30~ms
+los pasos de la Figura~\ref{fig:bucle-control}; el periodo medido es de 33~ms. Cada caminata
+guarda un archivo CSV con todas las órdenes, lecturas y correcciones, y su configuración
+completa, para poder reproducirla.
 
-La temporización resultó crítica: con el PC cargado por el análisis de video y
-los entrenamientos, una caminata llegó a tener 714 pasos con más de 40~ms de
-retraso y el seguimiento de los fémures empeoró de forma aparente. Desde el 21
-de octubre el bucle de control se ejecuta en dos núcleos reservados, la red
-neuronal en un solo hilo y todo lo demás en los núcleos restantes con
-prioridad mínima; con el PC entrenando a la vez, el número de pasos tardíos
-quedó en cero.
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  b/.style={rectangle,draw,rounded corners,fill=blue!10,text width=2.6cm,minimum height=1.3cm,align=center,font=\small},
+  r/.style={rectangle,draw,rounded corners,fill=orange!18,text width=2.6cm,minimum height=1.3cm,align=center,font=\small},
+  s/.style={rectangle,draw,rounded corners,fill=green!12,text width=2.6cm,minimum height=1.3cm,align=center,font=\small},
+  a/.style={-latex,semithick}]
+\node[b] (f1) at (0,0) {1. Calcular la fase y la marcha nominal};
+\node[b] (f2) at (3.4,0) {2. Leer los sensores (respuesta del paso anterior)};
+\node[r] (f3) at (6.8,0) {3. Armar la observación y evaluar la política};
+\node[b] (f4) at (10.2,0) {4. Recortar la corrección y aplicar los topes};
+\node[b] (f5) at (10.2,-2.4) {5. Convertir a grados de servo y enviar al Arduino};
+\node[s] (f6) at (6.8,-2.4) {6. El Arduino mueve los servos y responde con los sensores};
+\node[b] (f7) at (3.4,-2.4) {7. Registrar la línea en el CSV};
+\node[b] (f8) at (0,-2.4) {8. ¿Se mueve el robot? Si no, detener};
+\draw[a] (f1) -- (f2); \draw[a] (f2) -- (f3); \draw[a] (f3) -- (f4); \draw[a] (f4) -- (f5);
+\draw[a] (f5) -- (f6); \draw[a] (f6) -- (f7); \draw[a] (f7) -- (f8);
+\draw[a] (f8.west) -- ++(-0.5,0) |- node[pos=0.25,left,font=\scriptsize,align=right]{esperar al\\siguiente paso\\(30~ms)} (f1.west);
+\end{tikzpicture}}
+\caption[Pasos del bucle de control que se repiten cada 30~ms.]{Pasos del bucle de control que se repiten cada 30~ms en el PC. El paso 3 solo se ejecuta cuando hay una política; sin ella, el robot hace la marcha nominal. Fuente: elaboración propia a partir de \texttt{ejecutar\_politica\_robot.py}.}
+\label{fig:bucle-control}
+\end{figure}
+
+La temporización resultó crítica. Con el PC cargado por el análisis de video y los
+entrenamientos, una caminata llegó a tener 714 pasos con más de 40~ms de retraso. Desde el 21 de
+octubre el bucle corre en dos núcleos reservados del procesador, con lo que el número de pasos
+retrasados quedó en cero aun con el PC entrenando a la vez.
 
 \section{Instrumentación articular}
 
-\subsection{Sensores}
+La Tabla~\ref{tab:sensores-tipos} resume los dos tipos de sensor añadidos; qué sensor mide cada
+articulación está en la Tabla~\ref{tab:sensores-articulaciones}. La escala de cada sensor
+(cuentas por grado) y su retardo se identifican con las propias caminatas, ajustando la relación
+entre la orden y la lectura (\path{identificar_sensores_v6.py}). Una articulación sin una lectura
+que siga su movimiento se trata como no instrumentada, y su posición se estima con la orden
+retrasada. Durante la campaña se revisó el cableado del bus I$^2$C y se reforzó la masa común
+entre los servos y la electrónica (el desplazamiento común de las entradas analógicas bajó de 478
+a 18--40 cuentas).
 
-Cada articulación puede medirse con dos tipos de sensor:
-\begin{itemize}
-    \item \textbf{Potenciómetros} acoplados al eje, leídos por el convertidor de
-    10 bits de la interfaz a través del multiplexor CD74HC4067 (entradas C0 a C15). Su
-    relación con el ángulo es lineal, con un error RMS de 0,4 a $1{,}1^\circ$ y
-    una histéresis de 0,6 a $1{,}5^\circ$.
-    \item \textbf{Encoders magnéticos AS5600} de 12 bits, todos en la dirección
-    0x36, conectados a través de dos multiplexores I$^2$C TCA9548A (0x70 y 0x71).
-\end{itemize}
-Las coxas se miden con los potenciómetros C0 a C3. La cobertura de fémures y
-tibias, con su sensor principal y su respaldo, está en la
-Tabla~\ref{tab:sensores-articulaciones} del capítulo~\ref{cap:ppo-fisico}. El
-potenciómetro C0 de la coxa 1 se usa además como referencia para compensar los
-desplazamientos comunes a todas las entradas analógicas.
-
-\subsection{Calibración}
-
-La escala de cada sensor (cuentas por grado de servo) y su retardo se
-identifican con las propias caminatas: se ajusta, articulación por
-articulación, la relación entre la orden y la lectura con el retardo que mejor la
-explica (\path{identificar_sensores_v6.py}). La escala inicial de los
-potenciómetros era de $\approx2{,}5$ cuentas por grado y se recalibró con la
-postura del 21 de octubre (capítulo~\ref{cap:ppo-fisico}, correcciones de la interfaz
-robot--modelo). Una articulación sin una lectura que siga su movimiento se trata como no instrumentada, y su posición se estima con la orden retrasada.
-
-\subsection{Ajustes de la instrumentación}
-
-La instrumentación se ajustó durante la campaña: se revisó el cableado del bus
-I$^2$C, se reforzó la masa común entre los servos y la electrónica de control (el
-desplazamiento común de las entradas analógicas bajó de 478 a 18--40 cuentas) y se
-recalibró la escala de cada sensor. Para que ningún ajuste se confundiera con el
-comportamiento de una política, cada caminata pasó una comprobación de salud
-(sección~\ref{sec:protocolo-fisico}), y los ensayos que no la superaron se conservan
-documentados.
+\begin{table}[htbp]
+\centering
+\small
+\caption[Sensores articulares añadidos al robot.]{Sensores articulares añadidos al robot. Fuente: identificación con las caminatas (\texttt{identificar\_sensores\_v6.py}).}
+\label{tab:sensores-tipos}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}}
+\toprule
+Sensor & Conexión & Características \\
+\midrule
+Potenciómetro de eje & Multiplexor analógico CD74HC4067 (entradas C0 a C15) y convertidor de 10 bits del Arduino & Relación lineal con el ángulo; error RMS de 0,4 a $1{,}1^\circ$ e histéresis de 0,6 a $1{,}5^\circ$. Mide las coxas (C0 a C3) y la mayoría de fémures y tibias. \\
+Encoder magnético AS5600 & Dos multiplexores I$^2$C TCA9548A (0x70 y 0x71), todos en la dirección 0x36 & 12 bits; respaldo o sensor principal en algunos fémures y tibias. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Identificación del actuador}
 \label{sec:identificacion-actuador}
 
-El modelo del actuador que usa la simulación se identificó con el robot en cuatro
-etapas:
-\begin{enumerate}
-    \item \textbf{Caminatas nominales} (16 de octubre): retardo de $\approx100$~ms
-    y ganancias de 0,88 a 0,98.
-    \item \textbf{Escalones y senoides}: zona muerta de 0,5 a $1^\circ$, retardo
-    de 65 a 85~ms y buen seguimiento hasta 1~Hz.
-    \item \textbf{Barrido de rango} de $\pm40^\circ$ con los sensores: relación
-    lineal, histéresis de 0,6 a $1{,}5^\circ$ y saturación de los fémures 2 y 4
-    por encima de $135^\circ$ y de la tibia 4 por encima de $105^\circ$, que
-    fijaron los topes del firmware de entonces. Con la postura de trabajo del 27 de
-    octubre, que invirtió el sentido de giro de la tibia 4, sus topes se redefinieron
-    en 130--$175^\circ$ (Tabla~\ref{tab:mapa-articulaciones}).
-    \item \textbf{Actualización en cada vuelta del ciclo de mejora}
-    (21 de octubre): retardo de 99~ms en todas las articulaciones medidas,
-    histéresis de 0,6 a $1{,}5^\circ$ y un error que el modelo no explica de
-    $1{,}8^\circ$.
-\end{enumerate}
-La ganancia del actuador se confirmó con la cámara: el fémur mejor visible
-recorrió $1{,}08$ veces el ángulo ordenado.
+El modelo del actuador que usa la simulación se identificó con el robot en cuatro etapas
+(Tabla~\ref{tab:identificacion-actuador}). La cámara confirmó la ganancia: el fémur mejor visible
+recorrió 1,08 veces el ángulo ordenado.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Etapas de la identificación del actuador en el robot.]{Etapas de la identificación del actuador en el robot. Fuente: \texttt{actuadores\_reales\_*.json} y \texttt{actualizar\_modelo\_real.py}.}
+\label{tab:identificacion-actuador}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.3\textwidth}>{\raggedright\arraybackslash}p{0.6\textwidth}}
+\toprule
+Etapa & Resultado \\
+\midrule
+Caminatas nominales (16/10) & Retardo de $\approx100$~ms y ganancias de 0,88 a 0,98. \\
+Escalones y senoides & Zona muerta de 0,5 a $1^\circ$, retardo de 65 a 85~ms y buen seguimiento hasta 1~Hz. \\
+Barrido de rango de $\pm40^\circ$ & Relación lineal e histéresis de 0,6 a $1{,}5^\circ$; las saturaciones medidas fijaron los topes del firmware (los de la tibia 4 se redefinieron en 130--$175^\circ$ con la postura del 27 de octubre). \\
+Ciclo de mejora (21/10) & Retardo de 99~ms en todas las articulaciones medidas y un error que el modelo no explica de $1{,}8^\circ$. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Sistema de cámaras}
 
-\subsection{Configuración}
+Las cámaras dan una medida independiente de los sensores articulares. Se usaron para confirmar el
+movimiento de cada articulación, medir la ganancia real del actuador y comparar la postura del
+robot con la de la simulación. La Tabla~\ref{tab:camaras} resume las dos configuraciones usadas;
+cada fotograma se marca con la hora del equipo que lo captura y, en las cámaras de otros equipos,
+se corrige la diferencia de reloj medida por la red, de modo que cámaras y sensores comparten la
+misma escala de tiempo. Tras cada caminata se analiza el movimiento de cada pata y se identifican
+sus piezas por el color de su cinta (fémur rojo, tibia verde, pie amarillo;
+Figura~\ref{fig:camaras-patas}), y los videos se comprimen en H.264.
 
-El sistema de visión creció de una a cinco cámaras. En la configuración de octubre y
-del 5 de noviembre lo forman:
-\begin{itemize}
-    \item la cámara integrada del PC (vista frontal, 1280$\times$720 a 30~fps);
-    \item una Logitech C170 (lado derecho, 640$\times$480);
-    \item una webcam USB General (lado izquierdo, 1280$\times$720, $\approx$20~fps);
-    \item la cámara de un segundo portátil con Linux (vista trasera), conectado
-    por Ethernet;
-    \item la cámara de un PC con Windows colocada bajo el robot, también por
-    Ethernet.
-\end{itemize}
-Antes se usaron un teléfono y una tableta con DroidCam, que se descartaron
-porque por Wi-Fi no superaban 4 a 15~fps y se desconectaban.
+\begin{table}[htbp]
+\centering
+\small
+\caption[Configuraciones del sistema de cámaras.]{Configuraciones del sistema de cámaras. Fuente: \texttt{Experimentos/camaras/README.md}.}
+\label{tab:camaras}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}}
+\toprule
+Periodo & Cámaras \\
+\midrule
+Octubre y 5 de noviembre & Cinco: la integrada del PC (frontal), una Logitech C170 (derecha), una webcam USB (izquierda), la de un portátil con Linux (trasera) y la de un PC con Windows bajo el robot, estas dos por Ethernet. \\
+Desde el 11 de noviembre & Cuatro, todas por USB al PC de control, grabadas juntas en un solo video en mosaico. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-Desde el 11 de noviembre se usan cuatro cámaras conectadas por USB al PC de control,
-sin equipos remotos: la integrada del PC (HP), una USB2.0 Camera, la webcam General y
-la Logitech C170. Se graban juntas en un solo video en mosaico con
-\path{caminata_con_camaras.sh}, que lanza la caminata y la grabación a la vez.
-
-\subsection{Sincronización}
-
-Cada fotograma se marca con la hora del reloj del equipo que lo captura. Las
-cámaras remotas graban en su propio disco y el video se trae al terminar la
-caminata; al empezar, se mide la diferencia entre su reloj y el del PC de
-control por SSH, quedándose con la medida de menor tiempo de ida y vuelta (el
-reloj del PC con Windows iba $\approx0{,}5$~s por detrás). Así todas las cámaras
-y los sensores comparten la misma escala de tiempo. El video del PC con Windows
-se comprime en H.264 en origen, porque por la red su MJPEG a 1280$\times$720
-llegaba a solo 7~fps.
-
-\subsection{Análisis}
-
-Tras cada caminata se ejecutan automáticamente tres análisis:
-\begin{itemize}
-    \item \textbf{Movimiento por patas}: una regresión, píxel a píxel, del brillo
-    frente a las órdenes de los fémures identifica qué zona de la imagen
-    corresponde a cada pata, sin marcadores. De ella se obtienen, por ciclo, la
-    correlación con la orden, la amplitud y su estabilidad, y el movimiento que
-    las órdenes no explican (vibración, choques o personas en la escena).
-    \item \textbf{Identificación por colores}: cada pieza lleva una cinta de un
-    color (fémur rojo, tibia verde, pie amarillo y una marca roja en la suela
-    vista desde abajo). Cada mancha se asigna a la pata cuya orden explica mejor
-    su movimiento; una prueba en la que cada pata se mueve sola elimina la
-    ambigüedad propia del gateo, en el que todas las patas hacen el mismo
-    movimiento desfasado.
-    \item \textbf{Compresión} de los videos MJPEG a H.264 ($\approx12$ veces
-    menos espacio), comprobando antes de borrar el original que el número de
-    fotogramas y la hora inicial coinciden.
-\end{itemize}
-La Figura~\ref{fig:camaras-patas} muestra el resultado de la identificación en
-cuatro de las cámaras durante una prueba en la que cada pata se mueve sola.
-
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{Resultados/camaras_identificacion_patas.jpg}
 \caption[Identificación de las piezas de cada pata por color y movimiento en
@@ -298,32 +266,17 @@ ejemplo, la carcasa amarilla o reflejos). Fuente: elaboración propia con el an�
 \label{fig:camaras-patas}
 \end{figure}
 
-Las cámaras sirvieron para tres comprobaciones que los sensores no podían hacer:
-confirmar el movimiento de cada articulación, medir la
-ganancia real del actuador y comparar la postura del robot con la de la
-simulación (capítulo~\ref{cap:ppo-fisico}).
-
 \section{Protocolo de ensayos físicos}
 \label{sec:protocolo-fisico}
 
 Los ensayos siguen el programa \path{protocolo_repetibilidad.py}:
 \begin{enumerate}
-    \item Para cada condición (marcha nominal o política) se hacen varias
-    repeticiones de 3~min (unos 60 ciclos de gateo o 166 de trote), en orden
-    alternado entre rondas.
-    \item Cada caminata se graba con todas las cámaras y sus sensores.
-    \item Tras cada caminata se calcula su diagnóstico (seguimiento, desviación
-    de las coxas, temporización y calidad de cada cámara) y se aplica una
-    comprobación de salud: si la caminata se cortó o algún fémur no siguió su
-    orden ($r<0{,}90$ en gateo y $r<0{,}80$ en trote), el protocolo se detiene y
-    la caminata se marca como inválida. Desde el 21 de octubre se avisa también
-    cuando más del 3~\% de los pasos llegan con retraso.
-    \item Los análisis de video y la compresión se ejecutan en segundo plano
-    mientras el robot hace la siguiente caminata, con pausas de 2~min entre
-    caminatas para que los servos se enfríen.
+    \item cada condición (marcha nominal o política) se repite varias veces, 3~min cada vez, en
+    orden alternado entre rondas y con pausas de 2~min para que los servos se enfríen;
+    \item cada caminata se graba con sus sensores y todas las cámaras;
+    \item tras cada caminata se calcula su diagnóstico y se aplica una comprobación de salud: si
+    la caminata se cortó o algún fémur no siguió su orden ($r<0{,}90$ en gateo y $r<0{,}80$ en
+    trote), se marca como inválida y el protocolo se detiene.
 \end{enumerate}
-Todas las caminatas se catalogan con su fecha, condición, diagnóstico y estado,
-lo que permite reconstruir cualquier resultado a partir de los registros
-originales. Los videos comprimidos se conservan en un disco externo, y los datos de sensores y los análisis, en el PC y en el repositorio. Las comparaciones robot--simulación del 28 de octubre y del 5 de noviembre usaron además
-tomas más cortas, de 60~s
-(sección~\ref{sec:parecido-sim-real}).
+Todas las caminatas se catalogan con su fecha, condición, diagnóstico y estado. Los videos se
+conservan en un disco externo, y los datos y análisis, en el PC y en el repositorio.

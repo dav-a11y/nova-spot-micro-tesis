@@ -1,24 +1,14 @@
 \chapter*{Resumen}
 \addcontentsline{toc}{chapter}{Resumen}
 
-Este documento presenta el desarrollo de un sistema de locomoción para el
-robot cuadrúpedo Nova Spot Micro. Se implementaron modelos cinemáticos y
-dinámicos nominales, una descripción reproducible para Gazebo y MuJoCo, un
-controlador de postura y marchas cartesianas tipo paso y gateo, métricas en
-línea y un supervisor de seguridad. La arquitectura se integró en ROS~2 Humble
-y se verificó mediante pruebas automatizadas y ensayos registrados con
-\textit{rosbag2}.
+Este documento presenta el desarrollo de un sistema de locomoción para el robot cuadrúpedo
+Nova Spot Micro: modelos cinemático y dinámico, su descripción para Gazebo y MuJoCo, un
+controlador de marchas en ROS~2 con supervisor de seguridad y una capa de aprendizaje por
+refuerzo.
 
-La línea base de gateo con temporización corregida reprodujo ciclos de
-4,32~s con diferencias menores al 0,2~\% entre dos ejecuciones. La marcha paso
-completó ensayos independientes en Gazebo y una validación articular en MuJoCo.
-La instrumentación simulada incluyó contacto en los cuatro pies, IMU y margen
-de estabilidad nominal. Un ensayo específico de 24 ciclos distinguió el
-contacto crudo del contacto filtrado: las interrupciones de las patas traseras
-duraron menos de 0,09~s y ninguna superó el criterio de persistencia de
-0,12~s, de modo que el gateo nominal no logró un vuelo trasero sostenido. Al
-aumentar el factor de precarga a 2,0 sí se logró: en dos ensayos de 18 ciclos, los 18 episodios
-traseros superaron 0,12~s.
+En simulación, la línea base de gateo fue repetible (ciclos de 4,32~s, con diferencias menores al
+0,2~\% entre ejecuciones) y la marcha paso se validó en Gazebo y MuJoCo, con contacto en los
+cuatro pies, IMU y margen de estabilidad nominal.
 
 En la fase física, el robot se operó suspendido. Todo el sistema físico se implementó con un PC, que ejecutaba el bucle de control, y un Arduino Uno como interfaz con los servos y los sensores: el Arduino gobernaba los servos mediante un controlador PWM PCA9685 y leía los sensores articulares (potenciómetros y encoders magnéticos). Cada caminata se registró junto con cuatro o cinco cámaras sincronizadas. La migración a un computador embebido se propone como trabajo futuro.
 Con esos datos se identificó el actuador real (retardo de unos 99~ms,
@@ -30,10 +20,7 @@ nominal en dos vueltas completas, y la de trote un 19~\% en una de ellas. Las po
 finales se eligieron después por su viabilidad en simulación y por su parecido con el
 robot: viabilidad del 100~\% en gateo, paso y pace, del 95~\% en carrera y del 60~\% en
 trote y galope (estas tres con un modelo de servos más exigente, ajustado al robot), sin
-caídas; y un parecido de entre el 79,6 y el 90,0~\% entre el movimiento del robot y el simulado en las cinco marchas en que se midió. La
-comparación con cámaras reveló y permitió corregir errores de la interfaz
-robot--modelo, como el sentido invertido de dos articulaciones y una postura
-base distinta de la simulada.
+caídas; y un parecido de entre el 79,6 y el 90,0~\% entre el movimiento del robot y el simulado en las cinco marchas en que se midió. 
 
 Estos resultados se obtuvieron con el robot suspendido: miden el seguimiento de
 las órdenes y la estabilidad de las coxas, no el avance ni la estabilidad sobre
@@ -52,16 +39,13 @@ simulación--realidad.
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 
-This document presents the development of a locomotion system for the Nova
-Spot Micro quadruped robot. Nominal kinematic and dynamic models, reproducible
-Gazebo and MuJoCo descriptions, posture and Cartesian gait controllers, online
-metrics, and a safety supervisor were implemented using ROS~2 Humble. Baseline
-experiments demonstrated repeatable crawl and step trajectories in simulation.
-A 24-cycle experiment separated raw from debounced foot-contact observations.
-Rear-foot interruptions remained below 0.09~s and never met the 0.12~s
-persistence criterion, so the nominal crawl did not achieve sustained rear-foot
-flight; increasing the preload scale to 2.0 did, with all 18 rear-foot episodes above
-0.12~s in two 18-cycle runs.
+This document presents the development of a locomotion system for the Nova Spot Micro
+quadruped robot: kinematic and dynamic models, their Gazebo and MuJoCo descriptions, a ROS~2
+gait controller with a safety supervisor, and a reinforcement learning layer.
+
+In simulation, the crawl baseline was repeatable (4.32~s cycles, with differences below 0.2~\%
+between runs) and the step gait was validated in Gazebo and MuJoCo, with contact on the four
+feet, an IMU and a nominal stability margin.
 
 In the physical phase, the suspended robot was controlled from a PC that sent
 commands over USB to an Arduino Uno, which drove the servos through a PCA9685 PWM

@@ -130,3 +130,125 @@ integrado: el alcance y los productos esperados del anteproyecto con su estado
 correspondencia con la ejecución (capítulo 10), y el cronograma Gantt y el
 presupuesto con su conciliación (capítulo 18). `tesis_overleaf` se conserva sin
 cambios como antecedente; el documento de entrega es este.
+
+## Reproducción, protocolos e integridad
+
+Secciones que estaban en los anexos de la tesis hasta el 17-nov-2026 (se sacaron del documento para acortarlo).
+
+### Protocolos aplicables
+
+Los procedimientos no se transcriben de forma abreviada para evitar dos
+versiones divergentes. Las fuentes versionadas son:
+
+
+- `Documentacion/PROTOCOLO_EXPERIMENTAL_BORRADOR.md`: ensayo, ciclo,
+fallo, intervención, métricas y criterios provisionales;
+- `Documentacion/PROTOCOLO_CARACTERIZACION_FISICA.md`: fotografías,
+geometría, masas y mapa de canales;
+- `Documentacion/PROTOCOLOS_FISICOS/`: puesta en marcha, calibración,
+identificación y progresión de la marcha;
+- `Experimentos/PROTOCOLO_NODO_PRUEBAS_SEGURIDAD.md`: estímulos
+aislados del supervisor;
+- `Experimentos/PROTOCOLO_PERTURBACIONES_GAZEBO.md`: condiciones para
+fricción, empujes, ruido y retardos;
+- `Experimentos/PROTOCOLO_PPO_RESIDUAL.md`: contrato y campaña de la
+capa aprendida;
+- `Experimentos/camaras/protocolo_repetibilidad.py`: ensayos físicos
+con orden alternado, comprobación de salud y análisis tras cada caminata;
+- `Experimentos/camaras/ciclo_mejora.py`: ciclo de prueba en el robot,
+actualización del modelo del actuador y reentrenamiento;
+- `Experimentos/camaras/calibrar_postura_colores.py`: ajuste de la
+postura base del robot a la de la simulación con las cámaras.
+
+
+
+### Comandos mínimos de reproducción
+
+La construcción y las pruebas deterministas se ejecutan desde la raíz:
+
+```bash
+source /opt/ros/humble/setup.bash
+colcon build --packages-select \
+  nova_sm3_description nova_gait_controller
+source install/setup.bash
+python3 -m pytest -q src/nova_gait_controller/test
+```
+
+Los nueve escenarios dinámicos del supervisor se reproducen con:
+
+```bash
+ROS_DOMAIN_ID=93 \
+Experimentos/ejecutar_pruebas_dinamicas_supervisor.sh \
+  /tmp/pruebas_dinamicas_supervisor
+```
+
+La línea base se lanza con `demo.launch.py`; antes de grabar se debe
+comprobar instancia única mediante `ros2 node list | sort | uniq -c` y
+confirmar los suscriptores del grabador en el tópico de órdenes. El análisis se
+realiza con `Experimentos/analizar_gateo_rosbag.py` y
+`Experimentos/analizar_contactos_rosbag.py`. La equivalencia se agrega con
+`Experimentos/comparar_simuladores_equivalentes.py`; en MuJoCo se reinicia
+primero la postura clave (keyframe) `stand`. Las rutas exactas de bolsa,
+configuración y hashes se toman del registro de cada ensayo, nunca de una bolsa
+con marca `ENSAYO_INVALIDO.md`.
+
+### Comandos de la fase física
+
+Entrenamiento de una semilla con el actuador real (ejemplo de gateo, desde
+`Experimentos/entrenamiento_real_20261016`):
+
+```bash
+python -I entrenar_ppo_real.py --completo --aleatorizar \
+  --marcha gateo --femur 15 --tibia 10 --apertura 8 \
+  --timesteps 3000000 --lr 1e-4 --target-kl 0.03 --n-steps 2048 \
+  --actuador actuadores_reales_v5.json --dt 0.03 \
+  --w-avance 10 --w-actitud 30 --w-lateral 20 --w-giro 10 \
+  --w-giro-ciclo 5 --w-suavidad 0.3 --w-coxas 1.0 \
+  --seed 13 --output ppo_v14_gateo
+```
+
+Selección de la mejor copia de una campaña y prueba en el robot (desde
+`Experimentos/camaras`):
+
+```bash
+python -I ../entrenamiento_real_20261016/seleccionar_copias.py \
+  --marcha gateo --carpeta ppo_v14_gateo --semillas 2
+python3 protocolo_repetibilidad.py --sesion <nombre> --repeticiones 3 \
+  --duracion-s 180 --pausa-s 120 \
+  --condicion "gateo_base:gateo::--apertura 8" \
+  --condicion "gateo_ppo:gateo:<política>/policy.zip"
+python3 analizar_repetibilidad.py --sesion <nombre>
+python3 ciclo_mejora.py --vueltas 2
+```
+
+Las figuras de la fase física se regeneran con
+`Documento_TESIS/generar_figuras_ppo_fisico.py`, y las tablas de inventario
+de entrenamientos y ensayos con
+`Documento_TESIS/generar_inventario_resultados.py`. Los videos no se versionan
+por su tamaño; los registros de sensores, diagnósticos, análisis de video y
+catálogos (`grabaciones/catalogo.csv` y `grabaciones/ciclos.csv`) sí.
+
+### Reglas de integridad y repetición
+
+Cada resultado debe conservar fecha, versión, parámetros, marcadores de inicio
+y fin, número de ciclos, criterio de exclusión y SHA-256. El ciclo 1 se mantiene
+como transitorio; la unidad independiente es el ensayo. No se mezclan bolsas
+creadas con cadencias, geometrías o perfiles diferentes. Las tentativas fallidas
+se conservan con su causa y no entran en las estadísticas aceptadas.
+
+El flujo de integración continua en
+`.github/workflows/pruebas-automaticas.yml` compila los dos paquetes,
+ejecuta las pruebas Python y repite los escenarios dinámicos en cada
+`push` y `pull_request`. Esto detecta regresiones del software, pero no reemplaza las campañas dinámicas extensas ni la validación física.
+
+### Lista de transición al prototipo
+
+El orden F0--F4 se conserva en el plan de validación física fechado el 2 de
+septiembre y versionado en el repositorio. La
+secuencia prevista es: ensamble y caracterización sin energía; seguridad
+eléctrica y OE; calibración canal por canal; integración suspendida y luego con
+soporte; instrumentación y contraste del modelo. En la fase de octubre y noviembre se ejecutaron la calibración, la integración suspendida y la instrumentación, y las
+políticas PPO se ejecutaron solo con el robot suspendido, aunque la seguridad eléctrica no se había completado; ese riesgo lo mitigaron los topes por
+articulación, el límite de cambio por paso y la orden de apagado del firmware.
+La integración con soporte y la marcha sobre el suelo requieren completar antes la seguridad eléctrica y la alimentación.
+
