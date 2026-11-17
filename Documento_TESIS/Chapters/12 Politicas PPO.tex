@@ -21,16 +21,16 @@ geometría medida en el robot que usa desde el 20 de octubre.
 \small
 \caption[Entorno de entrenamiento con el actuador real.]{Entorno de entrenamiento con el actuador real. Fuente: \texttt{Experimentos/entrenamiento\_real\_20261016/entrenar\_ppo\_real.py}.}
 \label{tab:entorno-real}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.72\textwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.74\textwidth}}
 \toprule
-Elemento & Definición \\
+Elemento & Cómo es \\
 \midrule
-Simulador & MuJoCo, paso de integración de 2~ms; la política actúa cada 30~ms, como el bucle del robot (33~ms medidos). Masas e inercias del modelo de referencia NovaSM3. \\
-Acción & 12 componentes, una por articulación; las coxas están enmascaradas, así que corrige fémures y tibias. Corrección de $\pm0{,}08$~rad ($\pm4{,}6^\circ$) como máximo, que cambia a lo sumo 0,02~rad por paso; la orden total cambia como máximo $3^\circ$ por paso y se recorta a los topes de cada servo. \\
-Observación & 22 componentes, solo lo que el robot mide sin IMU: ángulo de los ocho fémures y tibias respecto a su postura (con ruido de $1^\circ$ y sesgo de hasta $\pm1^\circ$), fase de la marcha ($\sin$ y $\cos$) y corrección anterior. Las versiones 2 a 5 observaban solo tres articulaciones. \\
-Actuador & Modelo identificado en el robot (sección~\ref{sec:identificacion-actuador}): retardo de 3 pasos ($\approx99$~ms), ganancia por articulación y zona muerta de $\approx0{,}4^\circ$. \\
-Aleatorización & En cada episodio: retardo de 1 a 4 pasos (30 a 120~ms), ganancia de cada servo $\pm5$~\% y sesgo de los sensores $\pm1^\circ$. \\
-Episodio & Termina si la altura sale de $[0{,}12;\,0{,}40]$~m o la inclinación supera 0,6~rad; si no, se trunca a los 6 ciclos (12 en el trote y 27 en el pace). Empieza con una rampa desde la postura de reposo. \\
+Simulador & MuJoCo. La política decide cada 30~ms, igual que el robot. \\
+Qué ordena la política & Una pequeña corrección para cada fémur y cada tibia: como máximo $\pm4{,}6^\circ$ y $1{,}2^\circ$ de cambio por paso. Las coxas no se corrigen. \\
+Qué ve la política & Solo lo que el robot puede medir: el ángulo de los ocho fémures y tibias (con el ruido de los sensores), el momento del ciclo de marcha y la corrección anterior. \\
+Motores & Se comportan como los servos medidos en el robot: responden con unos 99~ms de retraso y no reaccionan a cambios menores de $0{,}4^\circ$. \\
+Variaciones al azar & En cada episodio cambian un poco el retraso de los servos (30 a 120~ms), su fuerza ($\pm5$~\%) y el error de los sensores ($\pm1^\circ$), para que la política no dependa de valores exactos. \\
+Episodio & Dura 6 ciclos de marcha (12 en el trote y 27 en el pace) y termina antes si el robot cae o se inclina demasiado. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -66,21 +66,21 @@ amplía su movimiento con una ganancia propia, la misma en el robot y en la simu
 resultó en la práctica un gateo continuo, y por eso se añadió el pace
 (sección~\ref{sec:eleccion-marchas}).
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\caption[Parámetros de las marchas nominales actuales.]{Parámetros de las marchas nominales actuales. Fuente: \texttt{metadata.json} de las políticas elegidas (\texttt{Experimentos/entrenamiento\_real\_20261016/ppo\_v10\_robot/}).}
-\label{tab:marchas-nominales}
 \small
-\begin{tabular}{lrrrrrr}
+\caption[Parámetros de las marchas.]{Parámetros de las marchas: duración de un ciclo, cuánto oscila el fémur, cuánto se levanta la tibia, cuánto se separan las patas delanteras de las traseras, movimiento de las coxas y peso que tiene avanzar en la recompensa. Fuente: \texttt{metadata.json} de las políticas elegidas (\texttt{ppo\_v10\_robot/}).}
+\label{tab:marchas-nominales}
+\begin{tabular}{lrrrrlr}
 \toprule
-Marcha & Ciclo (s) & Fémur & Tibia & Apertura & Coxa & Peso de avance $w_{\text{av}}$ \\
+Marcha & Ciclo (s) & Fémur & Tibia & Separación & Coxas & Peso del avance \\
 \midrule
-Gateo & 2,64 & $\pm15^\circ$ & $10^\circ$ & $8^\circ$ & --- & 40 \\
-Paso & 2,0 & $\pm15^\circ$ & $10^\circ$ & $8^\circ$ & --- & 20 \\
-Trote & 1,0 & $\pm12^\circ$ & $12^\circ$ & $5^\circ$ & --- & 10 \\
-Carrera & 0,8 & $\pm12^\circ$ & $12^\circ$ & $5^\circ$ & --- & 10 \\
-Galope & 0,8 & $\pm18^\circ$ & $7^\circ$ & $5^\circ$ & $4^\circ$ (traseras) & 30 \\
-Pace & 0,45 & $\pm12^\circ$ & $12^\circ$ & $5^\circ$ & $\pm8^\circ$ (las cuatro) & 10 \\
+Gateo & 2,64 & $\pm15^\circ$ & $10^\circ$ & $8^\circ$ & fijas & 40 \\
+Paso & 2,0 & $\pm15^\circ$ & $10^\circ$ & $8^\circ$ & fijas & 20 \\
+Trote & 1,0 & $\pm12^\circ$ & $12^\circ$ & $5^\circ$ & fijas & 10 \\
+Carrera & 0,8 & $\pm12^\circ$ & $12^\circ$ & $5^\circ$ & fijas & 10 \\
+Galope & 0,8 & $\pm18^\circ$ & $7^\circ$ & $5^\circ$ & traseras, $4^\circ$ & 30 \\
+Pace & 0,45 & $\pm12^\circ$ & $12^\circ$ & $5^\circ$ & las cuatro, $\pm8^\circ$ & 10 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -112,28 +112,24 @@ Se usó PPO de Stable-Baselines3~2.3.2~\cite{raffin2021sb3} sobre PyTorch~2.3.1,
 crítico independientes de dos capas ocultas de 64 neuronas y activación $\tanh$
 (Tabla~\ref{tab:hiperparametros-ppo}).
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\caption[Hiperparámetros de PPO en las campañas con el actuador real (versión 10 en adelante).]{Hiperparámetros de PPO en las campañas con el actuador real (versión 10 en adelante). Fuente: \path{Experimentos/entrenamiento_real_20261016/entrenar_ppo_real.py} y \texttt{metadata.json} de cada campaña.}
-\label{tab:hiperparametros-ppo}
 \small
-\begin{tabular}{lll}
+\caption[Configuración del entrenamiento PPO.]{Configuración del entrenamiento PPO (campañas desde la versión 10). Fuente: \texttt{entrenar\_ppo\_real.py} y \texttt{metadata.json} de cada campaña.}
+\label{tab:hiperparametros-ppo}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}}
 \toprule
-Hiperparámetro & Valor & Significado \\
+Parámetro & Valor & Para qué sirve \\
 \midrule
-Tasa de aprendizaje & $1\cdot10^{-4}$ & paso del optimizador Adam \\
-Pasos por recolección $N$ & 2048 & datos por actualización \\
-Tamaño de minilote & 256 & muestras por paso de gradiente \\
-Épocas por actualización $K$ & 10 & pasadas sobre cada recolección \\
-Factor de descuento $\gamma$ & 0,99 & horizonte de $\approx$100 pasos (3~s) \\
-Parámetro GAE $\lambda$ & 0,95 & compromiso sesgo--varianza \\
-Recorte $\epsilon$ & 0,2 & cambio máximo de la razón $\rho_t$ \\
-Coeficiente del crítico $c_1$ & 0,5 & peso del error de valor \\
-Coeficiente de entropía $c_2$ & 0 & sin bonificación de exploración \\
-Norma máxima del gradiente & 0,5 & recorte del gradiente \\
-KL objetivo & 0,03 & corta las épocas si la política cambia mucho \\
-Copias intermedias & cada $10^5$ pasos & para la selección; más densas en campañas cortas \\
-Evaluación final & semillas 801--805 & 5 episodios deterministas \\
+Tasa de aprendizaje & $1\cdot10^{-4}$ & Cuánto cambia la red en cada actualización. \\
+Pasos por recolección ($N$) & 2048 & Datos que se recogen antes de actualizar. \\
+Pasadas por recolección ($K$) & 10 & Veces que se reutilizan esos datos. \\
+Tamaño de minilote & 256 & Muestras por cada paso de optimización. \\
+Descuento ($\gamma$) & 0,99 & Cuánto mira al futuro: unos 3~s. \\
+GAE ($\lambda$) & 0,95 & Equilibrio al estimar la ventaja. \\
+Recorte ($\epsilon$) & 0,2 & Cambio máximo de probabilidad: 20~\%. \\
+Límite de divergencia KL & 0,03 & Detiene la actualización si la red cambia demasiado. \\
+Copias guardadas & cada $10^5$ pasos & Para elegir después la mejor. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -155,17 +151,17 @@ de su carpeta.
 \label{tab:campanas-resumen}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}}
 \toprule
-Versiones (fechas) & Qué cambió & Políticas elegidas \\
+Versiones (fechas) & Qué cambió & Políticas elegidas (semilla) \\
 \midrule
-v2--v6 (16--19/10) & Primer entorno con el actuador real; observación de 3 y luego de 8 articulaciones. & Gateo v4 semilla 37, primera ejecutada en el robot. \\
-v10--v12 (19--20/10) & Aleatorización del actuador; términos de suavidad y de coxas; geometría real. & Gateo v10 s.~11 y v12 s.~41; paso v10 s.~71. \\
-v13--v15 (20--21/10) & Primer trote; postura abierta. & Gateo v14 s.~43; trote v15 s.~307. \\
+v2--v6 (16--19/10) & Primer entorno con el actuador real; observación de 3 y luego de 8 articulaciones. & Gateo v4 (37), la primera probada en el robot. \\
+v10--v12 (19--20/10) & Aleatorización del actuador; términos de suavidad y de coxas; geometría real. & Gateo v10 (semilla 11) y v12 (41); paso v10 (71). \\
+v13--v15 (20--21/10) & Primer trote; postura abierta. & Gateo v14 (43); trote v15 (307). \\
 Ciclo 1 y 2 (21/10) & Reentrenamiento con el actuador medido en el robot en cada vuelta\textsuperscript{a}. & Gateo, semilla 401. \\
-v16--v17 (22--26/10) & El paso, retomado con el actuador medido. & Paso v16 s.~563. \\
-v18--v28 (27--28/10) & Carrera y galope nuevos; ganancias de tibia; elección por viabilidad. & Paso v24 s.~4109; gateo v27 s.~7013; galope v28 s.~8417. \\
+v16--v17 (22--26/10) & El paso, retomado con el actuador medido. & Paso v16 (563). \\
+v18--v28 (27--28/10) & Carrera y galope nuevos; ganancias de tibia; elección por viabilidad. & Paso v24 (4109); gateo v27 (7013); galope v28 (8417). \\
 v29--v31, v33 & Solo para medir la convergencia; políticas no usadas. & --- \\
-v32 (5/11) & Modelo de servos ajustado a cada marcha. & Trote s.~9209; carrera s.~9301; galope s.~9407. \\
-v34 (6/11) & Pace, desde cero y continuando el trote. & Pace s.~9517. \\
+v32 (5/11) & Modelo de servos ajustado a cada marcha. & Trote (9209), carrera (9301) y galope (9407). \\
+v34 (6/11) & Pace, desde cero y continuando el trote. & Pace (9517). \\
 \bottomrule
 \multicolumn{3}{p{0.94\textwidth}}{\footnotesize \textsuperscript{a} Se lanzaron con cuatro semillas, pero al continuar una política guardada la biblioteca restaura la semilla almacenada en ella, así que cada vuelta equivale a una sola ejecución. Se corrigió el 22 de octubre.}
 \end{tabular}
@@ -230,20 +226,20 @@ el gateo y el paso convergen antes de 1~M de pasos, la carrera hacia 1,2~M y el 
 \label{fig:convergencia-resumen}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\caption[Punto de convergencia de la recompensa y evolución de la recompensa, el castigo y el ruido por episodio (desviación típica del primer y del último 10~\% de los episodios; recompensa y castigo inicial: primer 1~\%).]{Punto de convergencia de la recompensa y evolución de la recompensa, el castigo y el ruido por episodio (desviación típica del primer y del último 10~\% de los episodios; recompensa y castigo inicial: primer 1~\%). Fuente: \texttt{graficas\_convergencia.py} sobre \texttt{terminos.csv} y \texttt{progress.csv} de la campaña v31.}
-\label{tab:convergencia-marchas}
 \small
-\begin{tabular}{lrrrrr}
+\caption[Punto de convergencia de cada marcha.]{Punto de convergencia de cada marcha (campaña v31): pasos de entrenamiento hasta que la recompensa deja de mejorar, y cómo cambian la recompensa y su dispersión entre el inicio y el final. Fuente: \texttt{graficas\_convergencia.py} sobre \texttt{terminos.csv} de la campaña v31.}
+\label{tab:convergencia-marchas}
+\begin{tabular}{lrrr}
 \toprule
-Marcha & Pasos (M) & Épocas & Recompensa & Castigo & Ruido \\
+Marcha & Se estabiliza en & Recompensa: inicio $\to$ final & Dispersión: inicio $\to$ final \\
 \midrule
-Gateo & 0,89 & 4353 & $-1438 \to -103$ & $2028 \to 688$ & $242 \to 16$ \\
-Paso & 0,95 & 4641 & $-1214 \to -127$ & $1663 \to 572$ & $182 \to 18$ \\
-Carrera & 1,23 & 5989 & $-1740 \to -215$ & $2103 \to 574$ & $365 \to 14$ \\
-Trote & 2,06 & 10\,030 & $-1750 \to -439$ & $2186 \to 874$ & $321 \to 16$ \\
-Galope & no converge & --- & $-4699 \to -742$ & $5072 \to 1104$ & $1281 \to 281$ \\
+Gateo & 0,89~M de pasos & $-1438 \to -103$ & $242 \to 16$ \\
+Paso & 0,95~M & $-1214 \to -127$ & $182 \to 18$ \\
+Carrera & 1,23~M & $-1740 \to -215$ & $365 \to 14$ \\
+Trote & 2,06~M & $-1750 \to -439$ & $321 \to 16$ \\
+Galope & no se estabiliza & $-4699 \to -742$ & $1281 \to 281$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -292,23 +288,21 @@ tres potenciómetros mientras la orden cambia. Aplicado a las 193 caminatas grab
 criterio no habría detenido ninguna de las 188 en que el robot se movió y sí las 5 en que no se
 movió o que ya se habían descartado (informe \path{VALIDACION_VIGILANCIA_MOVIMIENTO.md}).
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\caption[Fuentes de realimentación de fémures y tibias, revisión del 28 de octubre de 2026.]{Fuentes de realimentación de fémures y tibias, revisión del 28 de octubre de 2026. Numeración de las articulaciones como en la Tabla~\ref{tab:mapa-articulaciones}. Fuente: \texttt{sensores\_robot.json} de \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
-\label{tab:sensores-articulaciones}
 \small
+\caption[Sensor que mide cada fémur y cada tibia.]{Sensor que mide cada fémur y cada tibia (revisión del 28 de octubre). Numeración como en la Tabla~\ref{tab:mapa-articulaciones}. Fuente: \texttt{sensores\_robot.json}.}
+\label{tab:sensores-articulaciones}
 \begin{tabular}{lll}
 \toprule
-Articulación & Principal & Respaldo \\
+Articulación & Sensor principal & Sensor de respaldo \\
 \midrule
-Fémur 1 & potenciómetro C8 & encoder ENC\_F1 \\
-Fémur 2 & potenciómetro C5 & encoder en 0x70/4 \\
-Fémur 3 & potenciómetro C9 & --- \\
-Fémur 4 & potenciómetro C6 & encoder ENC\_F4 \\
-Tibia 1 & orden retrasada & --- \\
-Tibia 2 & encoder ENC\_T2 (0x70/3) & --- \\
-Tibia 3 & orden retrasada & --- \\
-Tibia 4 & potenciómetro C10 & --- \\
+Fémures 1 y 4 & potenciómetro & encoder magnético \\
+Fémur 2 & potenciómetro & encoder magnético \\
+Fémur 3 & potenciómetro & --- \\
+Tibia 2 & encoder magnético & --- \\
+Tibia 4 & potenciómetro & --- \\
+Tibias 1 y 3 & ninguno: se usa la orden & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -329,13 +323,13 @@ entrenamiento podía compensar, porque estaban en la interfaz entre ambos
 Aspecto & Diferencia encontrada & Corrección \\
 \midrule
 Signo de las tibias izquierdas & Montadas en espejo: al pedirles levantar el pie lo bajaban. & Se invirtió su signo (21/10). \\
-Postura base & En reposo, la simulación tenía las rodillas $\approx48^\circ$ más dobladas que el robot. & Ajuste automático con las cámaras: fémures a menos de $2^\circ$ y tibias a unos $10^\circ$ de la simulación. \\
+Postura base & Las rodillas de la simulación estaban $48^\circ$ más dobladas que las del robot. & Ajuste automático con las cámaras hasta quedar a menos de $2^\circ$ (fémures) y $10^\circ$ (tibias). \\
 Topes del firmware & La postura corregida llevaba las tibias 2 y 4 contra sus topes. & El programa respeta los topes y reserva margen para levantar el pie. \\
-Escala de los sensores & 3,2 a 3,7 cuentas por grado en la postura nueva, frente a 2,5. & Recalibración; la cámara confirmó una ganancia del actuador de $\approx1{,}08$. \\
+Escala de los sensores & Cambió con la postura nueva. & Se recalibraron; la cámara confirmó que el servo se movía lo ordenado. \\
 Temporización & Pasos de control retrasados con el PC cargado. & Bucle en núcleos reservados (sección~\ref{sec:bucle-control}). \\
 Postura de trabajo & Nuevas posiciones de apoyo y tibias 2 y 4 invertidas (27/10). & Comparaciones repetidas (sección~\ref{sec:postura27}). \\
 Coxa 2 & Se caía hacia adentro al caminar. & Base de $48^\circ$ a $42^\circ$ (28/10). \\
-Escala de la tibia 2 & Su encoder duplicaba la amplitud. & Escala de $-0{,}59$ a $-1{,}15$ ($r\approx0{,}97$). \\
+Escala de la tibia 2 & Su encoder medía el doble del movimiento real. & Escala corregida con tres caminatas. \\
 \bottomrule
 \end{tabular}
 \end{table}

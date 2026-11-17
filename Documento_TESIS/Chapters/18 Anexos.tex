@@ -5,25 +5,27 @@
 
 \section{Matriz objetivo--evidencia}
 
-La Tabla~\ref{tab:matriz-objetivos-anexo} resume el estado verificable con los cuatro objetivos suministrados el 7 de
-septiembre de 2026, actualizado con la fase física hasta el 11 de noviembre de 2026. «Parcial» indica el producto disponible y la evidencia adicional que se requeriría para completar el objetivo en el prototipo físico apoyado.
+La Tabla~\ref{tab:matriz-objetivos-anexo} resume, para cada objetivo específico, qué se logró
+hasta el 11 de noviembre de 2026 y qué se propone como trabajo futuro.
 
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}}
-\caption[Matriz resumida de objetivos, evidencia y estado.]{Matriz resumida de objetivos, evidencia y estado. Fuente: elaboración propia a partir de los capítulos de resultados y conclusiones.}\label{tab:matriz-objetivos-anexo}\\
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}}
+\caption[Matriz de objetivos: qué se logró y trabajo futuro.]{Matriz de objetivos: qué se logró y qué se propone como trabajo futuro. Fuente: capítulos de resultados y conclusiones.}\label{tab:matriz-objetivos-anexo}\\
 \toprule
-Objetivo & Resultado demostrable & Evidencia principal & Estado y trabajo futuro \\
+Objetivo & Qué se logró & Trabajo futuro \\
 \midrule
 \endfirsthead
 \toprule
-Objetivo & Resultado demostrable & Evidencia principal & Estado y trabajo futuro \\
+Objetivo & Qué se logró & Trabajo futuro \\
 \midrule
 \endhead
-OE1 & Doce articulaciones ejecutadas en el robot suspendido (PC y Arduino Uno), con topes, límite de cambio y realimentación en nueve articulaciones el 28 de octubre. & Capítulo~\ref{cap:plataforma-fisica}, registros de caminatas, firmware y nueve escenarios del supervisor. & Parcial; seguridad eléctrica, alimentación separada y realimentación en todas las articulaciones. \\
-OE2 & Modelo nominal con geometría medida y actuador identificado. & Capítulo~\ref{cap:modelo}, \path{nova_sm3_real.xml} y modelos del actuador. & Cinemática y dinámica desarrolladas; cinemática comprobada en el robot suspendido; dinámica comprobada en simulación. \\
-OE3 & Políticas PPO residuales para seis marchas, con el actuador real; mejora del 15--19~\% en gateo en el robot; viabilidad del 100~\% en gateo, paso y pace, 95~\% en carrera y 60~\% en trote y galope. & Capítulo~\ref{cap:ppo-fisico}, Tablas~\ref{tab:ciclo-mejora} y~\ref{tab:viabilidad} y políticas en \path{ppo_v10_robot/}. & Parcial; efecto sobre la locomoción apoyada sin medir; políticas elegidas sin comparar con la marcha nominal en el robot. \\
-OE4 & Seguimiento articular, repetibilidad y parecido con la simulación medidos en el robot suspendido; margen nominal en simulación. & Diagnósticos por caminata, Tablas~\ref{tab:repetibilidad-fisica} y~\ref{tab:parecido}. & Parcial; margen de estabilidad físico con el robot apoyado e IMU. \\
+OE1 & Las doce articulaciones se mueven con el PC y el Arduino Uno, con topes y sensores en nueve articulaciones (capítulo~\ref{cap:plataforma-fisica}). & Seguridad eléctrica, alimentación separada y sensores en todas las articulaciones. \\
+OE2 & Modelos cinemático y dinámico, con geometría y actuador medidos; la cinemática se comprobó en el robot y la dinámica en simulación (capítulo~\ref{cap:modelo}). & Medir masas, inercias y fricción. \\
+OE3 & Políticas PPO para seis marchas; en el robot redujeron el error del 15 al 19~\% en gateo; en simulación, sin caídas (Tablas~\ref{tab:ciclo-mejora} y~\ref{tab:viabilidad}). & Medir su efecto con el robot apoyado sobre el suelo. \\
+OE4 & Seguimiento, repetibilidad y parecido con la simulación medidos en el robot; margen de estabilidad en simulación (Tablas~\ref{tab:repetibilidad-fisica} y~\ref{tab:parecido}). & Medir el margen de estabilidad en el robot apoyado, con una IMU. \\
 \bottomrule
 \end{longtable}
+}
 
 La versión completa de la matriz, con el criterio de cierre y la ruta de cada archivo, se conserva en
 \path{Documento_TESIS/MATRIZ_OBJETIVO_EVIDENCIA.md}.
@@ -45,39 +47,36 @@ posición de $180^\circ$.
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}}
 \caption[Lista de materiales de la plataforma y estado de cada componente.]{Lista de materiales de la plataforma y estado de cada componente. Fuente: elaboración propia a partir del inventario del laboratorio y de las fichas de los componentes.}\label{tab:lista-materiales}\\
 \toprule
-Componente & Cant. & Función y especificación & Estado \\
+Componente & Cant. & Para qué sirve & Estado \\
 \midrule
 \endfirsthead
 \toprule
-Componente & Cant. & Función y especificación & Estado \\
+Componente & Cant. & Para qué sirve & Estado \\
 \midrule
 \endhead
 \multicolumn{4}{l}{\textit{Control}} \\
-PC con Ubuntu~22.04 & 1 & Bucle de control de 30~ms, política PPO y registro en todos los ensayos & en uso \\
-Arduino Uno (ATmega328P) & 1 & Interfaz de E/S por USB a 115\,200 baudios; firmware \path{movimiento_suspendido_11_servos} & en uso \\
-Raspberry~Pi~4 Model~B & 1 & Computador embebido del esquema futuro; I$^2$C y GPIO a 3,3~V & propuesta \\
-Controlador PWM PCA9685 & 1 & 16 canales, 12 bits, 50~Hz; dirección 0x40 & en uso \\
-\multicolumn{4}{l}{\textit{Actuación}} \\
-Servomotor MG996R & 12 & 4,8--6,6~V; 11~kgf$\cdot$cm a 6~V; 0,15~s/$60^\circ$; 55~g & en uso \\
+PC con Ubuntu & 1 & Ejecuta el control cada 30~ms y la política PPO, y guarda los registros & en uso \\
+Arduino Uno & 1 & Recibe las órdenes del PC por USB, mueve los servos y lee los sensores & en uso \\
+Controlador PWM PCA9685 & 1 & Genera la señal de los 12 servos & en uso \\
+Raspberry~Pi~4 & 1 & Computador a bordo del esquema futuro & propuesta \\
+\multicolumn{4}{l}{\textit{Motores}} \\
+Servomotor MG996R & 12 & Mueve cada articulación (11~kgf$\cdot$cm a 6~V) & en uso \\
 \multicolumn{4}{l}{\textit{Sensores}} \\
-Potenciómetro de eje & 10 & Realimentación de coxas, fémures y tibias 3 y 4 & en uso \\
-Encoder magnético AS5600 & 12 & 12 bits, dirección 0x36 & en uso \\
-Multiplexor I$^2$C TCA9548A & 2 & Direcciones 0x70 y 0x71 para los AS5600 & en uso \\
-Multiplexor analógico CD74HC4067 & 1 & 16 entradas para los potenciómetros & en uso \\
-Convertidor ADS1115 & 1 & 16 bits, I$^2$C 0x48; lectura de los potenciómetros desde el computador embebido & propuesta \\
-IMU BNO055 & 1 & Orientación del cuerpo (I$^2$C 0x28) para los ensayos apoyados; el firmware incluye su lectura & adquirir \\
-Monitor INA228 con derivador & 1 & Tensión, corriente y energía de los servos; dirección configurada distinta de 0x40 & adquirir \\
+Potenciómetro & 10 & Mide el ángulo de coxas, fémures y dos tibias & en uso \\
+Encoder magnético AS5600 & 12 & Mide el ángulo de algunas articulaciones & en uso \\
+Multiplexores (analógico e I$^2$C) & 3 & Permiten leer muchos sensores con pocos pines & en uso \\
+Convertidor ADS1115 & 1 & Leería los potenciómetros desde la Raspberry~Pi & propuesta \\
+IMU BNO055 & 1 & Mediría la inclinación del cuerpo en los ensayos apoyados & adquirir \\
+Monitor de corriente INA228 & 1 & Mediría la corriente y la energía de los servos & adquirir \\
 \multicolumn{4}{l}{\textit{Alimentación y seguridad}} \\
-Fuente de los servos & 1 & 6~V regulada; corriente a dimensionar con el INA228 (orientativo: 20~A o más) & en uso \\
-Fuente del computador embebido & 1 & 5,1~V y 3~A, USB-C & propuesta \\
-Regulador LM2596 & 1 & Reductor para la electrónica auxiliar a 5~V & inventario \\
-Fusible y portafusible & 1 & En la línea de los servos & adquirir \\
-Parada de emergencia & 1 & Seta con contacto que corta la línea de los servos & adquirir \\
-Bornera de masa común & 1 & Punto único de masa para servos y electrónica & adquirir \\
-Conectores con traba & --- & JST-XH o similares para sensores y servos & adquirir \\
-\multicolumn{4}{l}{\textit{Instrumentación de ensayo}} \\
-Cámaras & 4--5 & Octubre y 5-nov: integrada del PC, Logitech C170, webcam General y cámaras de dos portátiles. Desde el 11-nov: integrada del PC, USB2.0 Camera, webcam General y Logitech C170, por USB & en uso \\
-Marcadores ArUco y arnés & --- & Medición de la pose del cuerpo y sujeción en los ensayos apoyados & adquirir \\
+Fuente de los servos & 1 & 6~V regulados & en uso \\
+Fuente de la Raspberry~Pi & 1 & 5,1~V y 3~A & propuesta \\
+Regulador LM2596 & 1 & 5~V para la electrónica auxiliar & inventario \\
+Fusible y parada de emergencia & 1 + 1 & Cortan la alimentación de los servos & adquirir \\
+Bornera de masa común y conectores con traba & --- & Conexiones firmes y una sola referencia de masa & adquirir \\
+\multicolumn{4}{l}{\textit{Ensayos}} \\
+Cámaras & 4--5 & Graban cada caminata sincronizadas con los sensores & en uso \\
+Marcadores y arnés & --- & Medirían la pose del cuerpo y sostendrían el robot en los ensayos apoyados & adquirir \\
 \bottomrule
 \end{longtable}
 

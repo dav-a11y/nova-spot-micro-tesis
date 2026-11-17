@@ -68,16 +68,14 @@ principales.
 \footnotesize
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}}
 \toprule
-Resultado & Capítulo o sección & Carpeta o archivo del repositorio \\
+Resultado & Capítulo o sección & Carpeta del repositorio \\
 \midrule
-Marchas nominales y contacto en simulación & \ref{cap:resultados} & \path{Experimentos/} (informes por campaña) \\
-Supervisor de seguridad & \ref{cap:resultados} & \path{Experimentos/pruebas_dinamicas_supervisor_20260902/} \\
-Modelo del actuador y geometría del robot real & \ref{cap:plataforma-fisica} y~\ref{cap:ppo-fisico} & \path{Experimentos/entrenamiento_real_20261016/actuadores_*.json}, \path{src/nova_sm3_description/mujoco/nova_sm3_real.xml} \\
-Campañas PPO y convergencia & \ref{sec:convergencia-marchas} & \path{Experimentos/entrenamiento_real_20261016/ppo_v*/}, \path{graficas/} \\
-Políticas elegidas y su verificación & \ref{sec:viabilidad-resultados} & \path{Experimentos/entrenamiento_real_20261016/politicas_elegidas_20261105/} y \path{politica_pace_20261106/} \\
-Caminatas en el robot suspendido & \ref{sec:resultados-robot-fisico} & \path{Experimentos/camaras/grabaciones/} e \path{informes/} \\
-Parecido robot--simulación & \ref{sec:parecido-sim-real} & \path{comparacion_sim_real.json} de cada caminata \\
-Firmware de la interfaz de E/S & \ref{cap:plataforma-fisica} & \path{Arduino/movimiento_suspendido_11_servos/} \\
+Marchas y supervisor en simulación & \ref{cap:resultados} & \path{Experimentos/} \\
+Actuador y geometría del robot & \ref{cap:plataforma-fisica} y~\ref{cap:ppo-fisico} & \path{Experimentos/entrenamiento_real_20261016/} \\
+Entrenamiento y convergencia & \ref{cap:ppo-fisico} & \path{Experimentos/entrenamiento_real_20261016/} \\
+Políticas elegidas & \ref{sec:viabilidad-resultados} & \path{politicas_elegidas_20261105/} \\
+Caminatas en el robot & \ref{sec:resultados-robot-fisico} & \path{Experimentos/camaras/grabaciones/} \\
+Firmware del Arduino & \ref{cap:plataforma-fisica} & \path{Arduino/} \\
 \bottomrule
 \end{tabular}
 \end{table}

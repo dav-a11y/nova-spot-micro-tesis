@@ -193,10 +193,10 @@ a 18--40 cuentas).
 \label{tab:sensores-tipos}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}}
 \toprule
-Sensor & Conexión & Características \\
+Sensor & Conexión & Uso y precisión \\
 \midrule
-Potenciómetro de eje & Multiplexor analógico CD74HC4067 (entradas C0 a C15) y convertidor de 10 bits del Arduino & Relación lineal con el ángulo; error RMS de 0,4 a $1{,}1^\circ$ e histéresis de 0,6 a $1{,}5^\circ$. Mide las coxas (C0 a C3) y la mayoría de fémures y tibias. \\
-Encoder magnético AS5600 & Dos multiplexores I$^2$C TCA9548A (0x70 y 0x71), todos en la dirección 0x36 & 12 bits; respaldo o sensor principal en algunos fémures y tibias. \\
+Potenciómetro & Al Arduino, a través de un multiplexor analógico & Error de 0,4 a $1{,}1^\circ$; mide las coxas y la mayoría de fémures y tibias. \\
+Encoder magnético & Al Arduino, a través de dos multiplexores I$^2$C & Respaldo o sensor principal en algunos fémures y tibias. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -215,12 +215,12 @@ recorrió 1,08 veces el ángulo ordenado.
 \label{tab:identificacion-actuador}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.3\textwidth}>{\raggedright\arraybackslash}p{0.6\textwidth}}
 \toprule
-Etapa & Resultado \\
+Prueba & Qué se midió \\
 \midrule
-Caminatas nominales (16/10) & Retardo de $\approx100$~ms y ganancias de 0,88 a 0,98. \\
-Escalones y senoides & Zona muerta de 0,5 a $1^\circ$, retardo de 65 a 85~ms y buen seguimiento hasta 1~Hz. \\
-Barrido de rango de $\pm40^\circ$ & Relación lineal e histéresis de 0,6 a $1{,}5^\circ$; las saturaciones medidas fijaron los topes del firmware (los de la tibia 4 se redefinieron en 130--$175^\circ$ con la postura del 27 de octubre). \\
-Ciclo de mejora (21/10) & Retardo de 99~ms en todas las articulaciones medidas y un error que el modelo no explica de $1{,}8^\circ$. \\
+Caminatas normales (16 oct.) & Retraso de unos 100~ms. \\
+Escalones y ondas & No reacciona a cambios menores de 0,5 a $1^\circ$; sigue bien movimientos de hasta 1~Hz. \\
+Barrido de $\pm40^\circ$ & Respuesta lineal; las saturaciones medidas fijaron los topes de cada servo. \\
+Ciclo de mejora (21 oct.) & Retraso de 99~ms en todas las articulaciones medidas. \\
 \bottomrule
 \end{tabular}
 \end{table}

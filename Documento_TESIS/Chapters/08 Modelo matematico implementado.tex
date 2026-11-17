@@ -231,26 +231,17 @@ implementación y comprobación.
 \centering
 \caption[Trazabilidad resumida del modelo matemático implementado.]{Trazabilidad resumida del modelo matemático implementado. Fuente: elaboración propia a partir del código de \texttt{src/nova\_gait\_controller}.}
 \label{tab:model-traceability}
-\footnotesize
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.3cm}
->{\raggedright\arraybackslash}p{3.8cm}
->{\raggedright\arraybackslash}p{5.2cm}}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}}
 \toprule
-Componente & Implementación & Evidencia de verificación \\
+Parte del modelo & Dónde está & Cómo se comprobó \\
 \midrule
-FK e IK & \texttt{kinematics.py} & Ida y vuelta, dominio, continuidad y
-alcanzabilidad de las marchas \\
-Jacobiano & modelo matemático & Diferencias centrales y potencia
-virtual \\
-Dinámica & modelo matemático & Simetría, autovalores positivos,
-Coriolis y pares finitos \\
-Modelo físico & URDF/SDF y MJCF & Consistencia de geometría, masas, límites,
-nombres y ejes \\
-Contacto y margen & monitores de contacto y estabilidad & Sensores Gazebo,
-pruebas unitarias y bolsas
-de contacto \\
-Marchas & generadores cartesianos de gateo y paso &
-Alcanzabilidad, periodicidad, líneas base y repetición \\
+Cinemática directa e inversa & \texttt{kinematics.py} & Ida y vuelta entre ambas y alcance de las marchas. \\
+Jacobiano & modelo matemático & Comparado con derivadas numéricas. \\
+Dinámica & modelo matemático & Matriz de masa simétrica y positiva. \\
+Robot en los simuladores & URDF/SDF y MJCF & Mismas medidas, masas y límites en ambos. \\
+Contacto y margen & monitores de ROS~2 & Pruebas unitarias y ensayos en Gazebo. \\
+Marchas & generadores de gateo y paso & Alcance, periodicidad y repetición. \\
 \bottomrule
 \end{tabular}
 \end{table}

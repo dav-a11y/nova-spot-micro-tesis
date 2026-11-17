@@ -87,16 +87,16 @@ seguimiento articular.
 \label{tab:fases-plan-ejecucion}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}}
 \toprule
-\textbf{Fase} & \textbf{Resultado esperado} & \textbf{Ejecución} \\
+\textbf{Fase} & \textbf{Qué se esperaba} & \textbf{Qué se hizo} \\
 \midrule
-1. Caracterización & Ficha técnica, parámetros geométricos e inerciales, inventario y riesgos & Geometría medida y aplicada al modelo; masas parciales; inercias no identificadas. \\
-2. Modelado y simulación & Modelo validado y simulación de pie con referencias articulares & Cinemática, jacobianos y dinámica nominal; URDF/SDF con ROS~2 y Gazebo, MJCF en MuJoCo. \\
-3. Electrónica y seguridad & Diagramas, presupuesto energético, calibración y protocolos de encendido y emergencia & Calibración articular y esquema propuesto; fuente, fusible y parada de emergencia por instalar. \\
-4. Marcha nominal & Postura, paso y gateo sin aprendizaje como referencia & Gateo y paso en simulación y en el robot suspendido; trote, carrera, galope y pace añadidos en la fase física. \\
-5. Aprendizaje por refuerzo & MDP, protocolo reproducible y política correctiva validada en simulación & PPO residual con aleatorización de dominio, semillas registradas y actuador identificado (capítulo~\ref{cap:ppo-fisico}). \\
-6. Transferencia & Marcha nominal y corregida ejecutadas con seguridad en el robot & Ejecutadas con el robot suspendido; topes del firmware y apagado de salidas. \\
-7. Validación comparativa & Comparación estadística con y sin capa aprendida & Repetibilidad y ciclo de mejora en suspensión; menos de diez repeticiones por condición. \\
-8. Análisis y documentación & Informe reproducible y documentación técnica & Este documento, repositorio y anexos de reproducción. \\
+1. Caracterización & Medidas, masas e inventario & Geometría medida; masas parciales; inercias sin medir. \\
+2. Modelado y simulación & Modelo validado en simulación & Modelos en Gazebo y MuJoCo. \\
+3. Electrónica y seguridad & Diagramas, energía y protocolos & Calibración y esquema propuesto; fusible y parada de emergencia, como trabajo futuro. \\
+4. Marcha nominal & Postura, paso y gateo & Hechos, y además trote, carrera, galope y pace. \\
+5. Aprendizaje por refuerzo & Política correctiva en simulación & Hecho, con el actuador medido en el robot. \\
+6. Transferencia & Marchas ejecutadas en el robot & Con el robot suspendido. \\
+7. Validación comparativa & Comparación con y sin aprendizaje & En el robot suspendido, con menos repeticiones de las previstas. \\
+8. Documentación & Informe reproducible & Este documento y el repositorio. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -118,14 +118,14 @@ repositorio.
 \toprule
 Aspecto & Procedimiento \\
 \midrule
-Trazabilidad & Repositorio Git; cada ensayo registra fecha, configuración, versión del código y huellas SHA-256 de sus archivos. Los ensayos inválidos se conservan aparte, con su causa. \\
-Modelo & Cinemática, jacobianos y dinámica nominal, verificados con pruebas automatizadas; descripciones URDF/SDF (Gazebo) y MJCF (MuJoCo) generadas desde perfiles comunes. \\
-Caracterización física & Sin energizar el robot: inventario, inspección, tres repeticiones de cada medida y repetición si la dispersión supera dos veces la resolución del instrumento. Después, posición base, topes, sentido de cada servo y actuador (capítulo~\ref{cap:plataforma-fisica}). \\
-Marchas nominales & Trayectorias de los pies convertidas en ángulos con la cinemática inversa. Gateo: 24 referencias por ciclo, paso de 18~mm y elevación de 14~mm; paso: 32 referencias, 16 y 8~mm. \\
-Contacto y estabilidad & Sensores de contacto e IMU simulados a 100~Hz; un contacto se da por perdido si la pérdida dura 0,12~s; margen estático nominal calculado con los pies apoyados. \\
-Seguridad & Supervisor que ordena \texttt{stand} ante altura, inclinación, contacto, margen, datos vencidos, límites o saltos, comprobado con nueve escenarios provocados. En el robot, topes y límite de cambio del firmware. \\
-Comparación en el robot & Repeticiones de 3~min por condición, en orden alternado, con comprobación de salud tras cada caminata; reemplazó la comparación prevista sobre el suelo (cinco ensayos de 20 ciclos por condición). \\
-Fase física & De menor a mayor riesgo: canales del PCA9685, articulaciones y sensores, marcha nominal en lazo abierto, identificación del actuador, entrenamiento con ese actuador, políticas en el robot y ciclo de mejora. \\
+Trazabilidad & Todo en un repositorio Git; cada ensayo guarda su fecha, configuración y versión del código, y los ensayos fallidos se guardan aparte con su causa. \\
+Modelo & Ecuaciones comprobadas con pruebas automáticas; el mismo robot descrito para Gazebo y MuJoCo. \\
+Medidas del robot & Tres repeticiones de cada medida, primero sin energía y luego con los servos. \\
+Marchas & Trayectorias de los pies convertidas en ángulos con la cinemática inversa. \\
+Contacto y estabilidad & Sensores de contacto e IMU simulados; margen de estabilidad calculado con los pies apoyados. \\
+Seguridad & Supervisor probado con nueve fallas provocadas; en el robot, topes y límites del firmware. \\
+Comparación en el robot & Caminatas de 3~min alternando con y sin corrección, revisando cada una. \\
+Fase física & De menor a mayor riesgo: servo por servo, sensores, marcha, actuador, políticas y ciclo de mejora. \\
 \bottomrule
 \end{tabular}
 \end{table}

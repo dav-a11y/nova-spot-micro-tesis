@@ -10,29 +10,27 @@ la evidencia de cada uno. El capítulo presenta primero los de la etapa de simul
 (sección~\ref{sec:resultados-robot-fisico}).
 
 {\small
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}}
-\caption[Resultados principales y alcance de la evidencia.]{Resultados principales y alcance de la evidencia. Fuente: secciones de este capítulo y capítulo~\ref{cap:ppo-fisico}.}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.5\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}}
+\caption[Resultados principales y dónde se obtuvieron.]{Resultados principales y dónde se obtuvieron. Fuente: secciones de este capítulo y capítulo~\ref{cap:ppo-fisico}.}
 \label{tab:sintesis-resultados}\\
 \toprule
-Bloque & Resultado principal & Alcance \\
+Qué se evaluó & Resultado principal & Dónde \\
 \midrule
 \endfirsthead
 \toprule
-Bloque & Resultado principal & Alcance \\
+Qué se evaluó & Resultado principal & Dónde \\
 \midrule
 \endhead
-Gateo nominal & Cinco ensayos, 191 ciclos de régimen; 0,023955 m/ciclo y 0,005545 m/s. & Repetibilidad en Gazebo, no hardware. \\
-Marcha paso & Dos ensayos nominales; cerca de 0,02167 m/ciclo y 5,76 s/ciclo. & Gazebo; MuJoCo cubre cadencia y articulaciones. \\
-Contacto trasero & Precarga 2,0: dos ensayos de 18 ciclos con 18/18 vuelos filtrados por pata trasera. & Candidato confirmado solo en simulación. \\
-Supervisor & Nueve escenarios provocados emitieron motivo, activación y \texttt{stand}. & Integración ROS~2; no corte eléctrico. \\
-PPO residual (modelo nominal) & Cinco semillas y barrido de escala; ninguna escala positiva cumplió el criterio conjunto. & Resultado negativo en simulación; transferencia bloqueada. \\
-Modelo & 52\,111 configuraciones exploradas; postura nominal con $\sigma_{\min}=0{,}038037$ m/rad. Geometría de patas y actuador identificados en el robot; modelo dinámico usado en toda la simulación y el entrenamiento. & Dinámica comprobada en simulación; masas, inercias y fricción sin identificar. \\
-Marchas en el robot & Gateo, paso, trote, carrera y galope nominales ejecutados con el robot suspendido; repeticiones de 3~min con CV entre 2 y 11~\% dentro de la sesión del 20 de octubre. & Robot suspendido; sin medición de avance ni inclinación. \\
-PPO con actuador real & Políticas seleccionadas en el robot con el ciclo de mejora de octubre; gateo $-15$ a $-19$~\% de error frente a la marcha nominal en dos vueltas, trote $-19$~\% en una. & Seguimiento y estabilidad de coxas; locomoción apoyada sin medir. \\
-Viabilidad de las políticas & Gateo, paso y pace: 100~\%; carrera: 95~\%; trote y galope: 60~\% (modelo de servos ajustado); sin caídas. & Solo simulación; copias elegidas con esos mismos episodios (el pace, confirmado en 60). \\
-Parecido robot--simulación & Gateo 90,0~\%, paso 84,5~\%, carrera 83,0~\%, galope 82,1~\%, trote 79,6~\%; forma casi igual, amplitud distinta. & Robot suspendido; una toma de 60~s por marcha, sin la tibia 4. \\
-Convergencia & La recompensa se estabiliza entre 0,89~M (gateo) y 2,06~M de pasos (trote); el galope no converge en 5~M; el pace, en unos 0,96~M de pasos de pace. & Simulación; una semilla por marcha (sección~\ref{sec:convergencia-marchas}). \\
-Pace en el robot & El pace v34 movió el robot el 11 de noviembre y se grabó con 4 cámaras. & Robot suspendido; verificado con 4 cámaras. \\
+Gateo sin corrección & Repetible: 191 ciclos con 0,024~m de avance por ciclo y diferencias menores al 0,2~\% entre ejecuciones. & Simulación \\
+Marcha paso & Ciclos de 5,76~s y 0,022~m de avance por ciclo, sin activar el supervisor. & Simulación \\
+Supervisor de seguridad & Detuvo el robot en los 9 escenarios de falla provocados. & Simulación \\
+Primera política PPO & Empeoró la marcha y se descartó. & Simulación \\
+Modelo del robot & Geometría y actuador medidos en el robot; dinámica usada en todo el entrenamiento. & Robot y simulación \\
+Seis marchas & Ejecutadas por el robot; repeticiones muy parecidas entre sí (variación del 2 al 11~\%). & Robot suspendido \\
+Políticas PPO & Menos error que la marcha sin corrección: del 15 al 19~\% en gateo y del 19~\% en trote. & Robot suspendido \\
+Políticas elegidas & Ninguna se cayó; viables en el 100~\% de los episodios en gateo, paso y pace, 95~\% en carrera y 60~\% en trote y galope. & Simulación \\
+Parecido robot--simulación & Del 79,6 al 90,0~\%: igual forma de movimiento, distinta amplitud. & Robot suspendido \\
+Convergencia & El entrenamiento se estabiliza entre 0,9 y 2,1~M de pasos; el galope no se estabiliza. & Simulación \\
 \bottomrule
 \end{longtable}
 }
@@ -46,24 +44,24 @@ de cada campaña, con sus bolsas de datos, están en la carpeta \path{Experiment
 repositorio.
 
 {\small
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.5\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}}
-\caption[Resultados de la etapa de simulación con ROS~2 (Gazebo y MuJoCo).]{Resultados de la etapa de simulación con ROS~2 (Gazebo y MuJoCo). Fuente: informes de cada campaña en \texttt{Experimentos/}.}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}}
+\caption[Resultados de la etapa de simulación con ROS~2.]{Resultados de la etapa de simulación con ROS~2 (Gazebo y MuJoCo). Fuente: informes de cada campaña en \texttt{Experimentos/}.}
 \label{tab:resultados-simulacion}\\
 \toprule
-Ensayo & Resultado & Lectura \\
+Ensayo & Resultado & Qué significa \\
 \midrule
 \endfirsthead
 \toprule
-Ensayo & Resultado & Lectura \\
+Ensayo & Resultado & Qué significa \\
 \midrule
 \endhead
-Sensibilidad del modelo & Variar las masas $\pm10$~\% cambia el par máximo $\pm9$~\%; la fricción articular $\pm50$~\%, $\pm4{,}7$~\%; el amortiguamiento, menos del 0,7~\%. Par máximo nominal: 0,32~N\,m. & Lo prioritario de medir son las masas. \\
-Línea base de gateo (Gazebo) & Ciclo de 4,32~s tras corregir el temporizador. Cinco ejecuciones, 191 ciclos: 0,023955~m/ciclo (desviación estándar 0,000621) y 0,005545~m/s; alabeo y cabeceo máximos de 2,1 y $4{,}1^\circ$; dos repeticiones independientes difirieron menos del 0,2~\%; ninguna activación del supervisor. & Marcha repetible en simulación (Figura~\ref{fig:gateo-repro}). \\
-Marcha paso (Gazebo y MuJoCo) & Dos ensayos de 21 y 22 ciclos: 5,76~s por ciclo, 0,0217~m/ciclo, sin activaciones. En MuJoCo, error articular RMS de 0,015~rad, pero avance de solo 0,0012~m/ciclo frente a 0,022 en Gazebo. & Misma interfaz en ambos simuladores, distinta dinámica (Figura~\ref{fig:comparacion-gazebo-mujoco}). \\
-Velocidad incrementada (gateo) & A $1{,}25\times$, $1{,}5\times$ y $2\times$: 0,0067, 0,0077 y 0,0103~m/s, sin activaciones, pero la coincidencia de contactos cae de 9,9 a 6,8 y 1,1~\%. & $1{,}25\times$ es el aumento seguro. \\
-Contacto de las patas traseras & Con el gateo nominal, las interrupciones traseras duraron menos de 0,09~s y ninguna superó los 0,12~s exigidos para contar como vuelo. Con el factor de precarga 2,0, los 18 episodios de cada pata trasera lo superaron en dos ensayos de 18 ciclos (Figura~\ref{fig:contacto-persistencia}). & El vuelo trasero requiere otra trayectoria, no el gateo nominal. \\
-Supervisor de seguridad & Nueve escenarios provocados (altura, inclinación, contacto, margen, datos vencidos, límite articular y salto) ordenaron \texttt{stand}; una trayectoria con una articulación inexistente fue rechazada. & Reacción comprobada en simulación, no corte eléctrico. \\
-PPO con el modelo nominal del actuador & Frente a la marcha nominal en Gazebo: $-25{,}8$~\% de avance y $+23{,}7$~\% de cabeceo; la versión reentrenada, $-95{,}9$~\% de avance. Con la corrección a escala cero se reproduce la marcha nominal, y a escala uno el avance cae a 0,0038~m/ciclo. & Resultado negativo: la política se rechazó y se identificó el actuador real. \\
+Sensibilidad del modelo & Cambiar las masas un 10~\% cambia el par de los motores un 9~\%; cambiar la fricción un 50~\%, solo un 4,7~\%, y el amortiguamiento casi nada. & Lo primero que conviene medir son las masas. \\
+Gateo (Gazebo) & 191 ciclos de 4,32~s con 0,024~m de avance por ciclo; dos ejecuciones difirieron menos del 0,2~\% (Figura~\ref{fig:gateo-repro}). & La marcha es repetible. \\
+Paso (Gazebo y MuJoCo) & Mismo ciclo (5,76~s) en ambos simuladores, pero MuJoCo avanzó unas 18 veces menos (Figura~\ref{fig:comparacion-gazebo-mujoco}). & Los simuladores comparten la interfaz, no la dinámica. \\
+Gateo más rápido & Con el ciclo hasta dos veces más rápido no se activó el supervisor, pero las patas se coordinan peor a partir de 1,25 veces. & 1,25 veces es el aumento seguro. \\
+Vuelo de las patas traseras & Con el gateo normal, ninguna pata trasera quedó en el aire más de 0,12~s; aumentando la precarga a 2,0, todas lo lograron (Figura~\ref{fig:contacto-persistencia}). & Se logra con otra trayectoria, no con el gateo normal. \\
+Supervisor & Detuvo el robot en los 9 escenarios provocados y rechazó una orden inválida. & La seguridad funciona en simulación. \\
+Primera política PPO & Redujo el avance un 26~\% y aumentó el cabeceo un 24~\%; reentrenada, el avance cayó un 96~\%. & Se descartó y se midió el actuador real. \\
 \bottomrule
 \end{longtable}
 }
@@ -125,27 +123,20 @@ dentro de una misma sesión (Tabla~\ref{tab:repetibilidad-fisica}). En estas pri
 anteriores a las correcciones de la interfaz del 21 de octubre, el gateo PPO igualó o mejoró
 ligeramente a la marcha nominal y fue más repetible, mientras que el paso PPO quedó por detrás.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\caption[Puntuación media en el robot (grados) y CV entre repeticiones, tres repeticiones por condición.]{Puntuación media en el robot (grados) y CV entre repeticiones, tres repeticiones por condición. Fuente: \texttt{Experimentos/camaras/repetibilidad\_20261019.csv}, \texttt{repetibilidad\_20261020.csv} y \texttt{repetibilidad\_20261020v11.csv}.}
-\label{tab:repetibilidad-fisica}
 \small
+\caption[Error en el robot con y sin la corrección PPO, primeras sesiones.]{Error en el robot con y sin la corrección PPO en las primeras sesiones (puntuación en grados: menor es mejor; tres repeticiones de cada una). Entre paréntesis, cuánto varió entre repeticiones (\%). Políticas: v10 (semillas 11 y 71) y, por la tarde del 20, v11. Fuente: \texttt{Experimentos/camaras/repetibilidad\_2026101*.csv}.}
+\label{tab:repetibilidad-fisica}
 \begin{tabular}{llrrl}
 \toprule
-Sesión & Condición & Puntuación ($^\circ$) & CV (\%) & Política \\
+Día & Marcha & Sin corrección & Con PPO & Resultado de PPO \\
 \midrule
-19/10 & Gateo nominal & 1,04 & 23,2 & --- \\
-19/10 & Gateo PPO & 0,99 & 39,3 & v10 semilla 11 \\
-19/10 & Paso nominal & 0,99 & 30,4 & --- \\
-19/10 & Paso PPO & 1,14 & 29,4 & v10 semilla 71 \\
-\midrule
-20/10 & Gateo nominal & 1,31 & 8,0 & --- \\
-20/10 & Gateo PPO & 1,29 & 3,7 & v10 semilla 11 \\
-20/10 & Paso nominal & 1,55 & 3,9 & --- \\
-20/10 & Paso PPO & 1,76 & 10,7 & v10 semilla 71 \\
-\midrule
-20/10 tarde & Paso nominal & 1,59 & 2,4 & --- \\
-20/10 tarde & Paso PPO & 1,69 & 3,5 & v11 semilla 71 \\
+19 oct. & Gateo & 1,04 (23) & 0,99 (39) & algo mejor \\
+19 oct. & Paso & 0,99 (30) & 1,14 (29) & peor \\
+20 oct. & Gateo & 1,31 (8) & 1,29 (4) & igual, más repetible \\
+20 oct. & Paso & 1,55 (4) & 1,76 (11) & peor \\
+20 oct., tarde & Paso & 1,59 (2) & 1,69 (4) & peor, pero menos \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -159,26 +150,22 @@ redujo la puntuación un 19 y un 15~\% en las vueltas 1 y 2, y quedó prácticam
 medido obtuvo la menor puntuación del ciclo ($1{,}24^\circ$). En el trote, la política empató en
 la vuelta 1 y mejoró un 19~\% en la 2.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\caption[Puntuación en el robot (grados, menor es mejor) en las vueltas del ciclo de mejora.]{Puntuación en el robot (grados, menor es mejor) en las vueltas del ciclo de mejora. Fuente: \texttt{Experimentos/camaras/repetibilidad\_ciclo*.csv} y \texttt{grabaciones/ciclos.csv}.}
-\label{tab:ciclo-mejora}
 \small
+\caption[Error en el robot en cada vuelta del ciclo de mejora.]{Error en el robot en cada vuelta del ciclo de mejora (puntuación en grados: menor es mejor; en negrita, el mejor de cada marcha). Fuente: \texttt{Experimentos/camaras/repetibilidad\_ciclo*.csv}.}
+\label{tab:ciclo-mejora}
 \begin{tabular}{lrrrrr}
 \toprule
-Vuelta & Gateo nominal & Gateo PPO v14 & Gateo PPO nueva & Trote nominal & Trote PPO \\
+& \multicolumn{3}{c}{Gateo} & \multicolumn{2}{c}{Trote} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Vuelta & Sin corrección & PPO v14 & PPO reentrenada\textsuperscript{a} & Sin corrección & PPO v15 \\
 \midrule
 1 & 1,87 & \textbf{1,52} & --- & 1,69 & \textbf{1,67} \\
 2 & 1,49 & \textbf{1,26} & 1,31 & 2,36 & \textbf{1,92} \\
-3$^{*}$ & 1,66 & 1,63 & \textbf{1,24} & 1,32 & --- \\
+3\textsuperscript{b} & 1,66 & 1,63 & \textbf{1,24} & 1,32 & --- \\
 \bottomrule
-\multicolumn{6}{p{0.9\textwidth}}{\footnotesize $^{*}$ Vuelta 3 incompleta: el gateo nominal, la política PPO nueva
-y el trote nominal tienen una repetición válida cada uno, y el trote PPO se interrumpió por un reinicio de la interfaz de E/S.
-Gateo PPO v14: semilla 43 (1,7~M pasos). Gateo PPO nueva: vuelta 2, semilla 401
-de la campaña ciclo~1 (2,7~M); vuelta 3, semilla 401 de la campaña ciclo~2
-(2,4~M), la primera entrenada con el actuador medido en el robot en el propio
-ciclo. Trote PPO: v15 semilla 307 (0,1~M); en la vuelta 1 compitió también la
-semilla 211 de la v15 (3,0~M), con 2,03$^\circ$.}
+\multicolumn{6}{p{0.92\textwidth}}{\footnotesize \textsuperscript{a} Reentrenada con el modelo del actuador medido en la vuelta anterior. \textsuperscript{b} Vuelta incompleta: una sola repetición válida por condición y sin trote PPO.}
 \end{tabular}
 \end{table}
 
@@ -202,19 +189,18 @@ Con la postura nueva (Tabla~\ref{tab:postura27}), la puntuación baja un 28~\% e
 50~\% en el trote, y sube un 5~\% en el gateo. Solo hay dos repeticiones, y el error de la tibia 2
 está sobrestimado porque su escala se corrigió al día siguiente.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\caption[Marcha nominal frente a PPO con la postura del 27 de octubre (grados, menor es mejor; dos repeticiones).]{Marcha nominal frente a PPO con la postura del 27 de octubre (grados, menor es mejor; dos repeticiones). Fuente: \texttt{Experimentos/camaras/repetibilidad\_postura27.csv}.}
-\label{tab:postura27}
 \small
-\begin{tabular}{lrrrrrrl}
+\caption[Error en el robot con la postura del 27 de octubre.]{Error en el robot con la postura del 27 de octubre (puntuación en grados: menor es mejor; dos repeticiones). Fuente: \texttt{Experimentos/camaras/repetibilidad\_postura27.csv}.}
+\label{tab:postura27}
+\begin{tabular}{llrrr}
 \toprule
-& \multicolumn{2}{c}{Error de patas} & \multicolumn{2}{c}{Desviación de coxas} & \multicolumn{2}{c}{Puntuación} & \\
-Marcha & Nominal & PPO & Nominal & PPO & Nominal & PPO & Política \\
+Marcha & Política & Sin corrección & Con PPO & Cambio \\
 \midrule
-Gateo & 2,44 & 3,28 & 3,88 & 2,66 & 2,92 & 3,07 & v14 semilla 43 \\
-Paso & 2,75 & 2,37 & 3,88 & 1,98 & 3,13 & 2,24 & v16 semilla 563 \\
-Trote & 4,09 & 2,68 & 10,11 & 3,80 & 6,10 & 3,06 & v15 semilla 307 \\
+Gateo & v14 (semilla 43) & 2,92 & 3,07 & $+5$~\% (peor) \\
+Paso & v16 (semilla 563) & 3,13 & 2,24 & $-28$~\% (mejor) \\
+Trote & v15 (semilla 307) & 6,10 & 3,06 & $-50$~\% (mejor) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -230,23 +216,25 @@ marcha al robot. Con 20 episodios, el intervalo de confianza de Wilson al 95~\% 
 100~\% para el 100~\%, y de 39 a 78~\% para el 60~\%; las copias se eligieron con esos mismos
 episodios, salvo el pace, confirmado con 40 nuevos.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\caption[Políticas elegidas (20 episodios en simulación, semillas 1001 a 1020; pace, 60 episodios, 1001 a 1060). Entre paréntesis, la marcha nominal con el mismo modelo de servos. Avance en unos 20~s de marcha.]{Políticas elegidas (20 episodios en simulación, semillas 1001 a 1020; pace, 60 episodios, 1001 a 1060). Entre paréntesis, la marcha nominal con el mismo modelo de servos. Avance en unos 20~s de marcha. Fuente: \texttt{evaluar\_viabilidad.py}; archivos \texttt{viabilidad\_todas\_ppo\_v24\_*}, \texttt{v27}, \texttt{v32} y \texttt{viabilidad\_confirmacion\_ppo\_v34\_pace\_60ep.txt} de \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
-\label{tab:viabilidad}
 \small
-\begin{tabular}{llrrrrr}
+\caption[Desempeño en simulación de las políticas elegidas.]{Desempeño en simulación de las políticas elegidas, en unos 20~s de marcha con condiciones aleatorias (20 episodios; 60 en el pace). «Viables» son los episodios que cumplen la ecuación~\eqref{eq:viabilidad}. Fuente: \texttt{evaluar\_viabilidad.py} y archivos \texttt{viabilidad\_*} de \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
+\label{tab:viabilidad}
+\begin{tabular}{llrrrrrr}
 \toprule
-Marcha & Política (pasos) & Viabilidad & Avance (m) & Deriva (m) & Caídas & Incl. máx. \\
+& & & \multicolumn{2}{c}{Avance (m)} & \multicolumn{2}{c}{Desvío lateral (m)} & \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Marcha & Política (semilla) & Viables & PPO & Sin corr. & PPO & Sin corr. & Caídas \\
 \midrule
-Gateo & v27 s.\ 7013 (4,1~M) & 100~\% & 0,99 (1,03) & 0,03 (0,14) & 0/20 & $4{,}5^\circ$ \\
-Paso & v24 s.\ 4109 (0,2~M) & 100~\% & 1,16 (1,10) & 0,07 (0,22) & 0/20 & $2{,}7^\circ$ \\
-\midrule
-Trote & v32 s.\ 9209 (0,65~M) & 60~\% & 1,26 (1,17) & 0,30 (0,75) & 0/20 & $5{,}7^\circ$ \\
-Carrera & v32 s.\ 9301 (0,5~M) & 95~\% & 1,18 (0,06) & 0,30 (0,10) & 0/20 (19/20) & $7{,}6^\circ$ \\
-Galope & v32 s.\ 9407 (0,475~M) & 60~\% & 0,30 ($-$0,05) & 0,39 (0,05) & 0/20 & $17{,}1^\circ$ \\
-Pace & v34 s.\ 9517 (1,6~M) & 100~\% & 3,75 (3,27) & 0,22 (0,58) & 0/60 & $7{,}9^\circ$ \\
+Gateo & v27 (7013) & 100~\% & 0,99 & 1,03 & 0,03 & 0,14 & 0 \\
+Paso & v24 (4109) & 100~\% & 1,16 & 1,10 & 0,07 & 0,22 & 0 \\
+Trote\textsuperscript{a} & v32 (9209) & 60~\% & 1,26 & 1,17 & 0,30 & 0,75 & 0 \\
+Carrera\textsuperscript{a} & v32 (9301) & 95~\% & 1,18 & 0,06 & 0,30 & 0,10 & 0 \\
+Galope\textsuperscript{a} & v32 (9407) & 60~\% & 0,30 & $-0{,}05$ & 0,39 & 0,05 & 0 \\
+Pace\textsuperscript{a} & v34 (9517) & 100~\% & 3,75 & 3,27 & 0,22 & 0,58 & 0 \\
 \bottomrule
+\multicolumn{8}{p{0.92\textwidth}}{\footnotesize \textsuperscript{a} Con el modelo de servos ajustado a cada marcha, con el que incluso la marcha sin corrección empeora (la carrera sin corrección se cae en 19 de 20 episodios).}
 \end{tabular}
 \end{table}
 
@@ -265,24 +253,23 @@ La Tabla~\ref{tab:parecido} da el resultado de las cinco políticas elegidas, en
 tibia trasera izquierda se muestra, pero no entra en la media. El pace se registró con video,
 sin medición de parecido.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\caption[Parecido robot--simulación por articulación (\%; entre paréntesis, la amplitud relativa $A_j$), una toma de 60~s por política. Políticas: paso v24 s.~4109, gateo v27 s.~7013, trote v32 s.~9209, carrera v32 s.~9301 y galope v32 s.~9407. La media de la caminata excluye la tibia trasera izquierda.]{Parecido robot--simulación por articulación (\%; entre paréntesis, la amplitud relativa $A_j$), una toma de 60~s por política. Políticas: paso v24 s.~4109, gateo v27 s.~7013, trote v32 s.~9209, carrera v32 s.~9301 y galope v32 s.~9407. La media de la caminata excluye la tibia trasera izquierda. Fuente: \texttt{comparar\_sim\_real.py}; \texttt{comparacion\_sim\_real.json} de las caminatas \texttt{robot28\_paso\_v24\_4109\_60s\_cx42\_1613} y \texttt{robot05\_*} de \texttt{Experimentos/camaras/grabaciones/}.}
+\small
+\caption[Parecido entre el movimiento del robot y el simulado.]{Parecido entre el movimiento del robot y el simulado, por articulación (\%: 100 es idéntico), en una toma de 60~s por marcha. La tibia trasera izquierda no entra en la media. Fuente: \texttt{comparacion\_sim\_real.json} de las caminatas \texttt{robot28\_*} y \texttt{robot05\_*}.}
 \label{tab:parecido}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrrrr}
 \toprule
 Articulación & Paso & Gateo & Trote & Carrera & Galope \\
 \midrule
-Fémur delantero derecho & 96 (1,04) & 92 (1,08) & 95 (1,05) & 97 (1,03) & 99 (1,01) \\
-Fémur delantero izquierdo & 90 (0,92) & 99 (1,00) & 77 (0,80) & 77 (0,79) & 62 (0,62) \\
-Fémur trasero derecho & 94 (0,97) & 82 (1,22) & 66 (1,51) & 98 (1,01) & 98 (0,99) \\
-Fémur trasero izquierdo & 58 (0,62) & 86 (0,89) & 66 (0,74) & 50 (0,55) & 75 (0,77) \\
-Tibia delantera izquierda & 83 (1,18) & 91 (1,08) & 95 (1,05) & 92 (0,94) & 78 (0,78) \\
-\textit{Tibia trasera izquierda} & \textit{73 (1,34)} & \textit{7 (0,22)} & \textit{8 (0,16)} & \textit{9 (0,19)} & \textit{56 (0,62)} \\
+Fémur delantero derecho & 96 & 92 & 95 & 97 & 99 \\
+Fémur delantero izquierdo & 90 & 99 & 77 & 77 & 62 \\
+Fémur trasero derecho & 94 & 82 & 66 & 98 & 98 \\
+Fémur trasero izquierdo & 58 & 86 & 66 & 50 & 75 \\
+Tibia delantera izquierda & 83 & 91 & 95 & 92 & 78 \\
+\textit{Tibia trasera izquierda} & \textit{73} & \textit{7} & \textit{8} & \textit{9} & \textit{56} \\
 \midrule
-\textbf{Caminata} & \textbf{84,5} & \textbf{90,0} & \textbf{79,6} & \textbf{83,0} & \textbf{82,1} \\
+\textbf{Media de la marcha} & \textbf{84,5} & \textbf{90,0} & \textbf{79,6} & \textbf{83,0} & \textbf{82,1} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -311,21 +298,20 @@ descartaron. El detalle está en el inventario generado por
 La Tabla~\ref{tab:mejores-politicas} reúne la mejor política de cada marcha según su comparación
 con la marcha nominal en el robot.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \small
-\caption[Mejor política PPO de cada marcha en el robot suspendido (puntuación en grados, menor es mejor).]{Mejor política PPO de cada marcha en el robot suspendido (puntuación en grados, menor es mejor). Fuente: Tablas~\ref{tab:repetibilidad-fisica}, \ref{tab:ciclo-mejora} y~\ref{tab:postura27}.}
+\caption[Resultado de cada marcha en el robot frente a la marcha sin corrección.]{Resultado de cada marcha en el robot frente a la marcha sin corrección. Fuente: Tablas~\ref{tab:repetibilidad-fisica}, \ref{tab:ciclo-mejora} y~\ref{tab:postura27}.}
 \label{tab:mejores-politicas}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.1\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.55\textwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
 \toprule
-Marcha & Política & Resultado frente a la marcha nominal \\
+Marcha & Mejor política & ¿Mejoró a la marcha sin corrección? \\
 \midrule
-Gateo & v14, semilla 43 (1,7~M pasos) & Menor puntuación en las vueltas 1 (1,52 frente a 1,87) y 2 (1,26 frente a 1,49) del ciclo; prácticamente igual en la vuelta 3 (1,63 frente a 1,66, con una repetición nominal), y por detrás con la postura del 27 de octubre (3,07 frente a 2,92). \\
-Trote & v15, semilla 307 (0,1~M pasos) & Empate en la vuelta 1 (1,67 frente a 1,69), mejora en la vuelta 2 (1,92 frente a 2,36) y con la postura del 27 de octubre (3,06 frente a 6,10). \\
-Paso & v16, semilla 563 (1,6~M pasos) & Con la postura del 27 de octubre, 2,24 frente a 3,13; en la sesión anterior no mejoró a la nominal. Las v10 (1,76 frente a 1,55) y v11 (1,69 frente a 1,59) quedaron por detrás. \\
-Carrera & Sin comparación & Solo se midió su parecido con la simulación (v24 y v32). \\
-Galope & Ninguna aceptada & La v20 redujo el error de patas, pero aumentó la desviación de las coxas. Las v28 y v32 solo tienen medida de parecido. \\
-Pace & Sin comparación & La v34 movió el robot suspendido (11 de noviembre), registrado con cámaras. \\
+Gateo & v14 (semilla 43) & Sí, en 2 de las 3 vueltas del ciclo de mejora; algo peor con la postura del 27 de octubre. \\
+Trote & v15 (semilla 307) & Sí: igual en la vuelta 1 y mejor en la 2 y con la postura del 27 de octubre. \\
+Paso & v16 (semilla 563) & Sí con la postura del 27 de octubre; las versiones anteriores, no. \\
+Galope & --- & No: ninguna redujo a la vez el error de las patas y la desviación de las coxas. \\
+Carrera y pace & --- & No se compararon; solo se ejecutaron y se midió su parecido o se grabaron. \\
 \bottomrule
 \end{tabular}
 \end{table}
