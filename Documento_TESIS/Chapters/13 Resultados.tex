@@ -303,16 +303,16 @@ con la marcha sin corrección en el robot.
 \begin{table}[H]
 \centering
 \small
-\caption[Resultado en el robot frente a la marcha sin corrección.]{Resultado en el robot de las marchas que se compararon con la marcha sin corrección. Fuente: Tablas~\ref{tab:repetibilidad-fisica}, \ref{tab:ciclo-mejora} y~\ref{tab:postura27}, y sesión \texttt{repetibilidad\_v20.csv}.}
+\caption[Resultado en el robot frente a la marcha sin corrección.]{Resultado en el robot de las marchas comparadas con la marcha sin corrección. Fuente: Tablas~\ref{tab:repetibilidad-fisica}, \ref{tab:ciclo-mejora} y~\ref{tab:postura27}, y sesión \texttt{repetibilidad\_v20.csv}.}
 \label{tab:mejores-politicas}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
+\begin{tabular}{lll}
 \toprule
-Marcha & Mejor política & ¿Mejoró a la marcha sin corrección? \\
+Marcha & Mejor política & ¿Mejoró? \\
 \midrule
-Gateo & v14 (semilla 43) & Sí, en 2 de las 3 vueltas del ciclo de mejora; algo peor con la postura del 27 de octubre. \\
-Trote & v15 (semilla 307) & Sí: igual en la vuelta 1 y mejor en la 2 y con la postura del 27 de octubre. \\
-Paso & v16 (semilla 563) & Sí con la postura del 27 de octubre; las versiones anteriores, no. \\
-Galope & v20 & No del todo: menos error en las patas (4,07 frente a $4{,}63^\circ$), pero más desviación de las coxas (9,52 frente a $6{,}31^\circ$). \\
+Gateo & v14 (semilla 43) & Sí, en 2 de 3 vueltas \\
+Trote & v15 (semilla 307) & Sí \\
+Paso & v16 (semilla 563) & Sí, con la postura del 27 de octubre \\
+Galope & v20 & En parte: patas sí, coxas no \\
 \bottomrule
 \end{tabular}
 \end{table}
