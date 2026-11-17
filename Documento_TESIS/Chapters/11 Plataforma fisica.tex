@@ -58,6 +58,19 @@ arrow/.style={-latex,semithick}]
 \label{fig:arquitectura-fisica}
 \end{figure}
 
+En simulación, la misma lógica de control se ejecuta como nodos de ROS~2. La
+Figura~\ref{fig:grafo-ros} es su grafo de nodos y tópicos, en el formato de \texttt{rqt\_graph},
+obtenido con el sistema en marcha en Gazebo: el generador de marchas publica la trayectoria
+nominal, el nodo PPO le suma la corrección a partir de las articulaciones, la IMU y los contactos,
+y el supervisor de seguridad vigila la estabilidad y puede detener la marcha.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{Desarrollo/grafo_ros2.pdf}
+\caption[Grafo de nodos y tópicos de ROS~2 (rqt\_graph).]{Grafo de nodos (óvalos) y tópicos (rectángulos) de ROS~2 con la política PPO residual en Gazebo. Se omiten los tópicos internos (\texttt{/rosout}, \texttt{/parameter\_events}, \texttt{/clock}), como en \texttt{rqt\_graph}. Fuente: \texttt{ros2 node info} sobre \texttt{ppo\_gazebo.launch.py} (17 de noviembre de 2026) y \texttt{generar\_grafo\_ros.py}.}
+\label{fig:grafo-ros}
+\end{figure}
+
 \subsection{Configuración de los ensayos}
 \label{sec:config-ensayos}
 
@@ -67,6 +80,24 @@ conectado por USB serie. Todos los datos de los capítulos siguientes se obtuvie
 esa configuración.
 
 \section{Mapa de articulaciones}
+
+Cada pata tiene tres articulaciones: la coxa, que abre la pata hacia el lado; el fémur, que la
+mueve en la cadera, y la tibia, que la dobla en la rodilla. La Figura~\ref{fig:robot-articulaciones}
+las señala en el robot, y la Figura~\ref{fig:plano-acotado} da sus medidas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{Resultados/robot_articulaciones.png}
+\caption[Articulaciones de una pata del robot.]{Articulaciones de la pata 2 en el robot. Se ve el lado izquierdo (patas 2 y 4); las patas 1 y 3 son simétricas, al otro lado. Fuente: fotografía del laboratorio, 7 de septiembre de 2026.}
+\label{fig:robot-articulaciones}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{Resultados/plano_acotado_robot.png}
+\caption[Plano acotado del robot.]{Plano acotado del robot (mm): vista lateral y superior. Fuente: medición directa en el robot (Tabla~\ref{tab:geometria-real}) y \texttt{generar\_plano\_robot.py}.}
+\label{fig:plano-acotado}
+\end{figure}
 
 El PCA9685 trabaja a 50~Hz y convierte el ángulo de cada servo (0 a $180^\circ$)
 en un ancho de pulso lineal. La Tabla~\ref{tab:mapa-articulaciones} recoge el
