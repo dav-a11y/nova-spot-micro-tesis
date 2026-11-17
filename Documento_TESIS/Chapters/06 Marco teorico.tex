@@ -6,6 +6,111 @@
 Un robot cuadrúpedo alterna fases de apoyo y oscilación para desplazar el cuerpo sin perder estabilidad. La secuencia temporal de estas fases define la marcha. En una marcha estática, el movimiento se ejecuta con suficiente lentitud para que el equilibrio pueda analizarse principalmente mediante la proyección del centro de masa y el polígono formado por los pies en contacto. En una marcha dinámica también deben considerarse la velocidad, la aceleración, las fuerzas de reacción y los efectos inerciales~\cite{zamani2011dynamics}.
 
 Las plataformas cuadrúpedas modernas suelen utilizar doce articulaciones actuadas, normalmente tres por extremidad. Esta configuración permite posicionar cada pie en tres dimensiones y controlar simultáneamente la postura del tronco~\cite{bledt2018cheetah3,hutter2016anymal}.
+Una pata necesita al menos dos grados de libertad para avanzar, uno para levantarla y otro
+para llevarla hacia adelante; con tres puede además colocar el pie en cualquier punto de su
+alcance, y por eso es la configuración más habitual~\cite{siegwart2011amr,siegwart2021locomotion}.
+
+\subsection{Marcha, ciclo y fases}
+
+Caminar es repetir un mismo movimiento. Cada pata pasa una parte del tiempo apoyada en el
+suelo, empujando el cuerpo hacia adelante (\emph{fase de apoyo}), y otra parte en el aire,
+volviendo a su posición inicial (\emph{fase de vuelo} u \emph{oscilación}). El intervalo que
+tarda una pata en repetir su movimiento es el \emph{ciclo de marcha}. Una \emph{marcha} es la
+manera en que las cuatro patas se coordinan dentro de ese ciclo: el orden en que se levantan y
+se apoyan~\cite{siegwart2011amr}. El número de secuencias posibles crece muy rápido con el
+número de patas: para $k$ patas hay $(2k-1)!$ secuencias de eventos de levantar y apoyar, es
+decir, $7!=5040$ en un cuadrúpedo~\cite{siegwart2021locomotion}. En la práctica, los animales
+usan unas pocas, que se describen con dos números~\cite{hildebrand1965gaits,alexander1984gaits}:
+\begin{itemize}
+    \item el \emph{factor de apoyo} $\beta$, la fracción del ciclo que cada pata pasa en el
+    suelo. Si $\beta>0{,}5$, cada pata está más tiempo apoyada que en el aire y, en las marchas
+    simétricas, siempre hay al menos dos patas en el suelo, como al caminar; si $\beta<0{,}5$, hay instantes en que el
+    cuerpo queda con pocas patas apoyadas o en el aire, como al correr;
+    \item el \emph{desfase} de cada pata, la fracción del ciclo en que comienza su movimiento
+    respecto de una pata de referencia. Dos patas con el mismo desfase se mueven a la vez.
+\end{itemize}
+
+La Figura~\ref{fig:muybridge-perro} muestra tres marchas de un perro real, fotografiadas por
+Muybridge en 1887 con una batería de cámaras disparadas en secuencia~\cite{muybridge1887}: el
+paso, el trote y el galope. Las marchas de un robot se representan de dos maneras
+complementarias. El \emph{diagrama de apoyos} (Figura~\ref{fig:diagrama-apoyos}) dibuja, para
+cada pata, una barra en los instantes del ciclo en que está apoyada, de modo que los huecos son
+los tramos en el aire. La \emph{vista superior con desfases}
+(Figura~\ref{fig:desfases-marchas}) indica junto a cada pata su desfase, de modo que se ve de un
+vistazo qué patas se mueven juntas. Ambas figuras usan los valores de las seis marchas que
+ejecuta el robot de esta tesis (capítulo~\ref{cap:ppo-fisico}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{MarcoTeorico/secuencias_perro_muybridge.png}
+\caption[Paso, trote y galope de un perro real (Muybridge, 1887).]{Paso, trote y galope de un perro real. Cada fila es una secuencia de fotografías tomadas a intervalos regulares por cámaras disparadas en serie. Fuente: E.~Muybridge, \emph{Animal Locomotion} (1887), láminas 704, 705 y 707~\cite{muybridge1887}, dominio público; copia digital de Wikimedia Commons (University of Pennsylvania). Recorte y composición propios.}
+\label{fig:muybridge-perro}
+\end{figure}
+
+\subsection{Tipos de marcha}
+
+Las marchas usadas en esta tesis son las siguientes:
+\begin{itemize}
+    \item \textbf{Gateo} (\emph{crawl}): una sola pata en el aire cada vez, con una pausa con las
+    cuatro apoyadas entre un paso y el siguiente ($\beta\approx0{,}81$). Es la marcha más lenta y
+    la más estable.
+    \item \textbf{Paso} (\emph{walk}): el mismo orden que el gateo, pero continuo y sin pausas
+    ($\beta=0{,}75$). Las patas se levantan en la secuencia trasera izquierda, delantera
+    izquierda, trasera derecha y delantera derecha, la llamada secuencia lateral, que es la
+    habitual en perros y caballos~\cite{hildebrand1965gaits}.
+    \item \textbf{Trote} (\emph{trot}): las patas diagonales se mueven juntas (delantera
+    izquierda con trasera derecha, y luego las otras dos), con dos patas apoyadas en cada
+    instante ($\beta=0{,}5$).
+    \item \textbf{Carrera} (\emph{running trot}): un trote más rápido en el que cada pata pasa
+    menos de la mitad del ciclo apoyada ($\beta=0{,}45$), de modo que entre el apoyo de un par
+    diagonal y el del otro hay un breve instante con las cuatro patas en el aire.
+    \item \textbf{Galope transverso} (\emph{transverse gallop}): las dos patas traseras se
+    apoyan casi juntas y luego las dos delanteras, también casi juntas ($\beta=0{,}40$). Es la
+    marcha rápida de perros y caballos; en ellos incluye una fase con las cuatro patas en el
+    aire~\cite{hildebrand1965gaits}.
+    \item \textbf{Pace o ambladura}: las dos patas de un mismo lado se mueven juntas
+    ($\beta=0{,}5$). La usan, por ejemplo, los camellos y algunos caballos; obliga a llevar el
+    peso del cuerpo hacia el lado apoyado.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{MarcoTeorico/diagrama_apoyos_marchas.png}
+\caption[Diagrama de apoyos de las seis marchas del robot.]{Diagrama de apoyos de las seis marchas del robot: cada barra indica el tramo del ciclo en que la pata está apoyada, y los huecos, el tramo en el aire. $\beta$ es el factor de apoyo. Fuente: elaboración propia con \texttt{generar\_figuras\_marco\_teorico.py}, a partir del generador de marchas del entrenamiento (\texttt{entrenar\_ppo\_real.py}).}
+\label{fig:diagrama-apoyos}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{MarcoTeorico/desfases_marchas.png}
+\caption[Desfase de cada pata en las seis marchas del robot, en vista superior.]{Desfase de cada pata en las seis marchas del robot, en vista superior (la cabeza indica el sentido de avance; azul: patas izquierdas; naranja: patas derechas). El número es la fracción del ciclo en que comienza el movimiento de la pata; dos patas con el mismo número se mueven juntas. En el gateo y el paso es el instante en que la pata se levanta; en las demás marchas es el desfase del generador. Fuente: elaboración propia con \texttt{generar\_figuras\_marco\_teorico.py}, siguiendo la representación de~\cite{hildebrand1965gaits,alexander1984gaits}.}
+\label{fig:desfases-marchas}
+\end{figure}
+
+Cada marcha es más conveniente en un intervalo de velocidades: los animales cambian de paso a
+trote y de trote a galope al acelerar porque cada una gasta menos energía en su propio intervalo
+de velocidad~\cite{hoyt1981energetics,siegwart2021locomotion}.
+
+\subsection{Marcha estática y marcha dinámica}
+
+Una marcha es \emph{estáticamente estable} si el cuerpo está sostenido en todo momento por al
+menos tres patas y la proyección vertical de su centro de masa cae dentro del polígono que
+forman los pies apoyados: aunque todas las articulaciones se detuvieran de golpe, el robot no se
+caería. Es una forma de caminar segura, pero lenta. En una marcha \emph{dinámica}, en cambio, hay
+instantes con menos de tres patas en el suelo, y el robot solo se mantiene en pie porque sigue
+moviéndose: es más rápida y eficiente, pero exige más de los actuadores y del
+control~\cite{siegwart2011amr,siegwart2021locomotion}. La Figura~\ref{fig:estabilidad} compara
+ambos casos. La distancia entre el centro de masa y el borde más cercano del polígono de apoyo es
+el \emph{margen de estabilidad estática}, la magnitud que mide la Prueba de Margen de Estabilidad
+Estática de esta tesis (sección~\ref{sec:metodologia-pruebas}). El gateo y el paso son marchas
+estáticas; el trote, la carrera, el galope y el pace son dinámicas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{MarcoTeorico/estabilidad_estatica_dinamica.png}
+\caption[Marcha estática frente a marcha dinámica.]{Marcha estática frente a marcha dinámica, en vista superior. a) En el gateo, tres patas apoyadas forman un triángulo que contiene la proyección del centro de masa (CM); su distancia al borde más cercano es el margen de estabilidad estática. b) En el trote solo hay dos patas apoyadas, unidas por una línea: el robot no tiene un área de apoyo y solo se mantiene en pie mientras se mueve. Fuente: elaboración propia con \texttt{generar\_figuras\_marco\_teorico.py}, a partir de~\cite{siegwart2011amr,siegwart2021locomotion}.}
+\label{fig:estabilidad}
+\end{figure}
 
 \section{Teorías y modelos que sustentan el análisis}
 
