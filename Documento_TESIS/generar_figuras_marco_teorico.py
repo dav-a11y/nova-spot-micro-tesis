@@ -81,7 +81,8 @@ def secuencias_muybridge():
         y0, y1 = r.min() + int(.1 * h), r.max() + int(.1 * h)
         return im.crop((x0, y0, x1, y0 + int((y1 - y0) * filas)))
 
-    paneles = [("a) Paso (lámina 704)", recorte("muybridge_perro_caminando_704.jpg", .25)),
+    paneles = [("a) Gateo y paso: la misma secuencia de patas, con distinto tiempo de apoyo (lámina 704)",
+                recorte("muybridge_perro_caminando_704.jpg", .25)),
                ("b) Trote (lámina 705)", recorte("muybridge_perro_trotando_705.jpg", .25)),
                ("c) Galope (lámina 707)",
                 recorte("muybridge_perro_galopando_707.jpg", .61))]

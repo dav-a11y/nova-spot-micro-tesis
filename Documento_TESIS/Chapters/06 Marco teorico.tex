@@ -30,9 +30,10 @@ usan unas pocas, que se describen con dos números~\cite{hildebrand1965gaits,ale
     respecto de una pata de referencia. Dos patas con el mismo desfase se mueven a la vez.
 \end{itemize}
 
-La Figura~\ref{fig:muybridge-perro} muestra tres marchas de un perro real, fotografiadas por
-Muybridge en 1887 con una batería de cámaras disparadas en secuencia~\cite{muybridge1887}: el
-paso, el trote y el galope. Las marchas de un robot se representan de dos maneras
+La Figura~\ref{fig:muybridge-perro} muestra las cuatro marchas principales en un perro real,
+fotografiadas por Muybridge en 1887 con una batería de cámaras disparadas en
+secuencia~\cite{muybridge1887}: el gateo y el paso, que son similares porque mueven las patas en
+el mismo orden y solo difieren en el tiempo de apoyo, y el trote y el galope. Las marchas de un robot se representan de dos maneras
 complementarias. El \emph{diagrama de apoyos} (Figura~\ref{fig:diagrama-apoyos}) dibuja, para
 cada pata, una barra en los instantes del ciclo en que está apoyada, de modo que los huecos son
 los tramos en el aire. La \emph{vista superior con desfases}
@@ -45,7 +46,7 @@ apoyos reales sobre el suelo se estudiaron en simulación.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{MarcoTeorico/secuencias_perro_muybridge.png}
-\caption{Paso, trote y galope del perro (Muybridge, 1887)~\cite{muybridge1887}.}
+\caption[Gateo y paso, trote y galope del perro (Muybridge, 1887).]{Gateo y paso, trote y galope del perro (Muybridge, 1887)~\cite{muybridge1887}. En el animal, el gateo y el paso comparten la secuencia de patas y se distinguen por el factor de apoyo $\beta$.}
 \label{fig:muybridge-perro}
 \end{figure}
 
