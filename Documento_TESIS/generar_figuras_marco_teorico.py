@@ -211,10 +211,12 @@ def objetivo_recortado(eps=0.2):
         L = np.minimum(rho * A, np.clip(rho, 1 - eps, 1 + eps) * A)
         if A > 0:
             ax.axvspan(1 + eps, rho[-1], color="#e4e3dd", zorder=0)
-            ax.text(0.97, 0.12, "zona recortada:\nya no se premia\nsubir más", fontsize=7.5, color=TINTA2, ha="right", transform=ax.transAxes)
+            ax.text((1 + eps + rho[-1]) / 2, 0.22, "zona\nrecortada:\nno se premia\nsubir más", fontsize=7, color=TINTA2,
+                    ha="center", va="center", transform=ax.get_xaxis_transform())
         else:
             ax.axvspan(rho[0], 1 - eps, color="#e4e3dd", zorder=0)
-            ax.text(0.03, 0.12, "zona recortada:\nya no se premia\nbajar más", fontsize=7.5, color=TINTA2, ha="left", transform=ax.transAxes)
+            ax.text((rho[0] + 1 - eps) / 2, 0.22, "zona\nrecortada:\nno se premia\nbajar más", fontsize=7, color=TINTA2,
+                    ha="center", va="center", transform=ax.get_xaxis_transform())
         ax.plot(rho, L, color=IZQ, linewidth=2)
         ax.axvline(1.0, color=TINTA2, linewidth=0.8, linestyle="--")
         # Etiqueta en la zona libre bajo la curva, sin tocar la línea azul ni la zona recortada.
