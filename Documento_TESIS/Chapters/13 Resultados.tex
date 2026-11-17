@@ -105,57 +105,55 @@ rondas. Para cada caminata se calculan:
 
 Dentro de una sesión las repeticiones fueron muy parecidas (CV del 2 al 11~\% el 20 de
 octubre), pero el nivel cambió de un día a otro, por lo que las comparaciones se hacen siempre
-dentro de una misma sesión (Tabla~\ref{tab:repetibilidad-fisica}). En estas primeras sesiones,
+dentro de una misma sesión (Tabla~\ref{tab:seguimiento-robot}). En estas primeras sesiones,
 anteriores a las correcciones de la interfaz del 21 de octubre, el gateo PPO igualó o mejoró
-ligeramente a la marcha nominal y fue más repetible, mientras que el paso PPO quedó por detrás.
+ligeramente a la marcha nominal y fue más repetible, mientras que el paso PPO quedó por detrás. La Tabla~\ref{tab:seguimiento-robot} reúne todas las comparaciones de seguimiento articular hechas en el robot.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption[Seguimiento articular con y sin PPO en las primeras sesiones.]{Puntuación de seguimiento (°; menor es mejor); entre paréntesis, CV de las repeticiones (\%). Tres repeticiones por condición. Fuente: \texttt{Experimentos/camaras/repetibilidad\_2026101*.csv}.}
-\label{tab:repetibilidad-fisica}
-\begin{tabular}{llrrl}
+\caption[Seguimiento articular en el robot, sin y con PPO.]{Puntuación de seguimiento en el robot suspendido (°; menor es mejor), por sesión. Cambio = (con PPO $-$ sin corrección)/sin corrección. Fuente: \path{Experimentos/camaras/repetibilidad_*.csv}.}
+\label{tab:seguimiento-robot}
+\begin{tabular}{llrrr}
 \toprule
-\rowcolor{cabeceratabla} \bfseries Día & \bfseries Marcha & \bfseries Sin corrección & \bfseries Con PPO & \bfseries Resultado de PPO \\
+\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Política & \bfseries Sin corrección & \bfseries Con PPO & \bfseries Cambio \\
 \midrule
-19 oct. & Gateo & 1,04 (23) & 0,99 (39) & algo mejor \\
-19 oct. & Paso & 0,99 (30) & 1,14 (29) & peor \\
-20 oct. & Gateo & 1,31 (8) & 1,29 (4) & igual, más repetible \\
-20 oct. & Paso & 1,55 (4) & 1,76 (11) & peor \\
-20 oct., tarde & Paso & 1,59 (2) & 1,69 (4) & peor, pero menos \\
+\rowcolor{cabeceratabla!50}\multicolumn{5}{l}{\textit{Primeras sesiones, 19 y 20 de octubre (tres repeticiones)}} \\
+Gateo, 19 oct. & v10 (11) & 1,04 & 0,99 & $-5$~\% \\
+Paso, 19 oct. & v10 (71) & 0,99 & 1,14 & $+15$~\% \\
+Gateo, 20 oct. & v10 (11) & 1,31 & 1,29 & $-2$~\% \\
+Paso, 20 oct. & v10 (71) & 1,55 & 1,76 & $+14$~\% \\
+Paso, 20 oct., tarde & v10 (71) & 1,59 & 1,69 & $+6$~\% \\
+\rowcolor{cabeceratabla!50}\multicolumn{5}{l}{\textit{Ciclo de mejora, desde el 21 de octubre}} \\
+Gateo, vuelta 1 & v14 & 1,87 & 1,52 & $-19$~\% \\
+Gateo, vuelta 2 & v14 & 1,49 & 1,26 & $-15$~\% \\
+Gateo, vuelta 2 & reentrenada\textsuperscript{a} & 1,49 & 1,31 & $-12$~\% \\
+Gateo, vuelta 3\textsuperscript{b} & v14 & 1,66 & 1,63 & $-2$~\% \\
+Gateo, vuelta 3\textsuperscript{b} & reentrenada\textsuperscript{a} & 1,66 & 1,24 & $-25$~\% \\
+Trote, vuelta 1 & v15 & 1,69 & 1,67 & $-1$~\% \\
+Trote, vuelta 2 & v15 & 2,36 & 1,92 & $-19$~\% \\
+\rowcolor{cabeceratabla!50}\multicolumn{5}{l}{\textit{Postura de trabajo del 27 de octubre (dos repeticiones)}} \\
+Gateo & v14 (43) & 2,92 & 3,07 & $+5$~\% \\
+Paso & v16 (563) & 3,13 & 2,24 & $-28$~\% \\
+Trote & v15 (307) & 6,10 & 3,06 & $-50$~\% \\
+Galope, patas\textsuperscript{c} & v20 (811) & 4,63 & 4,07 & $-12$~\% \\
+Galope, coxas\textsuperscript{c} & v20 (811) & 6,31 & 9,52 & $+51$~\% \\
 \bottomrule
+\rowcolor{white}\multicolumn{5}{p{0.86\textwidth}}{\footnotesize \textsuperscript{a} Reentrenada con el actuador medido en la vuelta previa. \textsuperscript{b} Una repetición válida por condición. \textsuperscript{c} Error de fémures y tibias, y desviación de las coxas; la v20 fue la mejor de tres políticas de galope (v18, v19 y v20) comparadas el 27 de octubre; las v28 y v32 se eligieron después por viabilidad en simulación.} \\
 \end{tabular}
 \end{table}
+
+
 
 \subsection{Ciclo de mejora en el robot}
 
 Tras las correcciones del 21 de octubre se hicieron tres vueltas del ciclo de mejora
-(Tabla~\ref{tab:ciclo-mejora} y Figura~\ref{fig:ciclo-robot}). La política PPO v14 de gateo
+(Tabla~\ref{tab:seguimiento-robot} y Figura~\ref{fig:ciclo-robot}). La política PPO v14 de gateo
 redujo la puntuación un 19 y un 15~\% en las vueltas 1 y 2, y quedó prácticamente igual en la 3
 (1,63 frente a $1{,}66^\circ$, con una sola repetición nominal); la entrenada con el actuador
 medido obtuvo la menor puntuación del ciclo ($1{,}24^\circ$). En el trote, la política empató en
 la vuelta 1 y mejoró un 19~\% en la 2.
 
-\begin{table}[htbp]
-\centering
-\small
-\caption[Seguimiento articular durante el ciclo de mejora.]{Puntuación en el robot suspendido (°; menor es mejor). Fuente: \texttt{Experimentos/camaras/repetibilidad\_ciclo*.csv}.}
-\label{tab:ciclo-mejora}
-\begin{tabular}{lclrrr}
-\toprule
-\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Vuelta & \bfseries Política & \bfseries Sin corrección & \bfseries Con PPO & \bfseries Cambio \\
-\midrule
-Gateo & 1 & v14 & 1,87 & 1,52 & $-19$~\% \\
-Gateo & 2 & v14 & 1,49 & 1,26 & $-15$~\% \\
-Gateo & 2 & reentrenada\textsuperscript{a} & 1,49 & 1,31 & $-12$~\% \\
-Gateo & 3\textsuperscript{b} & v14 & 1,66 & 1,63 & $-2$~\% \\
-Gateo & 3\textsuperscript{b} & reentrenada\textsuperscript{a} & 1,66 & 1,24 & $-25$~\% \\
-Trote & 1 & v15 & 1,69 & 1,67 & $-1$~\% \\
-Trote & 2 & v15 & 2,36 & 1,92 & $-19$~\% \\
-\bottomrule
-\rowcolor{white}\multicolumn{6}{p{0.68\textwidth}}{\footnotesize \textsuperscript{a} Reentrenada con el actuador medido en la vuelta previa. \textsuperscript{b} Una repetición válida por condición.}
-\end{tabular}
-\end{table}
 
 \begin{figure}[H]
 \centering
@@ -167,25 +165,10 @@ Trote & 2 & v15 & 2,36 & 1,92 & $-19$~\% \\
 \subsection{Comparación con la postura de trabajo del 27 de octubre}
 \label{sec:postura27}
 
-Con la postura nueva (Tabla~\ref{tab:postura27}), la puntuación baja un 28~\% en el paso y un
+Con la postura nueva (Tabla~\ref{tab:seguimiento-robot}), la puntuación baja un 28~\% en el paso y un
 50~\% en el trote, y sube un 5~\% en el gateo. Solo hay dos repeticiones, y el error de la tibia 2
 está sobrestimado porque su escala se corrigió al día siguiente.
 
-\begin{table}[htbp]
-\centering
-\small
-\caption[Seguimiento articular con la postura del 27 de octubre.]{Puntuación en el robot suspendido (°; menor es mejor; dos repeticiones). Fuente: \texttt{Experimentos/camaras/repetibilidad\_postura27.csv}.}
-\label{tab:postura27}
-\begin{tabular}{llrrr}
-\toprule
-\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Política & \bfseries Sin corrección & \bfseries Con PPO & \bfseries Cambio \\
-\midrule
-Gateo & v14 (semilla 43) & 2,92 & 3,07 & $+5$~\% (peor) \\
-Paso & v16 (semilla 563) & 3,13 & 2,24 & $-28$~\% (mejor) \\
-Trote & v15 (semilla 307) & 6,10 & 3,06 & $-50$~\% (mejor) \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \subsection{Viabilidad de las políticas en simulación}
 \label{sec:viabilidad-resultados}
@@ -353,26 +336,11 @@ impresa y su integración en una pata del robot.
 
 \subsection{Mejores políticas por marcha y alcance}
 
-La Tabla~\ref{tab:mejores-politicas} reúne la mejor política de las marchas que se compararon
-con la marcha sin corrección en el robot.
+Según la Tabla~\ref{tab:seguimiento-robot}, la mejor política en el robot fue la v14 (semilla 43)
+en el gateo, que mejoró en dos de tres vueltas; la v15 (semilla 307) en el trote; la v16
+(semilla 563) en el paso, con la postura del 27 de octubre, y la v20 (semilla 811) en el galope,
+que mejoró las patas pero no las coxas.
 
-\begin{table}[H]
-\centering
-\small
-\caption[Mejor resultado físico por marcha.]{Comparación con la marcha sin PPO. Fuente: Tablas~\ref{tab:repetibilidad-fisica}, \ref{tab:ciclo-mejora}, \ref{tab:postura27} y sesión \texttt{repetibilidad\_v20.csv}.}
-\label{tab:mejores-politicas}
-\begin{tabular}{lll}
-\toprule
-\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Mejor política & \bfseries ¿Mejoró? \\
-\midrule
-Gateo & v14 (semilla 43) & Sí, en 2 de 3 vueltas \\
-Trote & v15 (semilla 307) & Sí \\
-Paso & v16 (semilla 563) & Sí, con la postura del 27 de octubre \\
-Galope & v20 (semilla 811)\textsuperscript{a} & En parte: patas sí, coxas no \\
-\bottomrule
-\rowcolor{white}\multicolumn{3}{p{0.86\textwidth}}{\footnotesize \textsuperscript{a} El 27 de octubre se compararon en el robot tres políticas de galope de la etapa v18--v28 (v18, v19 y v20) contra la marcha sin corrección; la v20 fue la mejor. Las de galope v28 y v32 se eligieron después por viabilidad en simulación y en el robot solo se registraron para medir su parecido con la simulación.} \\
-\end{tabular}
-\end{table}
 
 Estos resultados comprueban en el robot la ejecución cinemática del sistema: las articulaciones
 siguieron las trayectorias de cada marcha, con y sin la corrección aprendida. El avance, el

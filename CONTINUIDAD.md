@@ -2961,3 +2961,29 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
   mejora en diagramas de flujo; las gráficas de la sustentación en una figura.
 - Los protocolos, comandos de reproducción y reglas de integridad pasaron de los anexos a `Documento_TESIS/README.md`.
   Las tablas de inventario se generan aparte (`Chapters/datos/inventario_tablas.tex`); la tesis solo usa sus cifras.
+
+## 17-nov-2026 (tarde): síntesis de notas y pies de tablas
+
+- A petición del usuario se redujeron notas repetidas y pies extensos de tablas en los capítulos de presupuesto, políticas PPO, resultados y anexos (`Documento_TESIS/Chapters/17 Cronograma y presupuesto.tex`, `12 Politicas PPO.tex`, `13 Resultados.tex`, `18 Anexos.tex`). En costos, la nota conserva fuente, conversión de referencia e indica que el precio del robot completo no integra el total; se quitó la explicación duplicada del párrafo siguiente.
+- Se acortaron captions de parámetros/convergencia PPO, resultados físicos y de simulación, viabilidad, similitud robot--simulación e inventario; se conservaron criterios, muestras, fuentes, unidades y notas de interpretación necesarias.
+- `Documento_TESIS/compilar.sh` terminó con código 0 y generó `Documento_TESIS/Tesis_Nova_Spot_Micro.pdf` de 87 páginas A4. Biber emitió dos advertencias de variable no inicializada, pero no impidieron la compilación. Se renderizaron y revisaron visualmente las páginas de las tablas de PPO, resultados físicos, costos y anexos: sin cortes ni solapamientos observados.
+- Ajuste posterior solicitado: la Tabla 36 se compactó, se ordenaron anchos/alineación de columnas y se inició en página impresa 69. Se verificó en el PDF que todas sus filas aparecen en esa página; la compilación quedó en 86 páginas A4.
+- El usuario señaló repetición entre la introducción de la Tabla 36 y su caption. Se eliminó la frase genérica «resume función y disponibilidad»: el párrafo ahora solo define los estados y el caption identifica el inventario. PDF recompilado (86 páginas) y página 69 revisada visualmente.
+- El usuario reportó superposición de la etiqueta «nueva candidata» en la Figura 21. Se redibujó el retorno del ciclo por fuera de los bloques y se colocó la etiqueta al costado del tramo vertical. Se inspeccionaron visualmente todas las páginas con figuras; no se encontraron otras colisiones de texto/flechas (las etiquetas sobre las fotografías son anotaciones de identificación). PDF recompilado a 86 páginas y Figura 21 revisada.
+- Se añadió a Resultados la subsección «Fabricación de piezas para la plataforma», con el modelo suministrado del laminador y dos capturas extraídas del video de impresión. Se registró como observación cualitativa la mayor flexibilidad percibida de la pieza negra identificada con filamento de 2,5 mm frente a la amarilla de 1,5 mm, indicando que no hubo ensayo mecánico instrumentado. La plataforma física remite a esta evidencia. Capturas en `Documento_TESIS/Figures/Resultados/`; PDF recompilado a 86 páginas y página impresa 57 revisada visualmente.
+- A petición del usuario se sustituyó la foto borrosa de la pieza negra por la captura más clara que envió (`Figures/Resultados/impresion_pieza_negra.png`). PDF recompilado a 86 páginas y página impresa 57 verificada visualmente.
+- Se añadieron las fotos del 4-sep-2026 de la pieza amarilla impresa y de su montaje en una pata (`Figures/Resultados/pieza_impresa_amarilla.jpg`, `pieza_montada_pata.jpg`). La segunda se recortó alrededor del conjunto para hacer visible la pieza amarilla junto a la estructura negra. Nueva Figura 27 en página impresa 57; PDF recompilado a 87 páginas y revisado visualmente.
+- Por petición del usuario, Figura 27 ahora usa una captura cercana nueva para «Pieza integrada en la pata» (`Figures/Resultados/pieza_montada_pata.png`), recortada alrededor del punto de unión para que encaje mejor con la foto horizontal de la pieza. Recompilación a 87 páginas; página impresa 57 revisada.
+- Se acortaron los pies de las 30 figuras para dejar una descripción breve y quitar explicaciones extensas y fechas de elaboración. En la Figura 27 se sustituyó la captura de baja resolución por un recorte de la fotografía original de alta resolución (`Figures/Resultados/pieza_montada_pata.jpg`). PDF recompilado a 86 páginas; páginas impresas 56 y 57 revisadas.
+
+## 17-nov-2026 (noche): revisión «Revision_Tesis_Correcciones.pdf»
+
+- Contenido: encabezados gateo/paso de la tabla de parecido (los datos daban gateo 83,7 % y paso 80,6 %),
+  filamento 1,75 mm, origen del galope v20 (semilla 811, mejor de v18–v20 el 27-oct), 193 caminatas frente a
+  236 grabaciones, resumen/abstract en una página con el mismo cierre, nombre del firmware y anexo.
+- Figuras nuevas: grafo ROS 2 (generar_grafo_ros.py, captura real con ppo_gazebo.launch.py), foto con
+  articulaciones (generar_figura_articulaciones.py), plano acotado (generar_plano_robot.py), diagramas de 7.1
+  y 7.4, control residual con supervisor.
+- Forma: fuente en las 41 figuras; figuras de simulación rehechas (generar_figuras_simulacion.py);
+  esquemáticos al 82 %; tablas 27, 28, 29 y 33 unidas en tab:seguimiento-robot.
+- Pendiente del usuario: confirmar con el profesor Gerson el capítulo único de marco teórico y conceptual.
