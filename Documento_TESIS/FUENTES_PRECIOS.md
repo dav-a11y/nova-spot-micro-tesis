@@ -13,7 +13,10 @@ tienda lo indica). Son precios de referencia por unidad, no facturas de compra.
 | Multiplexor I2C TCA9548A | 10.000 | Mercado Libre Colombia | https://articulo.mercadolibre.com.co/MCO-986688709-modulo-multiplexor-i2c-tca9548a-_JM |
 | Potenciómetro lineal B10K | 1.500 | Electronilab | https://electronilab.co/tienda/potenciometro-lineal-b-10k-ohm-15mm/ |
 | Multiplexor analógico CD74HC4067 | 8.900 | Electronilab | https://electronilab.co/tienda/modulo-multiplexor-digital-analogico-16-canales-cd74hc4067/ |
+| Cables jumper Dupont (lote) | 50.000 (total) | Estimación del equipo | Como referencia, un paquete de 40 cables de 20 cm cuesta de 6.800 a 8.000 COP (https://www.electronicaplugandplay.com, https://www.zamux.co, https://www.ferretronica.com). |
 
 Valor de referencia de un Spot Micro completo (SpotMicroAI): 420 a 510 USD, estimación con precios del
 2 de octubre de 2026, https://dreamingofrobots.com/diy/spotmicro. El diseño Nova SM3 es abierto (licencia MIT):
 https://novaspotmicro.com/ y https://www.thingiverse.com/thing:4767006.
+
+Conversión a pesos: TRM del 17 de noviembre de 2026, 3.316,70 COP por dólar (https://www.dolar-colombia.com/2026-11-17): 420 a 510 USD ≈ 1.393.000 a 1.692.000 COP.
