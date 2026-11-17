@@ -2986,4 +2986,4 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
   y 7.4, control residual con supervisor.
 - Forma: fuente en las 41 figuras; figuras de simulación rehechas (generar_figuras_simulacion.py);
   esquemáticos al 82 %; tablas 27, 28, 29 y 33 unidas en tab:seguimiento-robot.
-- Pendiente del usuario: confirmar con el profesor Gerson el capítulo único de marco teórico y conceptual.
+- Confirmado por el profesor Gerson (17-nov): marco teórico y conceptual en un solo capítulo (cap. 6).
