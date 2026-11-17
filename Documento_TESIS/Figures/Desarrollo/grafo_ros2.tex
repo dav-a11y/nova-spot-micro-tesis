@@ -1,5 +1,6 @@
 % Grafo de nodos y tópicos de ROS 2 (formato rqt_graph), dibujado con las conexiones capturadas
 % con `ros2 node info` sobre ppo_gazebo.launch.py el 17-nov-2026 (ros2_node_info_20261117.txt).
+% Flechas en ángulo recto; un punto indica que una línea se reparte a varios nodos.
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
   n/.style={rectangle,rounded corners=7pt,draw,thick,minimum height=0.75cm,inner xsep=5pt,font=\small},
@@ -7,52 +8,61 @@
   ct/.style={n,fill=blue!14},
   mo/.style={n,fill=orange!20},
   t/.style={rectangle,draw,fill=black!4,font=\scriptsize\ttfamily,inner sep=3pt,minimum height=0.55cm,align=center},
-  a/.style={-latex,semithick}]
+  a/.style={-latex,semithick},
+  p/.style={circle,fill,inner sep=1.1pt}]
 % fila 0: simulación
-\node[gz] (br) at (3.8,0) {/ros\_gz\_bridge};
-\node[gz] (jsb) at (12.6,0) {/joint\_state\_broadcaster};
+\node[gz] (br) at (3.4,0) {/ros\_gz\_bridge};
+\node[gz] (jsb) at (13.4,0) {/joint\_state\_broadcaster};
 % fila 1: tópicos de sensores
-\node[t] (imu) at (1.0,-1.5) {/nova/imu};
-\node[t] (con) at (3.8,-1.5) {/nova/contacts/*\\(4 patas)};
-\node[t] (pose) at (7.6,-1.5) {/world/.../\\dynamic\_pose};
-\node[t] (js) at (12.6,-1.5) {/joint\_states};
+\node[t] (imu) at (0.9,-1.5) {/nova/imu};
+\node[t] (con) at (3.4,-1.5) {/nova/contacts/*\\(4 patas)};
+\node[t] (pose) at (6.6,-1.5) {/world/.../\\dynamic\_pose};
+\node[t] (js) at (13.4,-1.5) {/joint\_states};
 % fila 2
-\node[ct] (ppo) at (4.0,-3.4) {/ppo\_residual\_node};
-\node[mo] (stab) at (10.6,-3.4) {/nova\_stability\_monitor};
-\node[mo] (met) at (14.6,-3.4) {/nova\_metrics};
-% fila 3
-\node[t] (jt) at (4.0,-5.0) {/joint\_trajectory\_controller/\\joint\_trajectory};
-\node[t] (st) at (10.6,-5.0) {/nova/stability};
-\node[mo] (rsp) at (14.4,-4.75) {/robot\_state\_publisher};
-% fila 4
-\node[ct] (jtc) at (4.0,-6.5) {/joint\_trajectory\_controller};
-\node[mo] (sup) at (10.6,-6.5) {/nova\_safety\_supervisor};
-\node[t] (cmd) at (14.6,-6.5) {/nova/gait\_command};
+\node[ct] (ppo) at (3.4,-3.6) {/ppo\_residual\_node};
+\node[mo] (stab) at (9.4,-3.6) {/nova\_stability\_monitor};
+\node[mo] (met) at (13.6,-3.6) {/nova\_metrics};
+\node[mo] (rsp) at (14.0,-4.9) {/robot\_state\_publisher};
+% filas 3 y 4
+\node[t] (jt) at (3.4,-5.2) {/joint\_trajectory\_controller/\\joint\_trajectory};
+\node[t] (st) at (9.4,-5.2) {/nova/stability};
+\node[ct] (jtc) at (3.4,-6.8) {/joint\_trajectory\_controller};
+\node[mo] (sup) at (9.4,-6.8) {/nova\_safety\_supervisor};
+\node[t] (cmd) at (14.0,-6.8) {/nova/gait\_command};
 % filas 5 y 6: lazo de la marcha
-\node[t] (diag) at (10.6,-8.0) {/nova/contact\_diagnostics};
-\node[ct] (gait) at (14.6,-8.0) {/gait\_controller};
-\node[mo] (cc) at (10.6,-9.4) {/nova\_contact\_comparator};
-\node[t] (ph) at (14.6,-9.4) {/nova/gait\_phase};
-\node[t] (nom) at (3.0,-9.4) {/nova/nominal\_trajectory};
-% conexiones: sensores
-\draw[a] (br) -- (imu);
-\draw[a] (br) -- (con);
-\draw[a] (br) -- (pose);
+\node[t] (diag) at (9.4,-8.3) {/nova/contact\_diagnostics};
+\node[ct] (gait) at (14.0,-8.3) {/gait\_controller};
+\node[mo] (cc) at (9.4,-9.8) {/nova\_contact\_comparator};
+\node[t] (ph) at (14.0,-9.8) {/nova/gait\_phase};
+\node[t] (nom) at (3.4,-9.8) {/nova/nominal\_trajectory};
+% simulación -> tópicos
+\draw[a] (2.4,-0.38) -- (2.4,-0.8) -- (0.9,-0.8) -- (imu.north);
+\draw[a] (3.4,-0.38) -- (con.north);
+\draw[a] (4.4,-0.38) -- (4.4,-0.8) -- (6.6,-0.8) -- (pose.north);
 \draw[a] (jsb) -- (js);
-\draw[a] (imu) -- (ppo);
-\draw[a] (con) -- (ppo);
-\draw[a] (pose) -- (ppo);
-\draw[a] (pose) -- (stab);
-\draw[a] (pose.south east) -- (met.north west);
-\draw[a] (pose.south) -- (7.6,-6.5) -- (sup.west);
-\draw[a] (js) -- (ppo.north east);
-\draw[a] (js) -- (stab);
-\draw[a] (js) -- (met);
-\draw[a] (js.east) -- (16.3,-1.5) |- (rsp.east);
+% imu y contactos -> PPO
+\draw[a] (0.9,-1.78) -- (0.9,-2.75) -- (2.2,-2.75) -- (2.2,-3.22);
+\draw[a] (3.4,-1.96) -- (3.4,-3.22);
+% dynamic_pose -> PPO, estabilidad, métricas y supervisor
+\draw[a] (6.0,-1.96) -- (6.0,-2.75) -- (4.4,-2.75) -- (4.4,-3.22);
+\draw[semithick] (6.9,-1.96) -- (6.9,-2.5);
+\node[p] at (6.9,-2.5) {};
+\draw[a] (6.9,-2.5) -- (12.7,-2.5) -- (12.7,-3.22);
+\node[p] at (8.1,-2.5) {};
+\draw[a] (8.1,-2.5) -- (8.1,-3.22);
+\draw[a] (6.9,-2.5) -- (6.9,-6.8) -- (sup.west);
+% joint_states -> PPO, estabilidad, métricas y robot_state_publisher
+\draw[semithick] (13.4,-1.78) -- (13.4,-2.2) -- (5.0,-2.2);
+\node[p] at (13.4,-2.2) {};
+\draw[a] (13.4,-2.2) -- (13.4,-3.22);
+\node[p] at (10.6,-2.2) {};
+\draw[a] (10.6,-2.2) -- (10.6,-3.22);
+\draw[a] (5.0,-2.2) -- (5.0,-3.22);
+\draw[a] (js.east) -- (16.4,-1.5) -- (16.4,-4.9) -- (rsp.east);
 % control
 \draw[a] (ppo) -- (jt);
 \draw[a] (jt) -- (jtc);
-\draw[a] (jt.east) -- (sup.north west);
+\draw[a] (jt.east) -- (8.0,-5.2) -- (8.0,-6.43);
 % monitoreo y lazo del supervisor
 \draw[a] (stab) -- (st);
 \draw[a] (st) -- (sup);
@@ -62,11 +72,12 @@
 \draw[a] (ph) -- (cc);
 \draw[a] (cc) -- (diag);
 \draw[a] (diag) -- (sup);
-\draw[a] (gait.east) -- (16.3,-8.0) |- (16.3,-10.6) -| (nom.south);
-\draw[a] (nom.west) -- (0.2,-9.4) |- (ppo.west);
+\draw[a] (gait.east) -- (16.4,-8.3) -- (16.4,-10.8) -- (3.4,-10.8) -- (nom.south);
+\draw[a] (nom.west) -- (0.2,-9.8) -- (0.2,-3.6) -- (ppo.west);
 % leyenda
-\node[gz,font=\footnotesize,minimum height=0.5cm] at (0.9,-11.5) {simulación};
-\node[ct,font=\footnotesize,minimum height=0.5cm] at (4.0,-11.5) {control de la marcha};
-\node[mo,font=\footnotesize,minimum height=0.5cm] at (8.0,-11.5) {monitoreo y seguridad};
-\node[t] at (11.2,-11.5) {tópico};
+\node[gz,font=\footnotesize,minimum height=0.5cm] at (0.9,-11.7) {simulación};
+\node[ct,font=\footnotesize,minimum height=0.5cm] at (4.0,-11.7) {control de la marcha};
+\node[mo,font=\footnotesize,minimum height=0.5cm] at (8.0,-11.7) {monitoreo y seguridad};
+\node[t] at (11.2,-11.7) {tópico};
+\node[p] at (12.5,-11.7) {}; \node[font=\footnotesize,anchor=west] at (12.6,-11.7) {la línea se reparte};
 \end{tikzpicture}}
