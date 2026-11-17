@@ -311,7 +311,62 @@ El parámetro $\lambda\in[0;\,1]$ regula el compromiso entre sesgo y varianza: c
 
 \subsection{Optimización de política proximal (PPO)}
 
-Aplicar el gradiente~\eqref{eq:gradiente-politica} con pasos grandes puede degradar bruscamente la política, porque los datos fueron recogidos con la política anterior. PPO (\emph{Proximal Policy Optimization})~\cite{schulman2017ppo} limita cuánto puede cambiar la política en cada actualización, con una idea cercana a TRPO~\cite{schulman2015trpo} pero mucho más sencilla de implementar. Se define la razón de probabilidades entre la política nueva y la que recogió los datos,
+La idea de PPO (\emph{Proximal Policy Optimization})~\cite{schulman2017ppo} se puede explicar
+sin ecuaciones. Tras cada recolección de datos, el algoritmo revisa cada acción que tomó la
+política y se hace dos preguntas: ¿fue mejor o peor de lo esperado? (lo dice la ventaja
+$\hat{A}_t$) y ¿cuánto ha cambiado ya la probabilidad de tomarla? (lo dice la razón $\rho_t$). Si
+fue buena, la red la hace más probable; si fue mala, menos probable; pero en cuanto la
+probabilidad ha cambiado más de un 20~\%, deja de empujarla. Así la red aprende poco a poco y no
+se estropea con un solo lote de datos. La Figura~\ref{fig:ppo-flujo} muestra este proceso como un
+diagrama de flujo.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  b/.style={rectangle,draw,rounded corners,fill=blue!10,text width=3.6cm,minimum height=1.0cm,align=center,font=\small},
+  g/.style={rectangle,draw,rounded corners,fill=green!12,text width=3.3cm,minimum height=1.0cm,align=center,font=\small},
+  tope/.style={rectangle,draw,rounded corners,fill=black!8,text width=3.3cm,minimum height=1.0cm,align=center,font=\small},
+  d/.style={diamond,draw,fill=orange!18,aspect=2.0,inner sep=1pt,align=center,font=\small},
+  a/.style={-latex,semithick},
+  l/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+\node[b] (dat) at (0,0) {Datos recogidos: estado, acción y ventaja $\hat{A}$ de cada paso};
+\node[b] (rho) at (0,-1.7) {Calcular $\rho$ = probabilidad nueva / probabilidad anterior};
+\node[d] (sig) at (0,-3.6) {¿$\hat{A}>0$?\\(¿fue buena?)};
+\node[d] (alt) at (-4.6,-5.6) {¿$\rho>1{,}2$?};
+\node[d] (baj) at (4.6,-5.6) {¿$\rho<0{,}8$?};
+\node[g] (sube) at (-6.6,-7.8) {Hacer la acción más probable};
+\node[tope] (topa) at (-2.6,-7.8) {Ya subió bastante: no se empuja más};
+\node[g] (baja) at (6.6,-7.8) {Hacer la acción menos probable};
+\node[tope] (topb) at (2.6,-7.8) {Ya bajó bastante: no se empuja más};
+\node[b] (act) at (0,-9.8) {Actualizar la red con todas las acciones del minilote};
+\node[d] (fin) at (0,-11.8) {¿Quedan épocas\\y KL $<0{,}03$?};
+\node[b] (nue) at (0,-13.9) {Recoger datos nuevos con la política actualizada};
+\draw[a] (dat) -- (rho);
+\draw[a] (rho) -- (sig);
+\draw[a] (sig.west) -| node[l,pos=0.25]{sí} (alt.north);
+\draw[a] (sig.east) -| node[l,pos=0.25]{no} (baj.north);
+\draw[a] (alt.west) -| node[l,pos=0.3]{no} (sube.north);
+\draw[a] (alt.east) -| node[l,pos=0.3]{sí} (topa.north);
+\draw[a] (baj.east) -| node[l,pos=0.3]{no} (baja.north);
+\draw[a] (baj.west) -| node[l,pos=0.3]{sí} (topb.north);
+\draw[a] (sube.south) |- (act.west);
+\draw[a] (topa.south) |- ([yshift=0.2cm]act.west);
+\draw[a] (baja.south) |- (act.east);
+\draw[a] (topb.south) |- ([yshift=0.2cm]act.east);
+\draw[a] (act) -- (fin);
+\draw[a] (fin.east) -- node[l,above,pos=0.35]{sí: otra época} (9.2,-11.8) -- (9.2,-1.7) -- (rho.east);
+\draw[a] (fin) -- node[l,right]{no} (nue);
+\end{tikzpicture}}
+\caption[Diagrama de flujo de una actualización de PPO.]{Diagrama de flujo de una actualización de PPO con $\epsilon=0{,}2$. Cada acción se hace más o menos probable según haya sido mejor o peor de lo esperado, pero solo hasta que su probabilidad cambia un 20~\% respecto de la política que recogió los datos. Fuente: elaboración propia a partir de~\cite{schulman2017ppo,raffin2021sb3}.}
+\label{fig:ppo-flujo}
+\end{figure}
+
+En términos formales, aplicar el gradiente~\eqref{eq:gradiente-politica} con pasos grandes puede
+degradar bruscamente la política, porque los datos fueron recogidos con la política anterior. PPO
+limita cuánto puede cambiar la política en cada actualización, con una idea cercana a
+TRPO~\cite{schulman2015trpo} pero mucho más sencilla de implementar. Se define la razón de
+probabilidades entre la política nueva y la que recogió los datos,
 \begin{equation}
     \rho_t(\theta)=\frac{\pi_\theta(\mathbf{a}_t\mid\mathbf{s}_t)}{\pi_{\theta_{\text{ant}}}(\mathbf{a}_t\mid\mathbf{s}_t)},
 \end{equation}
@@ -320,7 +375,18 @@ y se maximiza el objetivo recortado
     L^{\text{CLIP}}(\theta)=\mathbb{E}_t\Big[\min\big(\rho_t(\theta)\hat{A}_t,\;\operatorname{clip}(\rho_t(\theta),1-\epsilon,1+\epsilon)\,\hat{A}_t\big)\Big].
     \label{eq:ppo-clip}
 \end{equation}
-Si una acción resultó mejor que lo esperado ($\hat{A}_t>0$), el objetivo deja de premiar el aumento de su probabilidad cuando $\rho_t$ supera $1+\epsilon$; si resultó peor ($\hat{A}_t<0$), deja de premiar su reducción por debajo de $1-\epsilon$. Así cada actualización queda dentro de una región de confianza alrededor de la política anterior. Se usa $\epsilon=0{,}2$.
+La Figura~\ref{fig:ppo-recorte} dibuja este objetivo. Si una acción resultó mejor que lo esperado
+($\hat{A}_t>0$), el objetivo crece mientras su probabilidad aumenta, pero se vuelve plano cuando
+$\rho_t$ supera $1+\epsilon$: subirla más ya no da premio. Si resultó peor ($\hat{A}_t<0$), ocurre
+lo mismo al reducirla por debajo de $1-\epsilon$. Así cada actualización queda dentro de una región
+de confianza alrededor de la política anterior. Se usa $\epsilon=0{,}2$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{MarcoTeorico/ppo_objetivo_recortado.png}
+\caption[Objetivo recortado de PPO en función de la razón de probabilidades.]{Objetivo recortado de PPO en función de la razón de probabilidades $\rho$, con $\epsilon=0{,}2$. En la zona sombreada el objetivo es plano, de modo que cambiar más la probabilidad de la acción ya no mejora el objetivo. Fuente: elaboración propia con \texttt{generar\_figuras\_marco\_teorico.py}, a partir de~\cite{schulman2017ppo}.}
+\label{fig:ppo-recorte}
+\end{figure}
 
 La función de pérdida total que se minimiza combina el objetivo recortado, el error del crítico y un término de entropía:
 \begin{equation}

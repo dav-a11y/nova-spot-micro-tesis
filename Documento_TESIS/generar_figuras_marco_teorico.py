@@ -202,9 +202,40 @@ def estabilidad():
     plt.close(fig)
 
 
+def objetivo_recortado(eps=0.2):
+    """Objetivo recortado de PPO para una ventaja positiva y una negativa (Schulman et al., 2017)."""
+    rho = np.linspace(0.4, 1.6, 601)
+    fig, axs = plt.subplots(1, 2, figsize=(7.0, 2.9), sharey=False)
+    casos = [("a) Acción mejor de lo esperado ($\\hat{A}>0$)", 1.0), ("b) Acción peor de lo esperado ($\\hat{A}<0$)", -1.0)]
+    for ax, (titulo, A) in zip(axs, casos):
+        L = np.minimum(rho * A, np.clip(rho, 1 - eps, 1 + eps) * A)
+        if A > 0:
+            ax.axvspan(1 + eps, rho[-1], color="#e4e3dd", zorder=0)
+            ax.text(0.97, 0.12, "zona recortada:\nya no se premia\nsubir más", fontsize=7.5, color=TINTA2, ha="right", transform=ax.transAxes)
+        else:
+            ax.axvspan(rho[0], 1 - eps, color="#e4e3dd", zorder=0)
+            ax.text(0.03, 0.12, "zona recortada:\nya no se premia\nbajar más", fontsize=7.5, color=TINTA2, ha="left", transform=ax.transAxes)
+        ax.plot(rho, L, color=IZQ, linewidth=2)
+        ax.axvline(1.0, color=TINTA2, linewidth=0.8, linestyle="--")
+        ax.text(1.01, 0.88 if A < 0 else 0.6, "política\nsin cambio", fontsize=7.5, color=TINTA2, transform=ax.get_xaxis_transform())
+        for x in (1 - eps, 1 + eps):
+            ax.axvline(x, color=REJILLA, linewidth=0.8)
+        ax.set_xticks([0.6, 0.8, 1.0, 1.2, 1.4], ["0,6", "0,8 (1−ε)", "1", "1,2 (1+ε)", "1,4"], fontsize=7.5)
+        ax.set_xlabel("ρ = probabilidad nueva / probabilidad anterior", fontsize=8)
+        ax.set_ylabel("objetivo $L^{\\mathrm{CLIP}}$", fontsize=8)
+        ax.set_yticks([])
+        for s in ("top", "right"):
+            ax.spines[s].set_visible(False)
+        ax.set_title(titulo, loc="left", fontsize=9)
+    fig.tight_layout()
+    fig.savefig(DIR / "ppo_objetivo_recortado.png", dpi=220, facecolor="white")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     secuencias_muybridge()
     diagrama_apoyos()
     desfases()
     estabilidad()
+    objetivo_recortado()
     print("Figuras del marco teórico generadas en", DIR)
