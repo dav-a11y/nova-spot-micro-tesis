@@ -3,6 +3,11 @@
 \usepackage{tikz}
 \usetikzlibrary{shapes,arrows,positioning,decorations.pathreplacing,babel}
 \usepackage{float}
+\usepackage{lscape}
+% Páginas horizontales: lscape gira el contenido y /Rotate gira la página en el visor de PDF.
+\newenvironment{paginahorizontal}%
+  {\clearpage\global\pdfpageattr\expandafter{\the\pdfpageattr/Rotate 90}\begin{landscape}}%
+  {\end{landscape}\clearpage\global\pdfpageattr{}}
 \usepackage[section]{placeins}
 \usepackage{graphicx}
 \usepackage{etoolbox}

@@ -182,23 +182,27 @@ selección del multiplexor analógico (MUX\_S0 a MUX\_S3, pines D4 a D7) y su sa
 A0). La revisión eléctrica de KiCad no encontró errores. El proyecto, que permite editarlos y
 regenerarlos, está en \path{Electronica/kicad_nova/}.
 
-\begin{figure}[p]
+\begin{paginahorizontal}
+\begin{figure}[H]
 \centering
-\includegraphics[page=1,angle=90,width=\textwidth,height=0.86\textheight,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}
+\includegraphics[page=1,width=\linewidth,height=0.84\textwidth,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}
 \caption[Esquemático, hoja 1/3.]{Esquemático de la plataforma ensayada, hoja 1/3. Control y actuadores: Arduino Uno, controlador PWM PCA9685 (0x40), 12 servomotores MG996R y fuente de 6~V. Fuente: elaboración propia en KiCad~8.}
 \label{fig:esq-control}
 \end{figure}
+\clearpage
 
-\begin{figure}[p]
+\begin{figure}[H]
 \centering
-\includegraphics[page=2,angle=90,width=\textwidth,height=0.86\textheight,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}
+\includegraphics[page=2,width=\linewidth,height=0.84\textwidth,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}
 \caption[Esquemático, hoja 2/3.]{Esquemático de la plataforma ensayada, hoja 2/3. Encoders magnéticos: multiplexores I$^2$C TCA9548A (0x70 y 0x71) y 12 encoders AS5600. Fuente: elaboración propia en KiCad~8.}
 \label{fig:esq-encoders}
 \end{figure}
+\clearpage
 
-\begin{figure}[p]
+\begin{figure}[H]
 \centering
-\includegraphics[page=3,angle=90,width=\textwidth,height=0.86\textheight,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}
+\includegraphics[page=3,width=\linewidth,height=0.84\textwidth,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}
 \caption[Esquemático, hoja 3/3.]{Esquemático de la plataforma ensayada, hoja 3/3. Potenciómetros: multiplexor analógico CD74HC4067, 12 seguidores de tensión (LM324) y 12 potenciómetros de 10~k$\Omega$. Fuente: elaboración propia en KiCad~8.}
 \label{fig:esq-potenciometros}
 \end{figure}
+\end{paginahorizontal}
