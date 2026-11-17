@@ -7,13 +7,12 @@ El desempeño locomotor depende de la configuración estructural, la posición d
 
 Los enfoques modernos incorporan el estado del robot y la interacción pie--suelo para ajustar el movimiento. El control predictivo basado en modelo y la optimización de cuerpo completo permiten imponer restricciones de contacto y de los actuadores, además de responder a perturbaciones durante la locomoción~\cite{dicarlo2018mpc,neunert2018wholebody}. Estos resultados evidencian que el desarrollo de un sistema cuadrúpedo requiere integrar de manera coherente el diseño mecánico, el modelo matemático, la simulación y la arquitectura electrónica de control.
 
-En plataformas de bajo costo, la incorporación de aprendizaje por refuerzo
-requiere una delimitación adicional. Una política aprendida puede modificar la
-respuesta locomotora, pero si actúa directamente sobre los actuadores o si se
-entrena con observaciones que no existen en el robot físico, la comparación deja de ser trazable y aumenta el riesgo al transferirla al robot. Por esta razón, en
-esta tesis el aprendizaje por refuerzo se plantea como una capa correctiva
-acotada sobre una marcha nominal: la referencia de la marcha (gateo, paso u otra) define el movimiento principal y la política solo puede proponer ajustes limitados,
-supervisados y comparables contra esa misma referencia sin aprendizaje.
+En un robot de bajo costo, el aprendizaje por refuerzo debe usarse con cuidado. Si una red
+neuronal moviera directamente los motores, o aprendiera con información que el robot real no
+tiene, sería difícil saber qué está haciendo y arriesgado pasarla al robot. Por eso, en esta tesis
+la red no reemplaza a la marcha: la marcha nominal, diseñada a mano, produce el movimiento, y la
+red solo le suma pequeñas correcciones, dentro de límites. Así se puede comparar siempre la marcha
+sola con la marcha corregida.
 
 El presente proyecto desarrolló progresivamente el sistema de locomoción de la
 plataforma Nova Spot Micro. Se construyeron modelos matemáticos y descripciones
@@ -30,17 +29,15 @@ presentados distinguen los componentes comprobados en simulación de los
 comprobados en el robot físico suspendido, y estos de la locomoción apoyada en
 el suelo, que queda fuera del alcance de los ensayos realizados.
 
-La evaluación se estructura alrededor de una comparación entre dos condiciones:
-la marcha nominal y la misma marcha nominal con corrección aprendida. El
-funcionamiento se juzga mediante margen de estabilidad estática, seguimiento de
-posición articular y repetibilidad del patrón de marcha, de modo que una mejora
-solo puede aceptarse si conserva continuidad, estabilidad y repetibilidad bajo
-las mismas condiciones experimentales. Las primeras campañas, en simulación,
-documentaron modelos, supervisión y un resultado negativo de PPO residual. Las
-campañas posteriores, con un modelo del actuador identificado en el robot real,
-llevaron las políticas al prototipo físico suspendido, donde la política de gateo redujo el error de seguimiento y la desviación de las coxas frente a la marcha nominal.
-La validación de la locomoción apoyada en el suelo se plantea como la siguiente etapa
-del trabajo (capítulo~\ref{cap:trabajo-futuro}).
+La evaluación compara dos condiciones: la marcha nominal sola y la misma marcha con la corrección
+aprendida. Se usan tres pruebas: el margen de estabilidad estática, el seguimiento de la posición
+de las articulaciones y la repetibilidad del patrón de marcha. Una corrección solo se acepta si
+mejora sin empeorar la continuidad, la estabilidad ni la repetibilidad. Las primeras campañas, en
+simulación, dieron un resultado negativo: la corrección aprendida no mejoró la marcha. Las
+siguientes, con un modelo de los servos medido en el robot real, llevaron las políticas al robot
+suspendido, donde la de gateo redujo el error de seguimiento y la desviación de las coxas frente a
+la marcha nominal. La validación sobre el suelo se plantea como la siguiente etapa
+(capítulo~\ref{cap:trabajo-futuro}).
 
 \section{Estructura del documento y trazabilidad}
 \label{sec:guia-lectura}
@@ -48,7 +45,7 @@ del trabajo (capítulo~\ref{cap:trabajo-futuro}).
 El documento sigue el orden del trabajo:
 \begin{itemize}
     \item \textbf{Problema y alcance.} Los capítulos~\ref{cap:planteamiento} a~\ref{cap:alcance} plantean el problema, los objetivos, la justificación y el alcance.
-    \item \textbf{Fundamentos.} Los capítulos~\ref{cap:marco-teorico} a~\ref{cap:estado-arte} reúnen el marco teórico (cinemática, dinámica, aprendizaje por refuerzo y PPO), el marco conceptual y el estado del arte.
+    \item \textbf{Fundamentos.} El capítulo~\ref{cap:marco-teorico} reúne el marco teórico y conceptual (marchas cuadrúpedas, cinemática, dinámica, aprendizaje por refuerzo y PPO, y los conceptos del trabajo), y el capítulo~\ref{cap:estado-arte}, el estado del arte.
     \item \textbf{Desarrollo.} El capítulo~\ref{cap:modelo} presenta el modelo matemático implementado, y los capítulos~\ref{cap:metodologia} y~\ref{cap:desarrollo}, la metodología y el desarrollo en simulación. El capítulo~\ref{cap:plataforma-fisica} describe el robot físico y su instrumentación, y el capítulo~\ref{cap:ppo-fisico}, el entrenamiento de las políticas PPO con el modelo del robot real.
     \item \textbf{Resultados y cierre.} Los capítulos~\ref{cap:resultados} a~\ref{cap:conclusiones} contienen los resultados, la discusión y las conclusiones por objetivo. El capítulo~\ref{cap:trabajo-futuro} propone la siguiente etapa, y el capítulo~\ref{cap:cronograma}, el cronograma y el presupuesto.
     \item \textbf{Anexos.} El anexo~\ref{cap:anexos} reúne la matriz objetivo--evidencia, los protocolos, la lista de materiales, los comandos de reproducción y las gráficas de la sustentación.

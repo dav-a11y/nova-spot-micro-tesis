@@ -2942,3 +2942,12 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
 - Un solo PDF de la tesis: `Documento_TESIS/Tesis_Nova_Spot_Micro.pdf` (lo genera `compilar.sh`); no hay
   copias ni accesos directos en el Escritorio. Se borraron las copias antiguas (22-oct, 5-nov, preliminar y la del
   Escritorio).
+
+## 17-nov-2026: marco teórico y conceptual en un solo capítulo, con diagramas
+
+- Por pedido del director: el marco conceptual se integró en el capítulo 6 («Marco teórico y conceptual»); los
+  archivos de los capítulos siguientes se renumeraron (07 Estado del arte … 18 Anexos).
+- Figuras nuevas: marchas (Muybridge, apoyos y desfases de las seis marchas, estática frente a dinámica), mapa de
+  conceptos, ciclo del aprendizaje por refuerzo, ciclo de PPO, diagrama de bloques del control residual y
+  comparación «la red controla todo» frente a «la red solo corrige». Estado del arte e introducción reescritos con
+  frases cortas; tabla comparativa con MIT Cheetah 3 y ANYmal.
