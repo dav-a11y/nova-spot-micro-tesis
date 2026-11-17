@@ -54,7 +54,7 @@ arrow/.style={-latex,semithick}]
 \draw[arrow] (mux) -- (io);
 \draw[arrow] (cam) -- (pc);
 \end{tikzpicture}}
-\caption{Arquitectura física del robot.}
+\caption[Arquitectura física del robot.]{Arquitectura física del robot. Fuente: elaboración propia.}
 \label{fig:arquitectura-fisica}
 \end{figure}
 
@@ -202,7 +202,7 @@ completa, para poder reproducirla.
 \draw[a] (f5) -- (f6); \draw[a] (f6) -- (f7); \draw[a] (f7) -- (f8);
 \draw[a] (f8.west) -- ++(-0.5,0) |- node[pos=0.25,left,font=\scriptsize,align=right]{esperar al\\siguiente paso\\(30~ms)} (f1.west);
 \end{tikzpicture}}
-\caption{Bucle de control del robot.}
+\caption[Bucle de control del robot.]{Bucle de control del robot. Fuente: elaboración propia a partir de \texttt{ejecutar\_politica\_robot.py}.}
 \label{fig:bucle-control}
 \end{figure}
 
@@ -290,7 +290,7 @@ Desde el 11 de noviembre & Cuatro, todas por USB al PC de control, grabadas junt
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{Resultados/camaras_identificacion_patas.jpg}
-\caption{Identificación visual de las piezas de las patas.}
+\caption[Identificación visual de las piezas de las patas.]{Identificación visual de las piezas de las patas. Fuente: grabaciones del sistema de cámaras, \texttt{Experimentos/camaras/}.}
 \label{fig:camaras-patas}
 \end{figure}
 

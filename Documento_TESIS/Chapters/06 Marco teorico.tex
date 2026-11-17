@@ -46,7 +46,7 @@ apoyos reales sobre el suelo se estudiaron en simulación.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{MarcoTeorico/secuencias_perro_muybridge.png}
-\caption[Gateo y paso, trote y galope del perro (Muybridge, 1887).]{Gateo y paso, trote y galope del perro (Muybridge, 1887)~\cite{muybridge1887}. En el animal, el gateo y el paso comparten la secuencia de patas y se distinguen por el factor de apoyo $\beta$.}
+\caption[Gateo y paso, trote y galope del perro (Muybridge, 1887).]{Gateo y paso, trote y galope del perro (Muybridge, 1887)~\cite{muybridge1887}. En el animal, el gateo y el paso comparten la secuencia de patas y se distinguen por el factor de apoyo $\beta$. Fuente: láminas 704, 705 y 707 de Muybridge, dominio público (Wikimedia Commons).}
 \label{fig:muybridge-perro}
 \end{figure}
 
@@ -89,7 +89,7 @@ Las marchas usadas en esta tesis son las siguientes:
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{MarcoTeorico/desfases_marchas.png}
-\caption{Desfase de las patas en las seis marchas.}
+\caption[Desfase de las patas en las seis marchas.]{Desfase de las patas en las seis marchas. Fuente: elaboración propia con \texttt{generar\_figuras\_marco\_teorico.py}, a partir del generador de marchas del entrenamiento.}
 \label{fig:desfases-marchas}
 \end{figure}
 
@@ -116,7 +116,7 @@ dinámicas.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth]{MarcoTeorico/estabilidad_estatica_dinamica.png}
-\caption{Marchas estática y dinámica.}
+\caption[Marchas estática y dinámica.]{Marchas estática y dinámica. Fuente: elaboración propia con \texttt{generar\_figuras\_marco\_teorico.py}.}
 \label{fig:estabilidad}
 \end{figure}
 
@@ -151,7 +151,7 @@ objetivo específico.
 \node[oe,above=0.1cm of apr] {OE3};
 \node[oe,above=0.1cm of eva] {OE4};
 \end{tikzpicture}}
-\caption{Relación entre conceptos y objetivos.}
+\caption[Relación entre conceptos y objetivos.]{Relación entre conceptos y objetivos. Fuente: elaboración propia.}
 \label{fig:mapa-conceptos}
 \end{figure}
 
@@ -241,7 +241,7 @@ la regla que elige la acción en cada estado, que obtiene la mayor recompensa ac
 \draw[a] (en.south) -- ++(0,-0.9) -| (ag.south);
 \node[font=\small,fill=white] at (4.25,-1.6) {estado $\mathbf{s}_{t+1}$: ángulos y fase de la marcha};
 \end{tikzpicture}
-\caption{Ciclo del aprendizaje por refuerzo.}
+\caption[Ciclo del aprendizaje por refuerzo.]{Ciclo del aprendizaje por refuerzo. Fuente: elaboración propia a partir de~\cite{sutton2018rl}.}
 \label{fig:ciclo-rl}
 \end{figure}
 
@@ -328,7 +328,7 @@ Figura~\ref{fig:ppo-flujo} resume la idea.
 \draw[a] (fin.east) -- node[l,above,pos=0.35]{sí: otra época} (9.2,-11.8) -- (9.2,-1.7) -- (rho.east);
 \draw[a] (fin) -- node[l,right]{no} (nue);
 \end{tikzpicture}}
-\caption{Actualización de la política PPO.}
+\caption[Actualización de la política PPO.]{Actualización de la política PPO. Fuente: elaboración propia a partir de~\cite{schulman2017ppo}.}
 \label{fig:ppo-flujo}
 \end{figure}
 
@@ -356,7 +356,7 @@ la política cambia demasiado.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\textwidth]{MarcoTeorico/ppo_objetivo_recortado.png}
-\caption{Función objetivo recortada de PPO.}
+\caption[Función objetivo recortada de PPO.]{Función objetivo recortada de PPO. Fuente: elaboración propia a partir de~\cite{schulman2017ppo}, con \texttt{generar\_figuras\_marco\_teorico.py}.}
 \label{fig:ppo-recorte}
 \end{figure}
 
@@ -384,7 +384,7 @@ El entrenamiento alterna dos fases, que se repiten hasta completar el número de
 \draw[a] (rec) -- (ven); \draw[a] (ven) -- (opt);
 \draw[a] (opt.south) -- ++(0,-0.5) -| node[pos=0.25,below,font=\small]{se repite con la política nueva} (rec.south);
 \end{tikzpicture}
-\caption{Ciclo de entrenamiento PPO.}
+\caption[Ciclo de entrenamiento PPO.]{Ciclo de entrenamiento PPO. Fuente: elaboración propia a partir de~\cite{schulman2017ppo,raffin2021sb3}.}
 \label{fig:ciclo-ppo}
 \end{figure}
 
