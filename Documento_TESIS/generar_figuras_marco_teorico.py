@@ -102,7 +102,7 @@ def diagrama_apoyos():
     from matplotlib import font_manager
     for f in Path("/usr/share/texmf/fonts/opentype/public/tex-gyre").glob("texgyrepagella-*.otf"):
         font_manager.fontManager.addfont(str(f))
-    estilo = {"font.family": "TeX Gyre Pagella", "font.size": 9, "axes.edgecolor": "black",
+    estilo = {"hatch.color": "0.45", "hatch.linewidth": 0.5, "font.family": "TeX Gyre Pagella", "font.size": 9, "axes.edgecolor": "black",
               "axes.linewidth": 0.8, "xtick.color": "black", "ytick.color": "black",
               "xtick.direction": "in", "ytick.direction": "in", "xtick.major.size": 3,
               "ytick.major.size": 0, "text.color": "black", "axes.labelcolor": "black"}
@@ -114,11 +114,13 @@ def diagrama_apoyos():
             for fila, pata in enumerate(PATAS):
                 y = 3 - fila
                 en_suelo = np.array([apoyo(x, pata) for x in c])
+                # fase de vuelo: barra completa gris claro rayada; encima, la fase de apoyo en negro
+                ax.barh(y, 1.0, left=0.0, height=0.5, facecolor="0.88", edgecolor="black",
+                        linewidth=0.6, hatch="////", zorder=1)
                 bordes = np.flatnonzero(np.diff(np.r_[0, en_suelo.astype(int), 0]))
                 for ini, fin in zip(bordes[::2], bordes[1::2]):
                     ax.barh(y, (fin - ini) / len(c), left=ini / len(c), height=0.5,
-                            color="0.15", edgecolor="black", linewidth=0.6)
-                ax.axhline(y, color="0.75", linewidth=0.4, zorder=0)
+                            color="0.15", edgecolor="black", linewidth=0.6, zorder=2)
             ax.set_yticks(range(4), [abrev[p] for p in reversed(PATAS)])
             ax.set_xlim(0, 1)
             ax.set_ylim(-0.6, 3.6)
@@ -132,7 +134,7 @@ def diagrama_apoyos():
         for ax in axs[:, 0]:
             ax.set_ylabel("Pata")
         h = [plt.Rectangle((0, 0), 1, 1, facecolor="0.15", edgecolor="black", linewidth=0.6),
-             plt.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor="black", linewidth=0.6)]
+             plt.Rectangle((0, 0), 1, 1, facecolor="0.88", edgecolor="black", linewidth=0.6, hatch="////")]
         fig.legend(h, ["Fase de apoyo (pata en el suelo)", "Fase de vuelo (pata en el aire)"],
                    loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.0), fontsize=9)
         fig.text(0.5, 0.005, "DI: delantera izquierda · DD: delantera derecha · TI: trasera izquierda · "
