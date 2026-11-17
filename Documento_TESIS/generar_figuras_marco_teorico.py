@@ -217,7 +217,14 @@ def objetivo_recortado(eps=0.2):
             ax.text(0.03, 0.12, "zona recortada:\nya no se premia\nbajar más", fontsize=7.5, color=TINTA2, ha="left", transform=ax.transAxes)
         ax.plot(rho, L, color=IZQ, linewidth=2)
         ax.axvline(1.0, color=TINTA2, linewidth=0.8, linestyle="--")
-        ax.text(1.01, 0.88 if A < 0 else 0.6, "política\nsin cambio", fontsize=7.5, color=TINTA2, transform=ax.get_xaxis_transform())
+        # Etiqueta en la zona libre bajo la curva, sin tocar la línea azul ni la zona recortada.
+        if A > 0:
+            ax.text(1.02, 0.40, "política\nsin cambio", fontsize=7.5, color=TINTA2, ha="left", va="center",
+                    transform=ax.get_xaxis_transform())
+        else:
+            ax.text(0.98, 0.40, "política\nsin cambio", fontsize=7.5, color=TINTA2, ha="right", va="center",
+                    transform=ax.get_xaxis_transform())
+        ax.margins(y=0.12)
         for x in (1 - eps, 1 + eps):
             ax.axvline(x, color=REJILLA, linewidth=0.8)
         ax.set_xticks([0.6, 0.8, 1.0, 1.2, 1.4], ["0,6", "0,8 (1−ε)", "1", "1,2 (1+ε)", "1,4"], fontsize=7.5)
