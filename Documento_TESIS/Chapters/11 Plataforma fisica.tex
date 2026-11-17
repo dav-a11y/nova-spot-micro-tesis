@@ -16,7 +16,9 @@ Todos los ensayos de esta tesis se hicieron con la arquitectura de la
 Figura~\ref{fig:arquitectura-fisica}. Un PC con Ubuntu~22.04 ejecuta el bucle de
 control: la marcha nominal, la política PPO, las saturaciones y el registro. Envía
 las órdenes por USB serie (115\,200 baudios) a un Arduino Uno (ATmega328P, firmware
-\path{movimiento_suspendido_11_servos}), que hace de interfaz de entrada y salida.
+\path{movimiento_suspendido_11_servos}), que hace de interfaz de entrada y salida. El nombre del
+firmware es el de su primera versión, que movía once servos; la versión usada en los ensayos
+gobierna los doce.
 El Arduino gobierna los doce servomotores MG996R a través de un controlador PWM PCA9685
 por I$^2$C y lee la realimentación articular: potenciómetros, a través de un
 multiplexor analógico, y encoders magnéticos AS5600, a través de dos multiplexores

@@ -1,6 +1,5 @@
 \chapter{Resultados verificados}
 \label{cap:resultados}
-\input{Chapters/datos/inventario_resultados}
 
 \section{Síntesis de resultados y nivel de evidencia}
 
@@ -245,7 +244,7 @@ simulación.
 \label{tab:parecido}
 \begin{tabular}{lrrrrr}
 \toprule
-\rowcolor{cabeceratabla} \bfseries Articulación & \bfseries Paso & \bfseries Gateo & \bfseries Trote & \bfseries Carrera & \bfseries Galope \\
+\rowcolor{cabeceratabla} \bfseries Articulación & \bfseries Gateo & \bfseries Paso & \bfseries Trote & \bfseries Carrera & \bfseries Galope \\
 \midrule
 Fémur delantero derecho & 100 & 81 & 95 & 97 & 83 \\
 Fémur delantero izquierdo & 79 & 95 & 77 & 77 & 67 \\
@@ -295,7 +294,10 @@ interfaz de E/S durante un trote, y el desgaste tras unas doce horas de ensayos.
 hicieron \InvTotal{} entrenamientos PPO (\InvSimulacion{} en la etapa de simulación y \InvReal{}
 con el modelo del robot real) y se grabaron \InvGrabaciones{} sesiones en el robot, de las cuales
 \InvCaminatasValidas{} son caminatas de comparación válidas y \InvCaminatasFallo{} se
-descartaron. El detalle está en el inventario generado por
+descartaron; el resto son grabaciones de calibración, identificación de sensores, cámaras y
+sincronía, y de caminatas de prueba. Sin las de calibración, identificación y revisión de
+sensores quedan las 193 caminatas usadas para validar la vigilancia de movimiento
+(sección~\ref{sec:control-realimentacion}). El detalle está en el inventario generado por
 \path{Documento_TESIS/generar_inventario_resultados.py}.
 
 
@@ -304,7 +306,7 @@ descartaron. El detalle está en el inventario generado por
 
 La Figura~\ref{fig:impresion-piezas} documenta el laminado y la impresión de dos piezas
 estructurales del cuadrúpedo. Según la identificación usada durante las pruebas, la pieza
-amarilla se imprimió con filamento de 1,5~mm y la negra con filamento de 2,5~mm. En el montaje y
+amarilla se imprimió con filamento de 1,75~mm y la negra con filamento de 2,5~mm. En el montaje y
 el contacto de la pata con el suelo se observó cualitativamente mayor flexibilidad en la pieza
 negra, lo que aportó una respuesta elástica ante el impacto. Esta observación no proviene de un
 ensayo mecánico instrumentado.
@@ -366,8 +368,9 @@ con la marcha sin corrección en el robot.
 Gateo & v14 (semilla 43) & Sí, en 2 de 3 vueltas \\
 Trote & v15 (semilla 307) & Sí \\
 Paso & v16 (semilla 563) & Sí, con la postura del 27 de octubre \\
-Galope & v20 & En parte: patas sí, coxas no \\
+Galope & v20 (semilla 811)\textsuperscript{a} & En parte: patas sí, coxas no \\
 \bottomrule
+\rowcolor{white}\multicolumn{3}{p{0.86\textwidth}}{\footnotesize \textsuperscript{a} El 27 de octubre se compararon en el robot tres políticas de galope de la etapa v18--v28 (v18, v19 y v20) contra la marcha sin corrección; la v20 fue la mejor. Las de galope v28 y v32 se eligieron después por viabilidad en simulación y en el robot solo se registraron para medir su parecido con la simulación.} \\
 \end{tabular}
 \end{table}
 
