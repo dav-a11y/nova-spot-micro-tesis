@@ -18,6 +18,38 @@ articulaciones y la fuerza que pueden hacer los motores~\cite{bellicoso2018dynam
 El controlador predictivo del MIT Cheetah~3 simplifica el modelo para poder resolverlo en tiempo
 real y así corre y responde a empujones~\cite{dicarlo2018mpc}.
 
+La Figura~\ref{fig:control-modelos} resume cómo funciona este tipo de control y por qué no se
+puede aplicar tal cual al robot de esta tesis.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  b/.style={rectangle,draw,rounded corners,fill=blue!10,text width=2.6cm,minimum height=1.25cm,align=center,font=\small},
+  g/.style={rectangle,draw,rounded corners,fill=black!8,text width=2.6cm,minimum height=1.25cm,align=center,font=\small},
+  s/.style={rectangle,draw,rounded corners,fill=green!12,text width=2.6cm,minimum height=1.25cm,align=center,font=\small},
+  nv/.style={rectangle,draw,rounded corners,fill=orange!18,text width=2.6cm,minimum height=1.25cm,align=center,font=\small},
+  a/.style={-latex,semithick}]
+\node[font=\small\bfseries,anchor=west] at (-1.4,1.3) {a) Control basado en modelos (MPC), cada pocos milisegundos};
+\node[b] (est) at (0,0) {Estado medido del robot};
+\node[b] (opt) at (3.4,0) {Optimizador: dinámica, contactos y límites};
+\node[b] (par) at (6.8,0) {Fuerza (par) para cada motor};
+\node[b] (mot) at (10.2,0) {Motores con control de par};
+\node[s] (rob) at (13.6,0) {Robot};
+\draw[a] (est) -- (opt); \draw[a] (opt) -- (par); \draw[a] (par) -- (mot); \draw[a] (mot) -- (rob);
+\draw[a] (rob.south) -- (13.6,-1.2) -- node[below,font=\scriptsize]{sensores rápidos de fuerza, posición e inclinación} (0,-1.2) -- (est.south);
+\node[font=\small\bfseries,anchor=west] at (-1.4,-2.5) {b) Requisitos frente al Nova Spot Micro};
+\node[g] (r1) at (0,-3.8) {Requiere motores de par};
+\node[g] (r2) at (3.4,-3.8) {Requiere sensores rápidos};
+\node[g] (r3) at (6.8,-3.8) {Requiere computador potente a bordo};
+\node[nv] (nova) at (10.2,-3.8) {Nova: servos de posición; no cumple los requisitos};
+\node[s] (idea) at (13.6,-3.8) {Se adopta: marcha base + capa de corrección};
+\draw[a] (r1) -- (r2); \draw[a] (r2) -- (r3); \draw[a] (r3) -- (nova); \draw[a] (nova) -- (idea);
+\end{tikzpicture}}
+\caption[Control basado en modelos y su relación con el Nova Spot Micro.]{Control basado en modelos: a) ciclo de optimización del controlador; b) por qué no se aplica tal cual al Nova Spot Micro y qué idea se toma de él. Fuente: elaboración propia a partir de~\cite{bellicoso2018dynamic,dicarlo2018mpc}.}
+\label{fig:control-modelos}
+\end{figure}
+
 De estos trabajos se extraen dos lecciones:
 \begin{itemize}
     \item \textbf{El control depende del hardware.} Estos métodos necesitan motores que
@@ -116,7 +148,8 @@ simulador físico pensado para robots articulados y control basado en
 modelos~\cite{todorov2012mujoco,tassa2018controlsuite}, y en esta tesis se combina con ROS~2
 para organizar la comunicación entre programas.
 
-Pero el simulador nunca es igual al robot. Una política entrenada con datos perfectos puede
+La Figura~\ref{fig:sim-a-robot} resume las tres condiciones que debe cumplir el paso del
+simulador al robot. Pero el simulador nunca es igual al robot. Una política entrenada con datos perfectos puede
 depender de información que el robot no tiene, o no haber visto nunca la holgura de los
 engranajes, la fricción, el retardo de los servos o las caídas de tensión. Por eso:
 \begin{itemize}
@@ -124,6 +157,26 @@ engranajes, la fricción, el retardo de los servos o las caídas de tensión. Po
     \item el simulador debe imitar los defectos del robot, empezando por los de sus motores;
     \item las unidades, la frecuencia de control y los límites deben ser iguales en ambos.
 \end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  b/.style={rectangle,draw,rounded corners,fill=blue!10,text width=2.8cm,minimum height=1.2cm,align=center,font=\small},
+  p/.style={rectangle,draw,rounded corners,fill=orange!18,text width=4.6cm,minimum height=1.0cm,align=center,font=\small},
+  s/.style={rectangle,draw,rounded corners,fill=green!12,text width=2.8cm,minimum height=1.2cm,align=center,font=\small},
+  a/.style={-latex,semithick}]
+\node[b,minimum height=4.2cm] (sim) at (0,0) {Simulador (MuJoCo) y entrenamiento PPO};
+\node[s,minimum height=4.2cm] (rob) at (11,0) {Robot real};
+\node[p] (c1) at (5.5,1.4) {1. La política usa solo lo que el robot puede medir};
+\node[p] (c2) at (5.5,0) {2. El simulador imita los motores: retardo, zona muerta y variaciones al azar};
+\node[p] (c3) at (5.5,-1.4) {3. Mismas unidades, 30~ms por paso y mismos topes};
+\foreach \c in {c1,c2,c3} {\draw[a] (sim.east |- \c) -- (\c); \draw[a] (\c) -- (rob.west |- \c);}
+\draw[a,dashed] (rob.south) -- (11,-2.8) -- node[below,font=\scriptsize]{lo medido en el robot (sensores y cámaras) corrige el modelo del simulador} (0,-2.8) -- (sim.south);
+\end{tikzpicture}}
+\caption[Condiciones para pasar del simulador al robot.]{Condiciones para pasar una política del simulador al robot real y ciclo de corrección del modelo. Fuente: elaboración propia a partir de~\cite{tobin2017domain,hwangbo2019anymal}.}
+\label{fig:sim-a-robot}
+\end{figure}
 
 \section{Comparación con el Nova Spot Micro}
 

@@ -412,7 +412,10 @@ La Figura~\ref{fig:control-residual} muestra cómo se arma la orden en cada paso
 30~ms: la marcha nominal da la posición base de cada articulación; la política, a partir de lo
 que miden los sensores, propone una corrección; la corrección se recorta a $\pm0{,}08$~rad
 ($\pm4{,}6^\circ$) y a un cambio de 0,02~rad por paso; se suma a la marcha, y la orden total pasa
-por los topes de cada articulación antes de llegar a los servos.
+por los topes de cada articulación antes de llegar a los servos. En paralelo, un supervisor de seguridad vigila
+lo que miden los sensores y detiene la marcha si algo sale de los límites: en simulación, la
+inclinación y los contactos; en el robot, que las articulaciones se muevan cuando la orden
+cambia (sección~\ref{sec:control-realimentacion}).
 
 \begin{figure}[htbp]
 \centering
@@ -436,9 +439,13 @@ por los topes de cada articulación antes de llegar a los servos.
 \draw[a] (srv) -- (rob);
 \draw[a] (pol) -- (sat);
 \draw[a] (sat) -- node[right,font=\scriptsize]{corrección $\Delta\mathbf{q}_t$} (suma);
+\node[rectangle,draw,rounded corners,fill=black!8,text width=3.3cm,minimum height=1.25cm,align=center,font=\small] (sup) at (8.4,-2.4) {Supervisor de seguridad};
 \draw[a] (rob.south) -- (12.4,-4.0) -- node[below,font=\scriptsize]{sensores: ángulos de fémures y tibias, y fase de la marcha} (0,-4.0) -- (pol.south);
+\fill (8.4,-4.0) circle (1.6pt);
+\draw[a] (8.4,-4.0) -- (sup.south);
+\draw[a,dashed] (sup.north) -- (8.4,-1.2) -- (7.6,-1.2) -- (7.6,1.3) -- node[above,font=\scriptsize]{detener o reanudar la marcha} (0,1.3) -- (nom.north);
 \end{tikzpicture}}
-\caption{Control residual sobre la marcha nominal.}
+\caption[Control residual sobre la marcha nominal, con supervisor de seguridad.]{Control residual sobre la marcha nominal, con supervisor de seguridad. La marcha nominal da la posición base, la política PPO suma una corrección recortada y el supervisor, a partir de los sensores, puede detener la marcha. Fuente: elaboración propia.}
 \label{fig:control-residual}
 \end{figure}
 
