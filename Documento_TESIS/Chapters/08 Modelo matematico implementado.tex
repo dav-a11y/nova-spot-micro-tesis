@@ -73,6 +73,16 @@ MuJoCo del robot real, entrenamiento PPO desde el 20 de octubre & 35 & 108 & 155
 \end{tabular}
 \end{table}
 
+La Figura~\ref{fig:simuladores-robot} muestra el robot descrito para cada simulador.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{Simulacion/simuladores_robot.png}
+\caption[El robot en los simuladores Gazebo y MuJoCo.]{El robot en los simuladores. a) Gazebo, con el modelo URDF usado por el controlador de ROS~2. b) MuJoCo, con el modelo de las medidas del robot real (\texttt{nova\_sm3\_real.xml}) usado en el entrenamiento PPO. Fuente: elaboración propia con \texttt{generar\_figuras\_simuladores.py}.}
+\label{fig:simuladores-robot}
+\end{figure}
+
+
 \section{Cinemática inversa y dominio}
 
 Para una referencia cartesiana $\mathbf p=[x,y,z]^{\mathsf T}$ se eliminó
@@ -143,11 +153,7 @@ espacio libre de colisiones ni una envolvente físicamente calibrada.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{Resultados/workspace_singularidades.png}
-\caption[Espacio de trabajo cinemático, localización de configuraciones próximas a
-singularidad y distribución del número de condición del jacobiano para una
-pata izquierda.]{Espacio de trabajo cinemático, localización de configuraciones próximas a
-singularidad y distribución del número de condición del jacobiano para una
-pata izquierda. Fuente: elaboración propia.}
+\caption{Espacio de trabajo y singularidades de una pata.}
 \label{fig:workspace-singularidades}
 \end{figure}
 

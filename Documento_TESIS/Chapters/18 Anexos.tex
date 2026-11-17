@@ -10,7 +10,7 @@ hasta el 11 de noviembre de 2026 y qué se propone como trabajo futuro.
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}}
-\caption[Matriz de objetivos: qué se logró y trabajo futuro.]{Matriz de objetivos: qué se logró y qué se propone como trabajo futuro. Fuente: capítulos de resultados y conclusiones.}\label{tab:matriz-objetivos-anexo}\\
+\caption[Avance y trabajo pendiente por objetivo.]{Resultados alcanzados y trabajo futuro por objetivo. Fuente: resultados y conclusiones.}\label{tab:matriz-objetivos-anexo}\\
 \toprule
 \rowcolor{cabeceratabla} \bfseries Objetivo & \bfseries Qué se logró & \bfseries Trabajo futuro \\
 \midrule
@@ -33,19 +33,20 @@ La versión completa de la matriz, con el criterio de cierre y la ruta de cada a
 Los protocolos de ensayo, los comandos de reproducción y las reglas de integridad de los datos
 están en \path{Documento_TESIS/README.md}.
 
+\clearpage
 \section{Lista de materiales}
 \label{sec:lista-materiales}
 
-La Tabla~\ref{tab:lista-materiales} recoge los componentes de la plataforma.
-«En uso» indica que se empleó en los ensayos de octubre y noviembre de 2026; «inventario»,
-que está disponible en el laboratorio sin integrar; «adquirir», que se propone
-comprarlo para la seguridad eléctrica y los ensayos apoyados; y «propuesta», que forma
-parte del esquema futuro de la Figura~\ref{fig:esquema-propuesto}. Las especificaciones de los servomotores son
-las de la ficha suministrada; en los ensayos se comportaron como servos de
-posición de $180^\circ$.
+Estados: «en uso», empleado en los ensayos; «inventario», disponible pero no integrado;
+«adquirir», compra propuesta para seguridad o pruebas apoyadas; «propuesta», elemento del esquema
+futuro de la Figura~\ref{fig:esquema-propuesto}.
 
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}}
-\caption[Lista de materiales de la plataforma y estado de cada componente.]{Lista de materiales de la plataforma y estado de cada componente. Fuente: elaboración propia a partir del inventario del laboratorio y de las fichas de los componentes.}\label{tab:lista-materiales}\\
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.28\textwidth}>{\centering\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\centering\arraybackslash}p{0.14\textwidth}}
+\caption[Inventario de componentes de la plataforma.]{Inventario de componentes. Fuente: inventario del laboratorio y fichas técnicas.}\label{tab:lista-materiales}\\
 \toprule
 \rowcolor{cabeceratabla} \bfseries Componente & \bfseries Cant. & \bfseries Para qué sirve & \bfseries Estado \\
 \midrule
@@ -55,30 +56,31 @@ posición de $180^\circ$.
 \midrule
 \endhead
 \rowcolor{cabeceratabla!50}\multicolumn{4}{l}{\textit{Control}} \\
-PC con Ubuntu & 1 & Ejecuta el control cada 30~ms y la política PPO, y guarda los registros & en uso \\
-Arduino Uno & 1 & Recibe las órdenes del PC por USB, mueve los servos y lee los sensores & en uso \\
-Controlador PWM PCA9685 & 1 & Genera la señal de los 12 servos & en uso \\
-Raspberry~Pi~4 & 1 & Computador a bordo del esquema futuro & propuesta \\
+PC con Ubuntu & 1 & Ejecuta el control, PPO y registro & en uso \\
+Arduino Uno & 1 & Interfaz USB para servos y sensores & en uso \\
+Controlador PWM PCA9685 & 1 & Genera PWM para los 12 servos & en uso \\
+Raspberry~Pi~4 & 1 & Controlador embebido & propuesta \\
 \rowcolor{cabeceratabla!50}\multicolumn{4}{l}{\textit{Motores}} \\
-Servomotor MG996R & 12 & Mueve cada articulación (11~kgf$\cdot$cm a 6~V) & en uso \\
+Servomotor MG996R & 12 & Acciona una articulación (11~kgf$\cdot$cm, 6~V; posición, $180^\circ$) & en uso \\
 \rowcolor{cabeceratabla!50}\multicolumn{4}{l}{\textit{Sensores}} \\
-Potenciómetro & 12 & Mide el ángulo de las articulaciones & en uso \\
+Potenciómetro & 12 & Mide el ángulo articular & en uso \\
 Encoder magnético AS5600 & 12 & Mide el ángulo de algunas articulaciones & en uso \\
-Multiplexores (analógico e I$^2$C) & 3 & Permiten leer muchos sensores con pocos pines & en uso \\
-Convertidor ADS1115 & 1 & Leería los potenciómetros desde la Raspberry~Pi & propuesta \\
-IMU BNO055 & 1 & Mediría la inclinación del cuerpo en los ensayos apoyados & adquirir \\
-Monitor de corriente INA228 & 1 & Mediría la corriente y la energía de los servos & adquirir \\
+Multiplexores (analógico e I$^2$C) & 3 & Comparten pines para leer sensores & en uso \\
+Convertidor ADS1115 & 1 & Lee potenciómetros desde la Raspberry~Pi & propuesta \\
+IMU BNO055 & 1 & Mide la inclinación del cuerpo & adquirir \\
+Monitor de corriente INA228 & 1 & Mide corriente y energía de los servos & adquirir \\
 \rowcolor{cabeceratabla!50}\multicolumn{4}{l}{\textit{Alimentación y seguridad}} \\
 Fuente de los servos & 1 & 6~V regulados & en uso \\
-Fuente de la Raspberry~Pi & 1 & 5,1~V y 3~A & propuesta \\
-Regulador LM2596 & 1 & 5~V para la electrónica auxiliar & inventario \\
-Fusible y parada de emergencia & 1 + 1 & Cortan la alimentación de los servos & adquirir \\
-Bornera de masa común y conectores con traba & --- & Conexiones firmes y una sola referencia de masa & adquirir \\
+Fuente de la Raspberry~Pi & 1 & 5,1~V; 3~A & propuesta \\
+Regulador LM2596 & 1 & 5~V para electrónica auxiliar & inventario \\
+Fusible y parada de emergencia & 1 + 1 & Interrumpen la alimentación de servos & adquirir \\
+Bornera de masa común y conectores con traba & --- & Fijan la masa común y las conexiones & adquirir \\
 \rowcolor{cabeceratabla!50}\multicolumn{4}{l}{\textit{Ensayos}} \\
-Cámaras & 5 & Graban cada caminata sincronizadas con los sensores & en uso \\
-Marcadores y arnés & --- & Medirían la pose del cuerpo y sostendrían el robot en los ensayos apoyados & adquirir \\
+Cámaras & 5 & Graban caminatas sincronizadas con sensores & en uso \\
+Marcadores y arnés & --- & Miden la pose y sostienen el robot en pruebas apoyadas & adquirir \\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \section{Esquema eléctrico propuesto para una etapa futura}
 
@@ -133,11 +135,7 @@ sig/.style={-latex,semithick}]
 \draw[pwr] (frpi) -- (rpi);
 \draw[-,dashed] (gnd) -- (rpi);
 \end{tikzpicture}}
-\caption[Esquema eléctrico propuesto para una etapa futura, con una Raspberry~Pi como controlador
-(bloques discontinuos: componentes por adquirir). Azul: bus I$^2$C; naranja:
-alimentación; negro: señales.]{Esquema eléctrico propuesto para una etapa futura, con una Raspberry~Pi como controlador
-(bloques discontinuos: componentes por adquirir). Azul: bus I$^2$C; naranja:
-alimentación; negro: señales. Fuente: elaboración propia.}
+\caption{Esquema eléctrico de la plataforma futura.}
 \label{fig:esquema-propuesto}
 \end{figure}
 
@@ -168,7 +166,7 @@ gráficas se generan con \path{graficas_presentacion_pace_v34.py} y están en
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{Resultados/sustentacion_resumen.png}
-\caption[Gráficas de entrenamiento mostradas en la sustentación.]{Gráficas de entrenamiento mostradas en la sustentación: recompensa frente a pasos, episodios y épocas, y castigo frente a pasos. a) Pace v34, que continúa el trote v32 elegido, con las líneas de convergencia situadas a mano. b) a d) Gateo, trote y galope v33, desde cero con el modelo de servos ajustado y banda de convergencia de $\pm3$~\%. Fuente: \texttt{graficas\_presentacion\_pace\_v34.py} sobre los registros de \texttt{ppo\_v34\_pace\_desde\_trote/semilla\_9517} y \texttt{ppo\_v33\_*/semilla\_9900}.}
+\caption{Recompensa de las políticas PPO.}
 \label{fig:sust-pace}
 \end{figure}
 \endgroup

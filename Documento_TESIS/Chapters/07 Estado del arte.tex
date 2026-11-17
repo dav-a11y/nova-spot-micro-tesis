@@ -105,7 +105,7 @@ El funcionamiento detallado de esta capa se explica en la sección~\ref{sec:rl-r
 \draw[a] (mot) -- (r2);
 \draw[a] (r2.south) -- (12.4,-5.9) -- node[below,font=\scriptsize]{sensores} (red.east);
 \end{tikzpicture}}
-\caption[Dos formas de usar el aprendizaje por refuerzo en un robot caminante.]{Dos formas de usar el aprendizaje por refuerzo en un robot caminante. a) La red neuronal decide directamente la posición de los motores. b) En esta tesis, la marcha nominal produce el movimiento y la red solo le suma una corrección pequeña, que pasa por límites de seguridad antes de llegar a los motores. Fuente: elaboración propia.}
+\caption{Control directo y control residual con aprendizaje por refuerzo.}
 \label{fig:dos-enfoques}
 \end{figure}
 

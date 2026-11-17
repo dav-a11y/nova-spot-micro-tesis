@@ -11,7 +11,7 @@ la evidencia de cada uno. El capítulo presenta primero los de la etapa de simul
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.5\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}}
-\caption[Resultados principales y dónde se obtuvieron.]{Resultados principales y dónde se obtuvieron. Fuente: secciones de este capítulo y capítulo~\ref{cap:ppo-fisico}.}
+\caption[Síntesis de resultados y evidencia.]{Resultados principales y etapa de evaluación. Fuente: este capítulo y capítulo~\ref{cap:ppo-fisico}.}
 \label{tab:sintesis-resultados}\\
 \toprule
 \rowcolor{cabeceratabla} \bfseries Qué se evaluó & \bfseries Resultado principal & \bfseries Dónde \\
@@ -45,7 +45,7 @@ repositorio.
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}}
-\caption[Resultados de la etapa de simulación con ROS~2.]{Resultados de la etapa de simulación con ROS~2 (Gazebo y MuJoCo). Fuente: informes de cada campaña en \texttt{Experimentos/}.}
+\caption[Resultados de simulación con ROS~2.]{Ensayos en Gazebo y MuJoCo. Fuente: informes de campaña en \texttt{Experimentos/}.}
 \label{tab:resultados-simulacion}\\
 \toprule
 \rowcolor{cabeceratabla} \bfseries Ensayo & \bfseries Resultado & \bfseries Qué significa \\
@@ -69,34 +69,21 @@ Primera política PPO & Redujo el avance un 26~\% y aumentó el cabeceo un 24~\%
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.72\textwidth]{Resultados/gateo_reproducibilidad.png}
-\caption[Comparación ciclo a ciclo de dos ensayos independientes de gateo con
-cadencia corregida. La similitud corresponde a simulación bajo configuraciones
-equivalentes y no implica validación física.]{Comparación ciclo a ciclo de dos ensayos independientes de gateo con
-cadencia corregida. La similitud corresponde a simulación bajo configuraciones
-equivalentes y no implica validación física. Fuente: elaboración propia.}
+\caption{Repetibilidad de la marcha de gateo.}
 \label{fig:gateo-repro}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.72\textwidth]{Resultados/comparacion_gazebo_mujoco.png}
-\caption[Comparación de avance, orientación, seguimiento, contactos y margen
-en 11 ciclos equivalentes de Gazebo y MuJoCo. La interfaz es común, pero las
-diferencias dinámicas permanecen sujetas a identificación física.]{Comparación de avance, orientación, seguimiento, contactos y margen
-en 11 ciclos equivalentes de Gazebo y MuJoCo. La interfaz es común, pero las
-diferencias dinámicas permanecen sujetas a identificación física. Fuente: \path{Experimentos/comparacion_simuladores/equivalencia_paso_20260902/}.}
+\caption{Comparación del paso entre Gazebo y MuJoCo.}
 \label{fig:comparacion-gazebo-mujoco}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.72\textwidth]{Resultados/contacto_persistencia_cruda.png}
-\caption[Duración media y máxima de los episodios crudos sin contacto. La línea
-discontinua representa la persistencia adicional exigida para confirmar una
-pérdida filtrada.]{Duración media y máxima de los episodios crudos sin contacto. La línea
-discontinua representa la persistencia adicional exigida para confirmar una
-pérdida filtrada. Fuente: elaboración propia a partir de 24 ciclos del ensayo
-nominal válido del 1 de septiembre de 2026.}
+\caption{Persistencia de episodios sin contacto.}
 \label{fig:contacto-persistencia}
 \end{figure}
 
@@ -126,7 +113,7 @@ ligeramente a la marcha nominal y fue más repetible, mientras que el paso PPO q
 \begin{table}[htbp]
 \centering
 \small
-\caption[Error en el robot con y sin la corrección PPO, primeras sesiones.]{Error en el robot con y sin la corrección PPO en las primeras sesiones (puntuación en grados: menor es mejor; tres repeticiones de cada una). Entre paréntesis, cuánto varió entre repeticiones (\%). Políticas: v10 (semillas 11 y 71) y, por la tarde del 20, v11. Fuente: \texttt{Experimentos/camaras/repetibilidad\_2026101*.csv}.}
+\caption[Seguimiento articular con y sin PPO en las primeras sesiones.]{Puntuación de seguimiento (°; menor es mejor); entre paréntesis, CV de las repeticiones (\%). Tres repeticiones por condición. Fuente: \texttt{Experimentos/camaras/repetibilidad\_2026101*.csv}.}
 \label{tab:repetibilidad-fisica}
 \begin{tabular}{llrrl}
 \toprule
@@ -153,7 +140,7 @@ la vuelta 1 y mejoró un 19~\% en la 2.
 \begin{table}[htbp]
 \centering
 \small
-\caption[Error en el robot en el ciclo de mejora.]{Error en el robot en el ciclo de mejora (puntuación en grados: menor es mejor), en las caminatas que se hicieron. Fuente: \texttt{Experimentos/camaras/repetibilidad\_ciclo*.csv}.}
+\caption[Seguimiento articular durante el ciclo de mejora.]{Puntuación en el robot suspendido (°; menor es mejor). Fuente: \texttt{Experimentos/camaras/repetibilidad\_ciclo*.csv}.}
 \label{tab:ciclo-mejora}
 \begin{tabular}{lclrrr}
 \toprule
@@ -167,20 +154,14 @@ Gateo & 3\textsuperscript{b} & reentrenada\textsuperscript{a} & 1,66 & 1,24 & $-
 Trote & 1 & v15 & 1,69 & 1,67 & $-1$~\% \\
 Trote & 2 & v15 & 2,36 & 1,92 & $-19$~\% \\
 \bottomrule
-\rowcolor{white}\multicolumn{6}{p{0.68\textwidth}}{\footnotesize \textsuperscript{a} Reentrenada con el modelo del actuador medido en la vuelta anterior. \textsuperscript{b} Una sola repetición válida por condición.}
+\rowcolor{white}\multicolumn{6}{p{0.68\textwidth}}{\footnotesize \textsuperscript{a} Reentrenada con el actuador medido en la vuelta previa. \textsuperscript{b} Una repetición válida por condición.}
 \end{tabular}
 \end{table}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{Resultados/ppo_ciclo_robot.png}
-\caption[Puntuación en el robot suspendido de la marcha nominal y de las
-políticas PPO en cada vuelta del ciclo de mejora. El asterisco indica una sola
-repetición válida. No se muestra la segunda candidata de trote de la vuelta 1
-(v15 semilla 211, 2,03$^\circ$).]{Puntuación en el robot suspendido de la marcha nominal y de las
-políticas PPO en cada vuelta del ciclo de mejora. El asterisco indica una sola
-repetición válida. No se muestra la segunda candidata de trote de la vuelta 1
-(v15 semilla 211, 2,03$^\circ$). Fuente: \texttt{Documento\_TESIS/generar\_figuras\_ppo\_fisico.py}, a partir de \texttt{Experimentos/camaras/repetibilidad\_ciclo*.csv}.}
+\caption{Seguimiento articular durante el ciclo de mejora.}
 \label{fig:ciclo-robot}
 \end{figure}
 
@@ -194,7 +175,7 @@ está sobrestimado porque su escala se corrigió al día siguiente.
 \begin{table}[htbp]
 \centering
 \small
-\caption[Error en el robot con la postura del 27 de octubre.]{Error en el robot con la postura del 27 de octubre (puntuación en grados: menor es mejor; dos repeticiones). Fuente: \texttt{Experimentos/camaras/repetibilidad\_postura27.csv}.}
+\caption[Seguimiento articular con la postura del 27 de octubre.]{Puntuación en el robot suspendido (°; menor es mejor; dos repeticiones). Fuente: \texttt{Experimentos/camaras/repetibilidad\_postura27.csv}.}
 \label{tab:postura27}
 \begin{tabular}{llrrr}
 \toprule
@@ -221,7 +202,7 @@ episodios, salvo el pace, confirmado con 40 nuevos.
 \begin{table}[htbp]
 \centering
 \small
-\caption[Desempeño en simulación de las políticas elegidas.]{Desempeño en simulación de las políticas elegidas, en unos 20~s de marcha con condiciones aleatorias (20 episodios; 60 en el pace). «Viables» son los episodios que cumplen la ecuación~\eqref{eq:viabilidad}. Fuente: \texttt{evaluar\_viabilidad.py} y archivos \texttt{viabilidad\_*} de \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
+\caption[Viabilidad de las políticas en simulación.]{Episodios que cumplen el criterio de la ecuación~\eqref{eq:viabilidad} (20 por marcha; 60 para pace). Fuente: \texttt{evaluar\_viabilidad.py}.}
 \label{tab:viabilidad}
 \begin{tabular}{llrrrrrr}
 \toprule
@@ -236,7 +217,7 @@ Carrera\textsuperscript{a} & v32 (9301) & 95~\% & 1,18 & 0,06 & 0,30 & 0,10 & 0 
 Galope\textsuperscript{a} & v32 (9407) & 60~\% & 0,30 & $-0{,}05$ & 0,39 & 0,05 & 0 \\
 Pace\textsuperscript{a} & v34 (9517) & 100~\% & 3,75 & 3,27 & 0,22 & 0,58 & 0 \\
 \bottomrule
-\rowcolor{white}\multicolumn{8}{p{0.92\textwidth}}{\footnotesize \textsuperscript{a} Con el modelo de servos ajustado a cada marcha, con el que incluso la marcha sin corrección empeora (la carrera sin corrección se cae en 19 de 20 episodios).}
+\rowcolor{white}\multicolumn{8}{p{0.92\textwidth}}{\footnotesize \textsuperscript{a} Modelo de servos ajustado por marcha; la carrera sin PPO cayó en 19 de 20 episodios.}
 \end{tabular}
 \end{table}
 
@@ -258,7 +239,7 @@ sin medición de parecido.
 \begin{table}[htbp]
 \centering
 \small
-\caption[Parecido entre el movimiento del robot y el simulado.]{Parecido entre el movimiento del robot y el simulado, por articulación (\%: 100 es idéntico), en una toma de 60~s por marcha. La tibia trasera izquierda no entra en la media. Fuente: \texttt{comparacion\_sim\_real.json} de las caminatas \texttt{robot28\_*} y \texttt{robot05\_*}.}
+\caption[Similitud del movimiento real y simulado.]{Similitud por articulación (\%; 100 indica coincidencia), en registros de 60~s. La tibia trasera izquierda se excluye de la media. Fuente: \texttt{comparacion\_sim\_real.json}.}
 \label{tab:parecido}
 \begin{tabular}{lrrrrr}
 \toprule
@@ -295,6 +276,56 @@ descartaron. El detalle está en el inventario generado por
 \path{Documento_TESIS/generar_inventario_resultados.py}.
 
 
+\subsection{Fabricación de piezas para la plataforma}
+\label{sec:resultado-impresion}
+
+La Figura~\ref{fig:impresion-piezas} documenta el laminado y la impresión de dos piezas
+estructurales del cuadrúpedo. Según la identificación usada durante las pruebas, la pieza
+amarilla se imprimió con filamento de 1,5~mm y la negra con filamento de 2,5~mm. En el montaje y
+el contacto de la pata con el suelo se observó cualitativamente mayor flexibilidad en la pieza
+negra, lo que aportó una respuesta elástica ante el impacto. Esta observación no proviene de un
+ensayo mecánico instrumentado.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.32\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{Resultados/modelo_laminador_pieza.png}\\[-1mm]
+\small Modelo en el laminador
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{Resultados/impresion_pieza_amarilla.jpg}\\[-1mm]
+\small Impresión amarilla
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{Resultados/impresion_pieza_negra.png}\\[-1mm]
+\small Impresión negra
+\end{minipage}
+\caption{Modelo e impresión de las piezas.}
+\label{fig:impresion-piezas}
+\end{figure}
+
+Las fotografías de la Figura~\ref{fig:pieza-impresa-montada} muestran la pieza amarilla ya
+impresa y su integración en una pata del robot.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[c]{0.47\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=5.4cm,keepaspectratio]{Resultados/pieza_impresa_amarilla.jpg}\\[-1mm]
+\small Pieza impresa
+\end{minipage}\hfill
+\begin{minipage}[c]{0.47\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=5.4cm,keepaspectratio]{Resultados/pieza_montada_pata.jpg}\\[-1mm]
+\small Pieza integrada en la pata
+\end{minipage}
+\caption{Pieza impresa y montaje en la pata.}
+\label{fig:pieza-impresa-montada}
+\end{figure}
+
 \subsection{Mejores políticas por marcha y alcance}
 
 La Tabla~\ref{tab:mejores-politicas} reúne la mejor política de las marchas que se compararon
@@ -303,7 +334,7 @@ con la marcha sin corrección en el robot.
 \begin{table}[H]
 \centering
 \small
-\caption[Resultado en el robot frente a la marcha sin corrección.]{Resultado en el robot de las marchas comparadas con la marcha sin corrección. Fuente: Tablas~\ref{tab:repetibilidad-fisica}, \ref{tab:ciclo-mejora} y~\ref{tab:postura27}, y sesión \texttt{repetibilidad\_v20.csv}.}
+\caption[Mejor resultado físico por marcha.]{Comparación con la marcha sin PPO. Fuente: Tablas~\ref{tab:repetibilidad-fisica}, \ref{tab:ciclo-mejora}, \ref{tab:postura27} y sesión \texttt{repetibilidad\_v20.csv}.}
 \label{tab:mejores-politicas}
 \begin{tabular}{lll}
 \toprule

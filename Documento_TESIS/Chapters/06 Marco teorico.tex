@@ -45,7 +45,7 @@ apoyos reales sobre el suelo se estudiaron en simulación.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{MarcoTeorico/secuencias_perro_muybridge.png}
-\caption[Paso, trote y galope de un perro real (Muybridge, 1887).]{Paso, trote y galope de un perro real. Cada fila es una secuencia de fotografías tomadas a intervalos regulares por cámaras disparadas en serie. Fuente: E.~Muybridge, \emph{Animal Locomotion} (1887), láminas 704, 705 y 707~\cite{muybridge1887}, dominio público; copia digital de Wikimedia Commons (University of Pennsylvania). Recorte y composición propios.}
+\caption{Paso, trote y galope del perro (Muybridge, 1887)~\cite{muybridge1887}.}
 \label{fig:muybridge-perro}
 \end{figure}
 
@@ -81,14 +81,14 @@ Las marchas usadas en esta tesis son las siguientes:
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\textwidth]{MarcoTeorico/diagrama_apoyos_marchas.png}
-\caption[Diagrama de apoyos de las seis marchas del robot.]{Diagrama de apoyos de las seis marchas del robot: cada barra indica el tramo del ciclo en que la pata está apoyada, y los huecos, el tramo en el aire. $\beta$ es el factor de apoyo. Fuente: elaboración propia con \texttt{generar\_figuras\_marco\_teorico.py}, a partir del generador de marchas del entrenamiento (\texttt{entrenar\_ppo\_real.py}).}
+\caption{Apoyos de las seis marchas.}
 \label{fig:diagrama-apoyos}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{MarcoTeorico/desfases_marchas.png}
-\caption[Desfase de cada pata en las seis marchas del robot, en vista superior.]{Desfase de cada pata en las seis marchas del robot, en vista superior (la cabeza indica el sentido de avance; azul: patas izquierdas; naranja: patas derechas). El número es la fracción del ciclo en que la pata se levanta, contada desde la primera que lo hace; dos patas con el mismo número se mueven juntas. Fuente: elaboración propia con \texttt{generar\_figuras\_marco\_teorico.py}, siguiendo la representación de~\cite{hildebrand1965gaits,alexander1984gaits}.}
+\caption{Desfase de las patas en las seis marchas.}
 \label{fig:desfases-marchas}
 \end{figure}
 
@@ -115,7 +115,7 @@ dinámicas.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth]{MarcoTeorico/estabilidad_estatica_dinamica.png}
-\caption[Marcha estática frente a marcha dinámica.]{Marcha estática frente a marcha dinámica, en vista superior. a) En el gateo, tres patas apoyadas forman un triángulo que contiene la proyección del centro de masa (CM); su distancia al borde más cercano es el margen de estabilidad estática. b) En el trote solo hay dos patas apoyadas, unidas por una línea: el robot no tiene un área de apoyo y solo se mantiene en pie mientras se mueve. Fuente: elaboración propia con \texttt{generar\_figuras\_marco\_teorico.py}, a partir de~\cite{siegwart2011amr,siegwart2021locomotion}.}
+\caption{Marchas estática y dinámica.}
 \label{fig:estabilidad}
 \end{figure}
 
@@ -150,7 +150,7 @@ objetivo específico.
 \node[oe,above=0.1cm of apr] {OE3};
 \node[oe,above=0.1cm of eva] {OE4};
 \end{tikzpicture}}
-\caption[Conceptos del trabajo y su relación con los objetivos específicos.]{Conceptos del trabajo y su relación con los objetivos específicos (encima de cada bloque). Fuente: elaboración propia.}
+\caption{Relación entre conceptos y objetivos.}
 \label{fig:mapa-conceptos}
 \end{figure}
 
@@ -240,7 +240,7 @@ la regla que elige la acción en cada estado, que obtiene la mayor recompensa ac
 \draw[a] (en.south) -- ++(0,-0.9) -| (ag.south);
 \node[font=\small,fill=white] at (4.25,-1.6) {estado $\mathbf{s}_{t+1}$: ángulos y fase de la marcha};
 \end{tikzpicture}
-\caption[Ciclo del aprendizaje por refuerzo.]{Ciclo del aprendizaje por refuerzo aplicado a esta tesis: en cada paso de control, el agente observa el estado del robot simulado, elige una acción y recibe una recompensa que premia avanzar y castiga inclinarse, desviarse o moverse con brusquedad. Fuente: elaboración propia a partir de~\cite{sutton2018rl}.}
+\caption{Ciclo del aprendizaje por refuerzo.}
 \label{fig:ciclo-rl}
 \end{figure}
 
@@ -326,7 +326,7 @@ diagrama de flujo.
 \draw[a] (fin.east) -- node[l,above,pos=0.35]{sí: otra época} (9.2,-11.8) -- (9.2,-1.7) -- (rho.east);
 \draw[a] (fin) -- node[l,right]{no} (nue);
 \end{tikzpicture}}
-\caption[Diagrama de flujo de una actualización de PPO.]{Diagrama de flujo de una actualización de PPO con $\epsilon=0{,}2$. Cada acción se hace más o menos probable según haya sido mejor o peor de lo esperado, pero solo hasta que su probabilidad cambia un 20~\% respecto de la política que recogió los datos. Fuente: elaboración propia a partir de~\cite{schulman2017ppo,raffin2021sb3}.}
+\caption{Actualización de la política PPO.}
 \label{fig:ppo-flujo}
 \end{figure}
 
@@ -352,7 +352,7 @@ de confianza alrededor de la política anterior. Se usa $\epsilon=0{,}2$.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\textwidth]{MarcoTeorico/ppo_objetivo_recortado.png}
-\caption[Objetivo recortado de PPO en función de la razón de probabilidades.]{Objetivo recortado de PPO en función de la razón de probabilidades $\rho$, con $\epsilon=0{,}2$. En la zona sombreada el objetivo es plano, de modo que cambiar más la probabilidad de la acción ya no mejora el objetivo. Fuente: elaboración propia con \texttt{generar\_figuras\_marco\_teorico.py}, a partir de~\cite{schulman2017ppo}.}
+\caption{Función objetivo recortada de PPO.}
 \label{fig:ppo-recorte}
 \end{figure}
 
@@ -380,7 +380,7 @@ El entrenamiento alterna dos fases, que se repiten hasta completar el número de
 \draw[a] (rec) -- (ven); \draw[a] (ven) -- (opt);
 \draw[a] (opt.south) -- ++(0,-0.5) -| node[pos=0.25,below,font=\small]{se repite con la política nueva} (rec.south);
 \end{tikzpicture}
-\caption[Ciclo de entrenamiento de PPO.]{Ciclo de entrenamiento de PPO. Cada vuelta usa solo los datos recogidos con la política del momento, y el recorte de PPO impide que la red cambie demasiado en una sola actualización. Fuente: elaboración propia a partir de~\cite{schulman2017ppo,raffin2021sb3}.}
+\caption{Ciclo de entrenamiento PPO.}
 \label{fig:ciclo-ppo}
 \end{figure}
 
@@ -429,7 +429,7 @@ por los topes de cada articulación antes de llegar a los servos.
 \draw[a] (sat) -- node[right,font=\scriptsize]{corrección $\Delta\mathbf{q}_t$} (suma);
 \draw[a] (rob.south) -- (12.4,-4.0) -- node[below,font=\scriptsize]{sensores: ángulos de fémures y tibias, y fase de la marcha} (0,-4.0) -- (pol.south);
 \end{tikzpicture}}
-\caption[Diagrama de bloques del control residual.]{Diagrama de bloques del control residual de esta tesis, ecuación~\eqref{eq:residual}. La marcha nominal produce el movimiento y la política solo le suma una corrección acotada; si la política fallara, el robot seguiría ejecutando, en lo esencial, la marcha nominal. Fuente: elaboración propia.}
+\caption{Control residual sobre la marcha nominal.}
 \label{fig:control-residual}
 \end{figure}
 

@@ -37,7 +37,7 @@ Episodio & Dura 6 ciclos de marcha (12 en el trote y 27 en el pace) y termina an
 
 \begin{table}[H]
 \centering
-\caption[Geometría medida del robot e incorporada al modelo de entrenamiento.]{Geometría medida del robot e incorporada al modelo de entrenamiento (\texttt{nova\_sm3\_real.xml}). La columna «modelo anterior» es la del modelo de referencia NovaSM3 usado en MuJoCo hasta el 19 de octubre. Fuente: medición directa en el robot y modelos \texttt{nova\_sm3.xml} y \texttt{nova\_sm3\_real.xml}.}
+\caption[Geometría medida del robot y del modelo anterior.]{Dimensiones medidas del robot frente al modelo NovaSM3 anterior. Fuente: medición directa y archivos \texttt{nova\_sm3.xml}, \texttt{nova\_sm3\_real.xml}.}
 \label{tab:geometria-real}
 \small
 \begin{tabular}{lrr}
@@ -69,7 +69,7 @@ resultó en la práctica un gateo continuo, y por eso se añadió el pace
 \begin{table}[htbp]
 \centering
 \small
-\caption[Parámetros de las marchas.]{Parámetros de las marchas: duración de un ciclo, cuánto oscila el fémur, cuánto se levanta la tibia, cuánto se separan las patas delanteras de las traseras, movimiento de las coxas y peso que tiene avanzar en la recompensa. Fuente: \texttt{metadata.json} de las políticas elegidas (\texttt{ppo\_v10\_robot/}).}
+\caption[Parámetros nominales de las marchas.]{Periodo, amplitudes articulares, apertura, movimiento de coxas y peso del avance. Fuente: \texttt{metadata.json} de las políticas elegidas.}
 \label{tab:marchas-nominales}
 \begin{tabular}{lrrrrlr}
 \toprule
@@ -84,6 +84,17 @@ Pace & 0,45 & $\pm12^\circ$ & $12^\circ$ & $5^\circ$ & las cuatro, $\pm8^\circ$ 
 \bottomrule
 \end{tabular}
 \end{table}
+
+La Figura~\ref{fig:secuencias-simuladores} muestra dos de estas marchas en los simuladores: el
+gateo sin corrección en Gazebo y el trote con la política PPO elegida en MuJoCo.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{Simulacion/secuencias_simuladores.png}
+\caption[Secuencias de marcha en Gazebo y MuJoCo.]{Secuencias de marcha en los simuladores, cuatro instantes de cada una. a) Gateo sin corrección en Gazebo, con el controlador de ROS~2. b) Trote con la política PPO v32 (semilla 9209) en MuJoCo. Fuente: elaboración propia con \texttt{generar\_figuras\_simuladores.py}, a partir de las animaciones de la carpeta \texttt{gif/}.}
+\label{fig:secuencias-simuladores}
+\end{figure}
+
 
 \subsection{Recompensa}
 
@@ -163,24 +174,14 @@ v29--v31, v33 & Solo para medir la convergencia; políticas no usadas. & --- \\
 v32 (5/11) & Modelo de servos ajustado a cada marcha. & Trote (9209), carrera (9301) y galope (9407). \\
 v34 (6/11) & Pace, desde cero y continuando el trote. & Pace (9517). \\
 \bottomrule
-\rowcolor{white}\multicolumn{3}{p{0.94\textwidth}}{\footnotesize \textsuperscript{a} Se lanzaron con cuatro semillas, pero al continuar una política guardada la biblioteca restaura la semilla almacenada en ella, así que cada vuelta equivale a una sola ejecución. Se corrigió el 22 de octubre.}
+\rowcolor{white}\multicolumn{3}{p{0.94\textwidth}}{\footnotesize \textsuperscript{a} Al continuar desde un checkpoint se restauró su semilla; cada vuelta fue una ejecución, no cuatro réplicas independientes.}
 \end{tabular}
 \end{table}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{Resultados/ppo_curvas_semillas.png}
-\caption[Recompensa media por episodio durante el entrenamiento, una línea por
-semilla, en tres campañas: gateo v14 (continuación desde copias de 0,9~M pasos),
-trote v15 (la semilla 19 continúa una política previa hasta 5~M pasos) y primer
-trote (8 semillas desde cero). Cada panel tiene su propia escala vertical, porque
-los pesos de la recompensa difieren entre campañas. Curvas suavizadas con una
-media móvil de 15 puntos.]{Recompensa media por episodio durante el entrenamiento, una línea por
-semilla, en tres campañas: gateo v14 (continuación desde copias de 0,9~M pasos),
-trote v15 (la semilla 19 continúa una política previa hasta 5~M pasos) y primer
-trote (8 semillas desde cero). Cada panel tiene su propia escala vertical, porque
-los pesos de la recompensa difieren entre campañas. Curvas suavizadas con una
-media móvil de 15 puntos. Fuente: elaboración propia con \texttt{Documento\_TESIS/generar\_figuras\_ppo\_fisico.py}, a partir de \texttt{training\_trace.csv} de cada semilla.}
+\caption{Recompensa de las campañas de entrenamiento PPO.}
 \label{fig:curvas-semillas}
 \end{figure}
 
@@ -195,7 +196,7 @@ que se interpreta es su evolución.
 
 \begin{table}[H]
 \centering
-\caption[Principales términos de la recompensa por episodio al final del entrenamiento (media del último 10~\% de los episodios, en puntos).]{Principales términos de la recompensa por episodio al final del entrenamiento (media del último 10~\% de los episodios, en puntos). Fuente: \texttt{terminos.csv} de la campaña v31 (\texttt{Experimentos/entrenamiento\_real\_20261016/ppo\_v31\_*/}).}
+\caption[Términos medios de la recompensa al final del entrenamiento.]{Media del 10~\% final de episodios, en puntos. Fuente: \texttt{terminos.csv}, campaña v31.}
 \label{tab:terminos-recompensa}
 \small
 \begin{tabular}{lrrrrr}
@@ -222,14 +223,14 @@ el gateo y el paso convergen antes de 1~M de pasos, la carrera hacia 1,2~M y el 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.78\textwidth]{Resultados/ppo_convergencia_resumen.png}
-\caption[Convergencia del entrenamiento de las cinco marchas (campaña v31).]{Convergencia del entrenamiento de las cinco marchas (campaña v31): recompensa por episodio frente a los pasos de entrenamiento. Fuente: \texttt{generar\_figura\_convergencia\_resumen.py}, a partir de las gráficas de \texttt{graficas\_convergencia.py}.}
+\caption{Convergencia de las cinco marchas.}
 \label{fig:convergencia-resumen}
 \end{figure}
 
 \begin{table}[htbp]
 \centering
 \small
-\caption[Punto de convergencia de cada marcha.]{Punto de convergencia de cada marcha (campaña v31): pasos de entrenamiento hasta que la recompensa deja de mejorar, y cómo cambian la recompensa y su dispersión entre el inicio y el final. Fuente: \texttt{graficas\_convergencia.py} sobre \texttt{terminos.csv} de la campaña v31.}
+\caption[Convergencia de las marchas.]{Pasos hasta estabilización y cambio de recompensa y dispersión (campaña v31). Fuente: \texttt{graficas\_convergencia.py} y \texttt{terminos.csv}.}
 \label{tab:convergencia-marchas}
 \begin{tabular}{lrrr}
 \toprule
@@ -353,8 +354,9 @@ inclinación sobre el suelo.
 \node[b] (p3) at (6,-2.2) {\textbf{3. Actualizar el modelo}\\retardo, histéresis y error del actuador};
 \node[b] (p4) at (0,-2.2) {\textbf{4. Reentrenar}\\la ganadora, $10^6$ pasos, con el modelo nuevo};
 \draw[a] (p1) -- (p2); \draw[a] (p2) -- (p3); \draw[a] (p3) -- (p4);
-\draw[a] (p4) -- node[left,font=\scriptsize,align=right]{nueva\\candidata} (p1);
+\draw[a] (p4.west) -- ++(-0.9,0) |- (p1.west);
+\node[font=\scriptsize,align=right,anchor=east] at (-3.15,-1.1) {nueva\\candidata};
 \end{tikzpicture}
-\caption[Ciclo de mejora en el robot.]{Ciclo de mejora en el robot: cada vuelta prueba las políticas en el robot, elige la mejor con los sensores, actualiza el modelo del actuador con esas caminatas y reentrena. Fuente: elaboración propia a partir de \texttt{ciclo\_mejora.py}.}
+\caption{Ciclo de mejora del controlador en el robot.}
 \label{fig:ciclo-mejora}
 \end{figure}

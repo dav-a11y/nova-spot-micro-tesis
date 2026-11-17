@@ -7,6 +7,8 @@ sistema de cámaras y el protocolo de ensayos. Es la base sobre la que se
 ejecutaron las marchas nominales y las políticas PPO de los capítulos
 siguientes. En todos los ensayos el robot estuvo suspendido de una barra, con
 las patas sin apoyo, para poder probar marchas y políticas sin riesgo de caída.
+El proceso de impresión de las piezas estructurales y la comparación cualitativa
+observada durante su uso se documentan en la sección~\ref{sec:resultado-impresion}.
 
 \section{Arquitectura física}
 
@@ -49,7 +51,7 @@ arrow/.style={-latex,semithick}]
 \draw[arrow] (mux) -- (io);
 \draw[arrow] (cam) -- (pc);
 \end{tikzpicture}}
-\caption[Arquitectura física de control y medición con la que se hicieron los ensayos.]{Arquitectura física de control y medición con la que se hicieron los ensayos. Fuente: elaboración propia.}
+\caption{Arquitectura física del robot.}
 \label{fig:arquitectura-fisica}
 \end{figure}
 
@@ -166,7 +168,7 @@ completa, para poder reproducirla.
 \draw[a] (f5) -- (f6); \draw[a] (f6) -- (f7); \draw[a] (f7) -- (f8);
 \draw[a] (f8.west) -- ++(-0.5,0) |- node[pos=0.25,left,font=\scriptsize,align=right]{esperar al\\siguiente paso\\(30~ms)} (f1.west);
 \end{tikzpicture}}
-\caption[Pasos del bucle de control que se repiten cada 30~ms.]{Pasos del bucle de control que se repiten cada 30~ms en el PC. El paso 3 solo se ejecuta cuando hay una política; sin ella, el robot hace la marcha nominal. Fuente: elaboración propia a partir de \texttt{ejecutar\_politica\_robot.py}.}
+\caption{Bucle de control del robot.}
 \label{fig:bucle-control}
 \end{figure}
 
@@ -254,15 +256,7 @@ Desde el 11 de noviembre & Cuatro, todas por USB al PC de control, grabadas junt
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{Resultados/camaras_identificacion_patas.jpg}
-\caption[Identificación de las piezas de cada pata por color y movimiento en
-cuatro cámaras (21 de octubre de 2026). Cada punto marca el centro medio de una
-mancha seguida durante la prueba, con su pata (P1 a P4) y su pieza; «?» indica
-una mancha que no se pudo asignar a una pata con suficiente confianza (por
-ejemplo, la carcasa amarilla o reflejos).]{Identificación de las piezas de cada pata por color y movimiento en
-cuatro cámaras (21 de octubre de 2026). Cada punto marca el centro medio de una
-mancha seguida durante la prueba, con su pata (P1 a P4) y su pieza; «?» indica
-una mancha que no se pudo asignar a una pata con suficiente confianza (por
-ejemplo, la carcasa amarilla o reflejos). Fuente: elaboración propia con el análisis por colores (\texttt{analizar\_colores\_patas.py}) de las grabaciones \texttt{identificar\_patas\_*\_20261021}.}
+\caption{Identificación visual de las piezas de las patas.}
 \label{fig:camaras-patas}
 \end{figure}
 
