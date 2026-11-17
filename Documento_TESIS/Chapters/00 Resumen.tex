@@ -17,20 +17,22 @@ En octubre, un ciclo automático de prueba en el robot, actualización del model
 reentrenamiento eligió políticas con el robot real: la de gateo redujo entre un 15 y un
 19~\% el error medio de seguimiento y de desviación de las coxas frente a la marcha
 nominal en dos vueltas completas, y la de trote un 19~\% en una de ellas. Las políticas
-finales se eligieron después por su viabilidad en simulación y por su parecido con el
-robot: viabilidad del 100~\% en gateo, paso y pace, del 95~\% en carrera y del 60~\% en
+finales se eligieron por puntuación y viabilidad en simulación, según la campaña; después se ejecutaron candidatas en
+el robot suspendido. La viabilidad fue del 100~\% en gateo, paso y pace, del 95~\% en carrera y del 60~\% en
 trote y galope (estas tres con un modelo de servos más exigente, ajustado al robot), sin
-caídas; y un parecido de entre el 79,6 y el 90,0~\% entre el movimiento del robot y el simulado en las cinco marchas en que se midió. 
+caídas. En cinco registros de 60~s, el índice de parecido entre las políticas v32 y la
+simulación estuvo entre 75,9 y 83,7~\%; el pace se ejecutó, pero no se calculó este índice.
 
 Estos resultados se obtuvieron con el robot suspendido: miden el seguimiento de
 las órdenes y la estabilidad de las coxas, no el avance ni la estabilidad sobre
-el suelo. El sistema incluye un modelo cinemático y uno dinámico. Con ambos se
-simuló y se entrenó en Gazebo y MuJoCo, y el mismo sistema se ejecutó en el robot
+el suelo. El sistema incluye un modelo cinemático y uno dinámico. Se simuló en Gazebo
+y MuJoCo, se entrenó PPO en MuJoCo y el controlador se ejecutó en el robot
 real. Como el robot estuvo suspendido, en él se comprobó la parte cinemática, es
 decir, que las articulaciones siguen las trayectorias de cada marcha. La parte
 dinámica (avance, estabilidad y contacto con el suelo) quedó comprobada en
-simulación; su verificación en el robot apoyado, con medición de la orientación del
-cuerpo, se propone como trabajo futuro.
+simulación, mientras que en el robot suspendido se comprobó la ejecución cinemática y el
+seguimiento articular. Esta distinción corresponde al alcance de evaluación definido para
+el proyecto.
 
 \textbf{Palabras clave:} robot cuadrúpedo, locomoción, ROS~2, Gazebo, MuJoCo,
 contacto, estabilidad, aprendizaje por refuerzo, PPO, transferencia
@@ -55,14 +57,15 @@ residual PPO policies were trained in MuJoCo for six gaits (crawl, step, trot, r
 of on-robot testing, model update and retraining selected policies on the real robot: the crawl policy
 reduced the mean tracking and hip-deviation error by 15--19~\% relative to the
 nominal gait in two complete rounds, and the trot policy by 19~\% in one round.
-The final policies were chosen by their simulated viability and their similarity to the
-robot: 100~\% viability in crawl, step and pace, 95~\% in run and 60~\% in trot and
-gallop (the last three with a stricter servo model fitted to the robot), with no falls;
-on the robot, the motion reproduced the simulated one with a similarity of 79.6--90.0~\% in the five gaits where it was measured.
+The final policies were chosen by simulated score and viability criteria, depending on
+the campaign, and candidate policies were then run on the suspended robot: 100~\% viability in crawl, step and pace, 95~\% in run and
+60~\% in trot and gallop (the last three with a stricter servo model fitted to the robot),
+with no falls. Across five 60-s recordings, the similarity index between the v32 policies
+and simulation ranged from 75.9 to 83.7~\%; pace was run, but this index was not calculated.
 These results were obtained with the robot suspended; they measure command
 tracking and hip stability, not locomotion on the ground. The system includes a
-kinematic and a dynamic model; both were used for simulation and training in
-Gazebo and MuJoCo, and the same system ran on the real robot. Because the robot was
+kinematic and a dynamic model; the system was simulated in Gazebo and MuJoCo, PPO was
+trained in MuJoCo, and the controller ran on the real robot. Because the robot was
 suspended, the kinematic part was verified on it, that is, the joints follow the
 trajectories of each gait. The dynamic part (forward motion, stability and ground
 contact) was verified in simulation; its verification on the robot standing on the

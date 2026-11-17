@@ -1,11 +1,13 @@
-\chapter{Entrenamiento de las políticas PPO para el robot físico}
+\chapter{Entrenamiento PPO con el modelo del robot y evaluación física}
 \label{cap:ppo-fisico}
 
-Este capítulo describe cómo se entrenaron, eligieron y ejecutaron en el robot las políticas
-PPO, entre el 16 de octubre y el 11 de noviembre de 2026. La diferencia con las campañas de
-simulación del capítulo de resultados es que estas se entrenaron con un modelo del actuador
-medido en el propio robot. La teoría de PPO está en la sección~\ref{sec:rl-teoria}, y el contrato
-de la corrección residual, en la sección~\ref{sec:contrato-residual}.
+Este capítulo describe el entrenamiento en MuJoCo, la selección de políticas y las pruebas de
+candidatas en el robot, realizadas entre el 16 de octubre y el 11 de noviembre de 2026. PPO no
+se entrenó en línea sobre el robot: aprendió en simulación con geometría y parámetros del
+actuador identificados mediante ensayos físicos. Algunas candidatas se ejecutaron después en el
+robot suspendido para evaluar el seguimiento articular; las métricas de avance y estabilidad en
+el suelo proceden de la simulación. La teoría de PPO está en la sección~\ref{sec:rl-teoria}, y
+el contrato de la corrección residual, en la sección~\ref{sec:contrato-residual}.
 
 \section{El PPO de este proyecto, de un vistazo}
 \label{sec:ppo-vistazo}
@@ -46,21 +48,22 @@ detallan cada etapa en el mismo orden.
 \toprule
 \rowcolor{cabeceratabla} \bfseries Concepto & \bfseries En este proyecto \\
 \midrule
-Agente & Una red neuronal pequeña (actor de $2\times64$ neuronas). \\
-Entorno & El robot simulado en MuJoCo con el actuador medido; después, el robot real. \\
-Paso de tiempo & 30~ms: la política decide una vez por paso de control. \\
-Observación (22 números) & Ángulo de los 8 fémures y tibias respecto a la postura base (8), momento del ciclo de marcha como seno y coseno (2) y la corrección anterior (12). \\
-Acción & Una corrección para cada articulación, entre $-1$ y $1$, que se convierte en $\pm4{,}6^\circ$ como máximo; las 4 coxas se dejan en cero, así que se corrigen 8 articulaciones. \\
-Recompensa & Un punto por seguir de pie, más el avance, menos los castigos de inclinación, desvío, brusquedad y coxas (ecuación~\ref{eq:recompensa-real}). \\
+Agente & Actor y crítico, redes independientes con dos capas ocultas de 64 neuronas. \\
+Entorno & MuJoCo; el robot real aporta mediciones para identificar el modelo del actuador y para evaluar candidatas, no para entrenar en línea. \\
+Paso de tiempo & 30~ms en las campañas seleccionadas: una decisión por paso de control. \\
+Observación (22 valores) & Ocho ángulos articulares simulados, seno y coseno de la fase de marcha, y las 12 correcciones anteriores. \\
+Acción & Doce valores continuos de corrección; se limitan a $\pm0{,}08$~rad ($\pm4{,}6^\circ$) y a $0{,}02$~rad por paso. Las cuatro coxas quedan en cero. \\
+Recompensa & Premia mantenerse erguido y avanzar; penaliza inclinación, error, desviación, giro y correcciones bruscas (ecuación~\ref{eq:recompensa-real}). \\
 Episodio & De 6 a 27 ciclos de marcha, según la marcha; termina antes si el robot cae. \\
-Política resultante & Un archivo \texttt{.zip} por marcha; en el robot se usa la media de la red, sin sorteo. \\
+Política resultante & Archivo \texttt{.zip}; en ejecución se usa la media del actor. Las corridas físicas se registran por separado de los metadatos del entrenamiento. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-En pocas palabras: la marcha nominal ya hace caminar al robot, y PPO aprende una corrección pequeña
-que se le suma. Por eso la política no parte de cero ni puede llevar al robot lejos de una marcha
-conocida.
+En pocas palabras: la marcha nominal ya define el movimiento. PPO aprende en simulación una
+corrección pequeña para mejorarla. En cada paso, el actor propone esa corrección, el limitador la
+acota y se suma a la referencia nominal; el crítico ayuda a estimar qué decisiones dieron mejor
+resultado. Al ejecutar una candidata, se usa la media del actor, sin muestrear acciones al azar.
 
 \section{Entorno de entrenamiento}
 
@@ -82,7 +85,7 @@ geometría medida en el robot que usa desde el 20 de octubre.
 \midrule
 Simulador & MuJoCo. La política decide cada 30~ms, igual que el robot. \\
 Qué ordena la política & Una pequeña corrección para cada fémur y cada tibia: como máximo $\pm4{,}6^\circ$ y $1{,}2^\circ$ de cambio por paso. Las coxas no se corrigen. \\
-Qué ve la política & Solo lo que el robot puede medir: el ángulo de los ocho fémures y tibias (con el ruido de los sensores), el momento del ciclo de marcha y la corrección anterior. \\
+Qué ve la política & Ocho ángulos articulares del modelo con ruido de sensor simulado, la fase de marcha y la corrección anterior. No recibe orientación ni posición del cuerpo como observación. En el robot, algunas articulaciones carecen de sensor válido y se estiman con la orden de control. \\
 Motores & Se comportan como los servos medidos en el robot: responden con unos 99~ms de retraso y no reaccionan a cambios menores de $0{,}4^\circ$. \\
 Variaciones al azar & En cada episodio cambian un poco el retraso de los servos (30 a 120~ms), su fuerza ($\pm5$~\%) y el error de los sensores ($\pm1^\circ$), para que la política no dependa de valores exactos. \\
 Episodio & Dura 6 ciclos de marcha (12 en el trote y 27 en el pace) y termina antes si el robot cae o se inclina demasiado. \\
@@ -153,9 +156,9 @@ gateo sin corrección en Gazebo y el trote con la política PPO elegida en MuJoC
 
 \subsection{Recompensa}
 
-La recompensa premia seguir de pie y avanzar, y castiga la inclinación, la variación de altura,
-alejarse de la marcha nominal, el tamaño de la corrección, el desvío lateral, el giro, la
-brusquedad y la desviación de las coxas:
+La recompensa se calcula con el estado completo de MuJoCo. Premia seguir de pie y avanzar, y
+castiga la inclinación, la variación de altura, alejarse de la marcha nominal, el tamaño de la
+corrección, el desvío lateral, el giro, la brusquedad y la desviación de las coxas:
 \begin{multline}
     r_t = 1 + w_{\text{av}}\,\Delta x - w_{\text{act}}\,(\varphi^2+\vartheta^2)
     - 25\,(h-0{,}235)^2 - 0{,}25\,\lVert\mathbf{e}_q\rVert^2 - 0{,}04\,\lVert\Delta\mathbf{q}\rVert^2 \\
@@ -169,8 +172,11 @@ altura del cuerpo; $\mathbf{e}_q$, el error respecto a la marcha nominal; $\Delt
 corrección; $y$ y $\psi$, el desvío lateral y el giro acumulados, y
 $\overline{e_{\text{coxa}}^2}$, la desviación media de las coxas. Al completar cada ciclo se
 resta además $w_{\text{gc}}\,(\Delta\psi_{\text{ciclo}})^2$, porque sin IMU la política no ve el
-rumbo. Los términos de suavidad y de coxas se añadieron porque en el robot la primera política
-del paso daba correcciones más rápidas de lo que los servos podían seguir y sacudía las coxas.
+rumbo. Estas variables del cuerpo participan en la recompensa durante el entrenamiento, pero no
+forman parte de los 22 valores que recibe el actor; son información disponible para evaluar la
+consecuencia de sus acciones en la simulación. Los términos de suavidad y de coxas se añadieron
+porque en el robot la primera política del paso daba correcciones más rápidas de lo que los
+servos podían seguir y sacudía las coxas.
 
 \section{Red neuronal e hiperparámetros}
 
@@ -187,14 +193,19 @@ crítico independientes de dos capas ocultas de 64 neuronas y activación $\tanh
 \toprule
 \rowcolor{cabeceratabla} \bfseries Parámetro & \bfseries Valor & \bfseries Para qué sirve \\
 \midrule
-Tasa de aprendizaje & $1\cdot10^{-4}$ & Cuánto cambia la red en cada actualización. \\
+Tasa de aprendizaje & $1\cdot10^{-4}$ & Tamaño de los ajustes de los parámetros de la red. \\
+Optimizador & Adam & Actualiza los parámetros del actor y del crítico. \\
 Pasos por recolección ($N$) & 2048 & Datos que se recogen antes de actualizar. \\
 Pasadas por recolección ($K$) & 10 & Veces que se reutilizan esos datos. \\
 Tamaño de minilote & 256 & Muestras por cada paso de optimización. \\
 Descuento ($\gamma$) & 0,99 & Cuánto mira al futuro: unos 3~s. \\
 GAE ($\lambda$) & 0,95 & Equilibrio al estimar la ventaja. \\
-Recorte ($\epsilon$) & 0,2 & Cambio máximo de probabilidad: 20~\%. \\
-Límite de divergencia KL & 0,03 & Detiene la actualización si la red cambia demasiado. \\
+Recorte ($\epsilon$) & 0,2 & Limita la contribución de cada muestra fuera de $[0{,}8,1{,}2]$; no fija un tope absoluto al cambio total de la política. \\
+Límite de divergencia KL & 0,03 & Criterio de parada temprana de las pasadas de optimización. \\
+Coeficiente del crítico ($c_1$) & 0,5 & Peso del error de predicción del valor. \\
+Coeficiente de entropía ($c_2$) & 0 & No se añade un término de entropía a la pérdida; la desviación gaussiana de la política se aprende. \\
+Normalización de ventajas & Activada & Centra y escala las ventajas dentro de cada minilote. \\
+Recorte del gradiente & 0,5 & Limita la norma del gradiente para estabilizar la optimización. \\
 Copias guardadas & cada $10^5$ pasos & Para elegir después la mejor. \\
 \bottomrule
 \end{tabular}
@@ -339,6 +350,16 @@ la sección~\ref{sec:viabilidad-resultados}.
 En el robot, la política la ejecuta el programa de control del PC
 (sección~\ref{sec:bucle-control}). Cada articulación usa su sensor principal; si no hay lectura,
 su respaldo, y si tampoco, la orden retrasada 99~ms (Tabla~\ref{tab:sensores-articulaciones}).
+Las pruebas físicas incluyen candidatas v14--v20 y, posteriormente, las políticas v32 de gateo,
+paso, trote, carrera y galope, además del pace v34. Sus configuraciones de ejecución identifican
+el archivo de política, la marcha y la semilla en
+\path{Experimentos/camaras/grabaciones/}. El campo \texttt{hardware\_transfer} de los metadatos
+describe la campaña de entrenamiento y no registra estas ejecuciones posteriores. En todos los
+casos el robot estuvo suspendido: las pruebas verifican que el hardware ejecuta las órdenes y
+permiten medir el seguimiento, pero no validan la locomoción con apoyo en el suelo.
+Las pruebas v32 de gateo y paso fueron corridas físicas, aunque la selección final en MuJoCo
+correspondió a v27 (gateo) y v24 (paso); la Tabla~\ref{tab:campanas-resumen} y la
+Tabla~\ref{tab:ejecuciones-ppo-robot} describen respectivamente esas dos selecciones distintas.
 Desde el 11 de noviembre el programa detiene la caminata si en 2~s seguidos se mueven menos de
 tres potenciómetros mientras la orden cambia. Aplicado a las 193 caminatas grabadas, este
 criterio no habría detenido ninguna de las 188 en que el robot se movió y sí las 5 en que no se

@@ -279,14 +279,15 @@ con $\lambda=0{,}95$, que equilibra el sesgo y la variación de la estimación.
 
 \subsection{Optimización de política proximal (PPO)}
 
-La idea de PPO (\emph{Proximal Policy Optimization})~\cite{schulman2017ppo} se puede explicar
-sin ecuaciones. Tras cada recolección de datos, el algoritmo revisa cada acción que tomó la
-política y se hace dos preguntas: ¿fue mejor o peor de lo esperado? (lo dice la ventaja
-$\hat{A}_t$) y ¿cuánto ha cambiado ya la probabilidad de tomarla? (lo dice la razón $\rho_t$). Si
-fue buena, la red la hace más probable; si fue mala, menos probable; pero en cuanto la
-probabilidad ha cambiado más de un 20~\%, deja de empujarla. Así la red aprende poco a poco y no
-se estropea con un solo lote de datos. La Figura~\ref{fig:ppo-flujo} muestra este proceso como un
-diagrama de flujo.
+La idea de PPO (\emph{Proximal Policy Optimization})~\cite{schulman2017ppo} es reutilizar cada
+lote de experiencia varias veces sin permitir que una sola actualización cambie demasiado la
+política. Para cada acción se compara su probabilidad bajo la política nueva con la que tenía
+cuando se recogieron los datos; su cociente es $\rho_t$. La ventaja $\hat{A}_t$ indica si la
+acción dio un resultado mejor o peor que el esperado. Si fue mejor, PPO favorece que vuelva a
+ocurrir; si fue peor, la desfavorece. El recorte del objetivo limita el beneficio que se atribuye
+a cambios de probabilidad fuera del intervalo $[0{,}8,1{,}2]$. No congela la red ni detiene toda
+la actualización: los demás ejemplos y el crítico siguen contribuyendo al ajuste. La
+Figura~\ref{fig:ppo-flujo} resume la idea.
 
 \begin{figure}[htbp]
 \centering
@@ -304,9 +305,9 @@ diagrama de flujo.
 \node[d] (alt) at (-4.6,-5.6) {¿$\rho>1{,}2$?};
 \node[d] (baj) at (4.6,-5.6) {¿$\rho<0{,}8$?};
 \node[g] (sube) at (-6.6,-7.8) {Hacer la acción más probable};
-\node[tope] (topa) at (-2.6,-7.8) {Ya subió bastante: no se empuja más};
+\node[tope] (topa) at (-2.6,-7.8) {El objetivo recortado ya no premia subir más};
 \node[g] (baja) at (6.6,-7.8) {Hacer la acción menos probable};
-\node[tope] (topb) at (2.6,-7.8) {Ya bajó bastante: no se empuja más};
+\node[tope] (topb) at (2.6,-7.8) {El objetivo recortado ya no premia bajar más};
 \node[b] (act) at (0,-9.8) {Actualizar la red con todas las acciones del minilote};
 \node[d] (fin) at (0,-11.8) {¿Quedan épocas\\y KL $<0{,}03$?};
 \node[b] (nue) at (0,-13.9) {Recoger datos nuevos con la política actualizada};
@@ -332,8 +333,8 @@ diagrama de flujo.
 
 En términos formales, aplicar el gradiente~\eqref{eq:gradiente-politica} con pasos grandes puede
 degradar bruscamente la política, porque los datos fueron recogidos con la política anterior. PPO
-limita cuánto puede cambiar la política en cada actualización, con una idea cercana a
-TRPO~\cite{schulman2015trpo} pero mucho más sencilla de implementar. Se define la razón de
+reduce el incentivo para cambios grandes mediante el recorte del objetivo; esto no impone por sí
+solo un límite matemático al cambio total de la política. Se define la razón de
 probabilidades entre la política nueva y la que recogió los datos,
 \begin{equation}
     \rho_t(\theta)=\frac{\pi_\theta(\mathbf{a}_t\mid\mathbf{s}_t)}{\pi_{\theta_{\text{ant}}}(\mathbf{a}_t\mid\mathbf{s}_t)},
@@ -344,10 +345,12 @@ y se maximiza el objetivo recortado
     \label{eq:ppo-clip}
 \end{equation}
 La Figura~\ref{fig:ppo-recorte} dibuja este objetivo. Si una acción resultó mejor que lo esperado
-($\hat{A}_t>0$), el objetivo crece mientras su probabilidad aumenta, pero se vuelve plano cuando
-$\rho_t$ supera $1+\epsilon$: subirla más ya no da premio. Si resultó peor ($\hat{A}_t<0$), ocurre
-lo mismo al reducirla por debajo de $1-\epsilon$. Así cada actualización queda dentro de una región
-de confianza alrededor de la política anterior. Se usa $\epsilon=0{,}2$.
+($\hat{A}_t>0$), el objetivo deja de aumentar cuando $\rho_t$ supera $1+\epsilon$; si resultó
+peor ($\hat{A}_t<0$), deja de mejorar al reducir $\rho_t$ por debajo de $1-\epsilon$. El recorte
+limita la contribución de cada muestra al objetivo sustituto, pero no garantiza por sí mismo que
+la política completa permanezca dentro de una región de confianza. En este trabajo se usa
+$\epsilon=0{,}2$ y, además, un umbral de divergencia KL para omitir las pasadas restantes cuando
+la política cambia demasiado.
 
 \begin{figure}[htbp]
 \centering
@@ -384,10 +387,15 @@ El entrenamiento alterna dos fases, que se repiten hasta completar el número de
 \label{fig:ciclo-ppo}
 \end{figure}
 
-En cada vuelta, la política camina un número fijo de pasos en el simulador; con esos datos se
-calculan las ventajas~\eqref{eq:gae} y se hacen varias pasadas de optimización en minilotes. Si la
-política cambia demasiado (divergencia de Kullback--Leibler), las pasadas restantes se omiten. Los
-valores usados en este trabajo están en la Tabla~\ref{tab:hiperparametros-ppo}.
+En cada iteración, la política recoge 2048 transiciones en MuJoCo. El crítico estima el retorno
+esperado y, junto con GAE, permite calcular la ventaja de cada acción. Luego se hacen hasta diez
+épocas de optimización: el lote se divide en minilotes de 256 transiciones, por lo que hay ocho
+minilotes por época y hasta 80 actualizaciones de minilote por iteración. Si la divergencia KL
+supera 0,03, se omiten las épocas restantes. Después se recoge un lote nuevo con la política
+actualizada. Las copias intermedias se guardan cada 100\,000 pasos y se comparan en episodios de
+evaluación; la mayor recompensa de entrenamiento no basta para elegir una política, pues también
+se comprueban avance, deriva, inclinación y caídas. Los valores usados están en la
+Tabla~\ref{tab:hiperparametros-ppo}.
 
 \subsection{Aprendizaje por refuerzo residual}
 \label{sec:rl-residual}

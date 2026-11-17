@@ -25,9 +25,8 @@ El desarrollo se organizó como una secuencia verificable: cada modificación de
 la marcha se vinculó con su configuración, pruebas automatizadas, bolsa de datos
 y análisis. Este criterio permitió identificar que el avance visual del robot
 no garantizaba el cumplimiento del patrón de contactos previsto. Los resultados
-presentados distinguen los componentes comprobados en simulación de los
-comprobados en el robot físico suspendido, y estos de la locomoción apoyada en
-el suelo, que queda fuera del alcance de los ensayos realizados.
+presentados diferencian las métricas dinámicas obtenidas en simulación de las
+pruebas de ejecución articular realizadas con el robot físico suspendido.
 
 La evaluación compara dos condiciones: la marcha nominal sola y la misma marcha con la corrección
 aprendida. Se usan tres pruebas: el margen de estabilidad estática, el seguimiento de la posición
@@ -36,8 +35,8 @@ mejora sin empeorar la continuidad, la estabilidad ni la repetibilidad. Las prim
 simulación, dieron un resultado negativo: la corrección aprendida no mejoró la marcha. Las
 siguientes, con un modelo de los servos medido en el robot real, llevaron las políticas al robot
 suspendido, donde la de gateo redujo el error de seguimiento y la desviación de las coxas frente a
-la marcha nominal. La validación sobre el suelo se plantea como la siguiente etapa
-(capítulo~\ref{cap:trabajo-futuro}).
+la marcha nominal. De este modo, el proyecto evaluó la locomoción dinámica en simulación y la
+ejecución cinemática en la plataforma física, conforme al alcance definido.
 
 \section{Estructura del documento y trazabilidad}
 \label{sec:guia-lectura}

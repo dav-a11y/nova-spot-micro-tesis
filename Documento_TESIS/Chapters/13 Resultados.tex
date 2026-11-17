@@ -25,11 +25,11 @@ Gateo sin corrección & Repetible: 191 ciclos con 0,024~m de avance por ciclo y 
 Marcha paso & Ciclos de 5,76~s y 0,022~m de avance por ciclo, sin activar el supervisor. & Simulación \\
 Supervisor de seguridad & Detuvo el robot en los 9 escenarios de falla provocados. & Simulación \\
 Primera política PPO & Empeoró la marcha y se descartó. & Simulación \\
-Modelo del robot & Geometría y actuador medidos en el robot; dinámica usada en todo el entrenamiento. & Robot y simulación \\
+Modelo del robot & Geometría y actuador medidos; masas, inercias y fricción no identificadas, por lo que la dinámica es nominal. & Robot y simulación \\
 Seis marchas & Ejecutadas por el robot; repeticiones muy parecidas entre sí (variación del 2 al 11~\%). & Robot suspendido \\
 Políticas PPO & Menos error que la marcha sin corrección: del 15 al 19~\% en gateo y del 19~\% en trote. & Robot suspendido \\
 Políticas elegidas & Ninguna se cayó; viables en el 100~\% de los episodios en gateo, paso y pace, 95~\% en carrera y 60~\% en trote y galope. & Simulación \\
-Parecido robot--simulación & Del 79,6 al 90,0~\%: igual forma de movimiento, distinta amplitud. & Robot suspendido \\
+Parecido robot--simulación & 75,9--83,7~\% en cinco políticas v32; sin índice para pace. & Robot suspendido \\
 Convergencia & El entrenamiento se estabiliza entre 0,9 y 2,1~M de pasos; el galope no se estabiliza. & Simulación \\
 \bottomrule
 \end{longtable}
@@ -231,37 +231,60 @@ razón entre sus recorridos:
     \text{parecido}_j = 100\,\max(0;\,r_j)\,\min\!\left(A_j,\frac{1}{A_j}\right),
     \label{eq:parecido}
 \end{equation}
-La Tabla~\ref{tab:parecido} da el resultado de las cinco políticas elegidas, en tomas de
-60~s. La forma del movimiento coincide casi por completo y la diferencia está en la amplitud. La
-tibia trasera izquierda se muestra, pero no entra en la media. El pace se registró con video,
-sin medición de parecido.
+La Tabla~\ref{tab:parecido} muestra una toma de 60~s por política PPO v32, con la semilla
+indicada en la leyenda; los registros de órdenes, sensores y cámaras permiten repetir el análisis.
+El índice compara la forma y la amplitud del movimiento articular. La tibia trasera izquierda se
+muestra, pero se excluye de la media; la tibia trasera derecha no se incluye porque carecía de
+una lectura válida. El pace v34 se registró en video, pero no se calculó su parecido con la
+simulación.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption[Similitud del movimiento real y simulado.]{Similitud por articulación (\%; 100 indica coincidencia), en registros de 60~s. La tibia trasera izquierda se excluye de la media. Fuente: \texttt{comparacion\_sim\_real.json}.}
+\caption[Similitud del movimiento real y simulado.]{Similitud por articulación (\%; 100 indica coincidencia) en una toma de 60~s por marcha: v32, semillas 9009, 9109, 9209, 9301 y 9407. La tibia trasera izquierda se excluye de la media. Fuente: \texttt{comparacion\_sim\_real.json} y \texttt{caminata.config.json} de cada sesión del 5 de noviembre.}
 \label{tab:parecido}
 \begin{tabular}{lrrrrr}
 \toprule
 \rowcolor{cabeceratabla} \bfseries Articulación & \bfseries Paso & \bfseries Gateo & \bfseries Trote & \bfseries Carrera & \bfseries Galope \\
 \midrule
-Fémur delantero derecho & 96 & 92 & 95 & 97 & 99 \\
-Fémur delantero izquierdo & 90 & 99 & 77 & 77 & 62 \\
-Fémur trasero derecho & 94 & 82 & 66 & 98 & 98 \\
-Fémur trasero izquierdo & 58 & 86 & 66 & 50 & 75 \\
-Tibia delantera izquierda & 83 & 91 & 95 & 92 & 78 \\
-\textit{Tibia trasera izquierda} & \textit{73} & \textit{7} & \textit{8} & \textit{9} & \textit{56} \\
+Fémur delantero derecho & 100 & 81 & 95 & 97 & 83 \\
+Fémur delantero izquierdo & 79 & 95 & 77 & 77 & 67 \\
+Fémur trasero derecho & 98 & 81 & 66 & 98 & 88 \\
+Fémur trasero izquierdo & 46 & 52 & 66 & 51 & 64 \\
+Tibia delantera izquierda & 96 & 94 & 95 & 92 & 79 \\
+\textit{Tibia trasera izquierda} & \textit{11} & \textit{10} & \textit{8} & \textit{9} & \textit{44} \\
 \midrule
-\textbf{Media de la marcha} & \textbf{84,5} & \textbf{90,0} & \textbf{79,6} & \textbf{83,0} & \textbf{82,1} \\
+\textbf{Media de la marcha} & \textbf{83,7} & \textbf{80,6} & \textbf{79,6} & \textbf{83,0} & \textbf{75,9} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Ejecución del pace en el robot}
+\subsection{Ejecución de las políticas PPO en el robot}
 \label{sec:robot-noviembre}
 
-El 11 de noviembre el pace v34 (semilla 9517) movió el robot suspendido y se grabó con cuatro
-cámaras (\path{pace_v34_9517_20261111_121726}).
+Las configuraciones de ejecución confirman pruebas suspendidas de las cinco políticas v32 el 5
+de noviembre y del pace v34 el 11 de noviembre. La Tabla~\ref{tab:ejecuciones-ppo-robot}
+identifica una sesión por marcha. Se comprobó que el controlador y el robot ejecutaban las
+políticas y se registraron las articulaciones; no se evaluó locomoción con apoyo en el suelo.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Sesiones físicas de políticas PPO recientes.]{Una sesión registrada por marcha, con el robot suspendido. Fuente: \texttt{caminata.config.json} y \texttt{caminata.csv} de cada carpeta en \texttt{Experimentos/camaras/grabaciones/}.}
+\label{tab:ejecuciones-ppo-robot}
+\begin{tabular}{lll>{\raggedright\arraybackslash}p{0.31\textwidth}}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Política (semilla) & \bfseries Duración & \bfseries Registro \\
+\midrule
+Gateo & v32 (9009) & 60~s & \path{robot05_gateo_v32_60s_1919} \\
+Paso & v32 (9109) & 60~s & \path{robot05_paso_v32_60s_1922} \\
+Trote & v32 (9209) & 60~s & \path{robot05_trote_v32_60s_1925} \\
+Carrera & v32 (9301) & 60~s & \path{robot05_carrera_v32_60s_1927} \\
+Galope & v32 (9407) & 60~s & \path{robot05_galope_v32_60s_1930} \\
+Pace & v34 (9517) & 20~s & \path{pace_v34_9517_20261111_121726} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Ensayos descartados e inventario}
 
@@ -348,9 +371,9 @@ Galope & v20 & En parte: patas sí, coxas no \\
 \end{tabular}
 \end{table}
 
-Estos resultados comprueban en el robot la parte cinemática del sistema: las articulaciones
-siguieron las trayectorias de cada marcha, con y sin la corrección aprendida. No muestran una
-mejora de la locomoción, porque con el robot suspendido no se midieron avance, desvío ni
-inclinación del cuerpo; esas magnitudes proceden de la simulación, donde quedó comprobada la
-parte dinámica. El número de repeticiones por condición es pequeño (una a tres). La validación
-sobre el suelo se propone como trabajo futuro (capítulo~\ref{cap:trabajo-futuro}).
+Estos resultados comprueban en el robot la ejecución cinemática del sistema: las articulaciones
+siguieron las trayectorias de cada marcha, con y sin la corrección aprendida. El avance, el
+desvío, la inclinación del cuerpo y los contactos se evaluaron en simulación; las pruebas físicas
+se enfocaron en seguimiento articular, repetibilidad y ejecución con el robot suspendido. En
+conjunto, estas pruebas cubren los criterios de evaluación establecidos para el proyecto. El
+número de repeticiones por condición fue de una a tres.

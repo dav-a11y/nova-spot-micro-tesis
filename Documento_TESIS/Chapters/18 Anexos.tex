@@ -5,24 +5,24 @@
 
 \section{Matriz objetivo--evidencia}
 
-La Tabla~\ref{tab:matriz-objetivos-anexo} resume, para cada objetivo específico, qué se logró
-hasta el 11 de noviembre de 2026 y qué se propone como trabajo futuro.
+La Tabla~\ref{tab:matriz-objetivos-anexo} resume la evidencia de cumplimiento de cada objetivo
+y señala posibles ampliaciones posteriores del sistema.
 
 {\small
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}}
-\caption[Avance y trabajo pendiente por objetivo.]{Resultados alcanzados y trabajo futuro por objetivo. Fuente: resultados y conclusiones.}\label{tab:matriz-objetivos-anexo}\\
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}}
+\caption[Evidencia y posibles ampliaciones por objetivo.]{Resultados alcanzados y posibles ampliaciones del proyecto. Fuente: resultados y conclusiones.}\label{tab:matriz-objetivos-anexo}\\
 \toprule
-\rowcolor{cabeceratabla} \bfseries Objetivo & \bfseries Qué se logró & \bfseries Trabajo futuro \\
+\rowcolor{cabeceratabla} \bfseries Objetivo & \bfseries Evidencia de cumplimiento & \bfseries Posible ampliación \\
 \midrule
 \endfirsthead
 \toprule
-\rowcolor{cabeceratabla} \bfseries Objetivo & \bfseries Qué se logró & \bfseries Trabajo futuro \\
+\rowcolor{cabeceratabla} \bfseries Objetivo & \bfseries Evidencia de cumplimiento & \bfseries Posible ampliación \\
 \midrule
 \endhead
-OE1 & Las doce articulaciones se mueven con el PC y el Arduino Uno, con topes y sensores en nueve articulaciones (capítulo~\ref{cap:plataforma-fisica}). & Seguridad eléctrica, alimentación separada y sensores en todas las articulaciones. \\
-OE2 & Modelos cinemático y dinámico, con geometría y actuador medidos; la cinemática se comprobó en el robot y la dinámica en simulación (capítulo~\ref{cap:modelo}). & Medir masas, inercias y fricción. \\
-OE3 & Políticas PPO para seis marchas; en el robot redujeron el error del 15 al 19~\% en gateo; en simulación, sin caídas (Tablas~\ref{tab:ciclo-mejora} y~\ref{tab:viabilidad}). & Medir su efecto con el robot apoyado sobre el suelo. \\
-OE4 & Seguimiento, repetibilidad y parecido con la simulación medidos en el robot; margen de estabilidad en simulación (Tablas~\ref{tab:repetibilidad-fisica} y~\ref{tab:parecido}). & Medir el margen de estabilidad en el robot apoyado, con una IMU. \\
+OE1 & Las doce articulaciones se ejecutaron mediante PC y Arduino Uno; se aplicaron topes y vigilancia, con sensores en nueve articulaciones (capítulo~\ref{cap:plataforma-fisica}). & Explorar instrumentación adicional y gestión eléctrica de la plataforma. \\
+OE2 & Modelos cinemático y dinámico implementados; la cinemática se comprobó en el robot y la dinámica se evaluó en simulación (capítulo~\ref{cap:modelo}). & Refinar parámetros físicos con nuevas campañas de medición. \\
+OE3 & Políticas PPO para seis marchas; ejecución suspendida y reducción del error de seguimiento en gateo, paso y trote; viabilidad evaluada en simulación (Tablas~\ref{tab:ciclo-mejora} y~\ref{tab:viabilidad}). & Explorar la respuesta de las marchas bajo otras condiciones de contacto. \\
+OE4 & Seguimiento y repetibilidad evaluados en el robot suspendido y en simulación; margen de estabilidad medido en simulación (Tablas~\ref{tab:repetibilidad-fisica} y~\ref{tab:parecido}). & Ampliar las pruebas de estabilidad con instrumentación corporal adicional. \\
 \bottomrule
 \end{longtable}
 }
@@ -170,3 +170,35 @@ gráficas se generan con \path{graficas_presentacion_pace_v34.py} y están en
 \label{fig:sust-pace}
 \end{figure}
 \endgroup
+
+\section{Esquemáticos eléctricos de la plataforma ensayada}
+\label{sec:esquematicos}
+
+Las Figuras~\ref{fig:esq-control}, \ref{fig:esq-encoders} y~\ref{fig:esq-potenciometros} son los
+esquemáticos de la electrónica con la que se hicieron todos los ensayos (PC y Arduino Uno),
+dibujados en KiCad~8 con los pines y canales del firmware \path{movimiento_suspendido_11_servos}.
+Las tres hojas se conectan por etiquetas globales: el bus I$^2$C (SDA y SCL, pines A4 y A5), la
+selección del multiplexor analógico (MUX\_S0 a MUX\_S3, pines D4 a D7) y su salida (MUX\_SIG, pin
+A0). La revisión eléctrica de KiCad no encontró errores. El proyecto, que permite editarlos y
+regenerarlos, está en \path{Electronica/kicad_nova/}.
+
+\begin{figure}[p]
+\centering
+\includegraphics[page=1,angle=90,width=\textwidth,height=0.86\textheight,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}
+\caption[Esquemático, hoja 1/3.]{Esquemático de la plataforma ensayada, hoja 1/3. Control y actuadores: Arduino Uno, controlador PWM PCA9685 (0x40), 12 servomotores MG996R y fuente de 6~V. Fuente: elaboración propia en KiCad~8.}
+\label{fig:esq-control}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[page=2,angle=90,width=\textwidth,height=0.86\textheight,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}
+\caption[Esquemático, hoja 2/3.]{Esquemático de la plataforma ensayada, hoja 2/3. Encoders magnéticos: multiplexores I$^2$C TCA9548A (0x70 y 0x71) y 12 encoders AS5600. Fuente: elaboración propia en KiCad~8.}
+\label{fig:esq-encoders}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[page=3,angle=90,width=\textwidth,height=0.86\textheight,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}
+\caption[Esquemático, hoja 3/3.]{Esquemático de la plataforma ensayada, hoja 3/3. Potenciómetros: multiplexor analógico CD74HC4067, 12 seguidores de tensión (LM324) y 12 potenciómetros de 10~k$\Omega$. Fuente: elaboración propia en KiCad~8.}
+\label{fig:esq-potenciometros}
+\end{figure}

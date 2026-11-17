@@ -70,6 +70,8 @@ mejor.
 El modelo del actuador reproduce bien cuándo se mueve cada articulación, pero no cuánto, y la
 diferencia de amplitud crece en los ciclos cortos. Ajustar la ganancia de cada servo a cada marcha
 (campaña v32) la redujo, pero con una sola toma por marcha, por lo que conviene repetirlo con
-varias. Corregir una sola escala de sensor cambió el parecido del paso en 8,5 puntos (de 76 a
-84,5~\%): buena parte de la brecha entre robot y simulación está en la interfaz y no en la
-dinámica.
+varias. En una comparación preliminar del paso, corregir la escala de un sensor cambió el índice
+de 76 a 84,5~\%; la toma posterior de la política v32 obtuvo 80,6~\% (Tabla~\ref{tab:parecido}).
+Como el indicador depende de la calibración y de la amplitud registrada, estos valores deben
+interpretarse junto con la configuración de cada sesión. La diferencia muestra que la
+interfaz sensor--modelo puede explicar parte del desacuerdo observado.

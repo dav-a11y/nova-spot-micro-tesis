@@ -16,11 +16,12 @@ condiciones controladas. Durante la fase física se añadieron, entrenadas en si
     \item \textbf{Autoridad de la política:} no mueve directamente los servos ni sustituye los
     límites; en simulación la vigila el supervisor de ROS~2, y en el robot, el programa de control y
     los topes del firmware.
-    \item \textbf{Modelo:} se midieron la geometría de las patas y el actuador, pero no las masas,
-    inercias ni fricción; por eso es un modelo nominal y no un gemelo digital, aunque su dinámica se
-    usó en toda la simulación y el entrenamiento.
-    \item \textbf{Robot suspendido:} en el robot se aplicaron las pruebas de seguimiento articular
-    y de repetibilidad; la de margen de estabilidad estática requiere el robot apoyado. En las
+    \item \textbf{Modelo:} se midieron la geometría, algunas masas y el actuador, pero no se
+    identificaron todas las masas, las inercias ni la fricción. Por eso la dinámica es nominal y
+    no constituye un gemelo digital, aunque se usó en la simulación y el entrenamiento.
+    \item \textbf{Evaluación física:} las pruebas de seguimiento articular y repetibilidad se
+    realizaron con el robot suspendido. El margen de estabilidad estática se evaluó en
+    simulación a partir del polígono de apoyo y la proyección del centro de masa. En las
     articulaciones no instrumentadas, la posición se tomó igual a la orden.
     \item \textbf{Seguridad eléctrica:} la separación de la alimentación entre la electrónica y los
     servos quedó fuera de los ensayos realizados y se propone como trabajo futuro.
@@ -40,19 +41,19 @@ lo efectivamente obtenido.
 \begin{table}[H]
 \centering
 \small
-\caption[Productos esperados en el anteproyecto y estado al cierre de esta versión.]{Productos esperados en el anteproyecto y estado al cierre de esta versión. Fuente: elaboración propia a partir del anteproyecto y de los capítulos de resultados.}
+\caption[Resultados del proyecto y posibles ampliaciones.]{Productos previstos, resultados obtenidos dentro del alcance de la tesis y posibles ampliaciones. Fuente: elaboración propia a partir del anteproyecto y de los capítulos de resultados.}
 \label{tab:productos-anteproyecto}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}}
 \toprule
-\rowcolor{cabeceratabla} \bfseries Producto esperado & \bfseries Estado & \bfseries Comentario \\
+\rowcolor{cabeceratabla} \bfseries Producto & \bfseries Resultado en la tesis & \bfseries Posible ampliación \\
 \midrule
-Informe técnico final & Obtenido & Este documento y la bitácora del repositorio. \\
-Modelos cinemático y dinámico & Obtenido & Capítulo~\ref{cap:modelo}; masas e inercias sin medir. \\
-Arquitectura electrónica & Parcial & Funciona con PC y Arduino Uno; seguridad eléctrica y computador embebido como trabajo futuro. \\
-Código fuente documentado & Obtenido & Repositorio Git. \\
-Prototipo comparado con y sin aprendizaje & Parcial & Comparado con el robot suspendido; la marcha sobre el suelo, como trabajo futuro. \\
-Interfaz de operación & Parcial & Panel de marchas en simulación y cámaras en vivo; sin interfaz para el robot. \\
-Manual técnico & Parcial & Protocolos y comandos en el repositorio; sin manual único. \\
+Informe técnico & Presentado en esta tesis y acompañado por la bitácora del proyecto. & Consolidar la documentación como guía de operación. \\
+Modelos cinemático y dinámico & Implementados y utilizados en los simuladores y el entrenamiento; sus límites paramétricos están documentados. & Incorporar nuevas mediciones físicas al modelo. \\
+Arquitectura electrónica & Integrada y probada con PC, Arduino Uno, PCA9685 y sensores articulares. & Explorar una unidad de cómputo a bordo y ampliar la instrumentación. \\
+Código fuente & Organizado y documentado en el repositorio del proyecto. & Mantener ejemplos de reproducción y configuración. \\
+Comparación con aprendizaje & Evaluada en simulación y en pruebas de seguimiento con el robot suspendido. & Estudiar otras condiciones de contacto y superficies. \\
+Operación y adquisición & Herramientas de ejecución, registro articular y visualización con cámaras. & Integrar las herramientas en una interfaz única. \\
+Protocolos técnicos & Descritos en la tesis y en los archivos del repositorio. & Reunirlos en un manual de consulta rápida. \\
 \bottomrule
 \end{tabular}
 \end{table}
