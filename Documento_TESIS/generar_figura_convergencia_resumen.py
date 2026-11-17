@@ -15,16 +15,16 @@ MARCHAS = [("gateo", "Gateo: converge en 0,89 M de pasos"), ("paso", "Paso: 0,95
            ("carrera", "Carrera: 1,23 M"), ("trote", "Trote: 2,06 M"),
            ("galope", "Galope: no converge en 5 M")]
 
-fig, axs = plt.subplots(3, 2, figsize=(7.2, 7.6))
+fig, axs = plt.subplots(3, 2, figsize=(7.2, 8.2))
 for ax, (m, titulo) in zip(axs.flat, MARCHAS):
     im = Image.open(DIR / f"ppo_convergencia_{m}.png")
     w, h = im.size
-    ax.imshow(im.crop((0, int(h * 0.075), w // 2, int(h * 0.355))))
+    ax.imshow(im.crop((0, int(h * 0.075), w // 2, int(h * 0.378))))
     ax.set_axis_off()
     ax.set_title(titulo, loc="left", fontsize=9.5)
 ax = axs.flat[-1]
 ax.set_axis_off()
-ax.text(0.02, 0.6, "Eje horizontal: millones de pasos.\nTono claro: recompensa de cada episodio.\nTono oscuro: media móvil de 100 episodios.\n"
+ax.text(0.02, 0.6, "Tono claro: recompensa de cada episodio.\nTono oscuro: media móvil de 100 episodios.\n"
         "Línea discontinua: punto de convergencia\n(banda de ±2 % del recorrido).", fontsize=8.5,
         va="center", transform=ax.transAxes)
 fig.tight_layout()

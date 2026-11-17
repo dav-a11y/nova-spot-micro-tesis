@@ -224,15 +224,17 @@ def objetivo_recortado(eps=0.2):
             ax.text(1.02, 0.40, "política\nsin cambio", fontsize=7.5, color=TINTA2, ha="left", va="center",
                     transform=ax.get_xaxis_transform())
         else:
-            ax.text(0.98, 0.40, "política\nsin cambio", fontsize=7.5, color=TINTA2, ha="right", va="center",
+            ax.text(0.965, 0.40, "política\nsin cambio", fontsize=7.5, color=TINTA2, ha="right", va="center",
                     transform=ax.get_xaxis_transform())
         ax.margins(y=0.12)
         for x in (1 - eps, 1 + eps):
             ax.axvline(x, color=REJILLA, linewidth=0.8)
         ax.set_xticks([0.6, 0.8, 1.0, 1.2, 1.4], ["0,6", "0,8 (1−ε)", "1", "1,2 (1+ε)", "1,4"], fontsize=7.5)
         ax.set_xlabel("ρ = probabilidad nueva / probabilidad anterior", fontsize=8)
-        ax.set_ylabel("objetivo $L^{\\mathrm{CLIP}}$", fontsize=8)
-        ax.set_yticks([])
+        ax.set_ylabel("Objetivo $L^{\\mathrm{CLIP}}$ (en unidades de $|\\hat{A}|$)", fontsize=8)
+        marcas = [-1.6, -1.4, -1.2, -1.0, -0.8] if A < 0 else [0.4, 0.6, 0.8, 1.0, 1.2]
+        ax.set_yticks(marcas, [f"{v:.1f}".replace(".", ",").replace("-", "−") for v in marcas], fontsize=7.5)
+        ax.grid(axis="y", color=REJILLA, linewidth=0.5)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
         ax.set_title(titulo, loc="left", fontsize=9)
