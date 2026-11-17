@@ -12,11 +12,11 @@ hasta el 11 de noviembre de 2026 y qué se propone como trabajo futuro.
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}}
 \caption[Matriz de objetivos: qué se logró y trabajo futuro.]{Matriz de objetivos: qué se logró y qué se propone como trabajo futuro. Fuente: capítulos de resultados y conclusiones.}\label{tab:matriz-objetivos-anexo}\\
 \toprule
-Objetivo & Qué se logró & Trabajo futuro \\
+\rowcolor{cabeceratabla} \bfseries Objetivo & \bfseries Qué se logró & \bfseries Trabajo futuro \\
 \midrule
 \endfirsthead
 \toprule
-Objetivo & Qué se logró & Trabajo futuro \\
+\rowcolor{cabeceratabla} \bfseries Objetivo & \bfseries Qué se logró & \bfseries Trabajo futuro \\
 \midrule
 \endhead
 OE1 & Las doce articulaciones se mueven con el PC y el Arduino Uno, con topes y sensores en nueve articulaciones (capítulo~\ref{cap:plataforma-fisica}). & Seguridad eléctrica, alimentación separada y sensores en todas las articulaciones. \\
@@ -47,34 +47,34 @@ posición de $180^\circ$.
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}}
 \caption[Lista de materiales de la plataforma y estado de cada componente.]{Lista de materiales de la plataforma y estado de cada componente. Fuente: elaboración propia a partir del inventario del laboratorio y de las fichas de los componentes.}\label{tab:lista-materiales}\\
 \toprule
-Componente & Cant. & Para qué sirve & Estado \\
+\rowcolor{cabeceratabla} \bfseries Componente & \bfseries Cant. & \bfseries Para qué sirve & \bfseries Estado \\
 \midrule
 \endfirsthead
 \toprule
-Componente & Cant. & Para qué sirve & Estado \\
+\rowcolor{cabeceratabla} \bfseries Componente & \bfseries Cant. & \bfseries Para qué sirve & \bfseries Estado \\
 \midrule
 \endhead
-\multicolumn{4}{l}{\textit{Control}} \\
+\rowcolor{cabeceratabla!50}\multicolumn{4}{l}{\textit{Control}} \\
 PC con Ubuntu & 1 & Ejecuta el control cada 30~ms y la política PPO, y guarda los registros & en uso \\
 Arduino Uno & 1 & Recibe las órdenes del PC por USB, mueve los servos y lee los sensores & en uso \\
 Controlador PWM PCA9685 & 1 & Genera la señal de los 12 servos & en uso \\
 Raspberry~Pi~4 & 1 & Computador a bordo del esquema futuro & propuesta \\
-\multicolumn{4}{l}{\textit{Motores}} \\
+\rowcolor{cabeceratabla!50}\multicolumn{4}{l}{\textit{Motores}} \\
 Servomotor MG996R & 12 & Mueve cada articulación (11~kgf$\cdot$cm a 6~V) & en uso \\
-\multicolumn{4}{l}{\textit{Sensores}} \\
+\rowcolor{cabeceratabla!50}\multicolumn{4}{l}{\textit{Sensores}} \\
 Potenciómetro & 10 & Mide el ángulo de coxas, fémures y dos tibias & en uso \\
 Encoder magnético AS5600 & 12 & Mide el ángulo de algunas articulaciones & en uso \\
 Multiplexores (analógico e I$^2$C) & 3 & Permiten leer muchos sensores con pocos pines & en uso \\
 Convertidor ADS1115 & 1 & Leería los potenciómetros desde la Raspberry~Pi & propuesta \\
 IMU BNO055 & 1 & Mediría la inclinación del cuerpo en los ensayos apoyados & adquirir \\
 Monitor de corriente INA228 & 1 & Mediría la corriente y la energía de los servos & adquirir \\
-\multicolumn{4}{l}{\textit{Alimentación y seguridad}} \\
+\rowcolor{cabeceratabla!50}\multicolumn{4}{l}{\textit{Alimentación y seguridad}} \\
 Fuente de los servos & 1 & 6~V regulados & en uso \\
 Fuente de la Raspberry~Pi & 1 & 5,1~V y 3~A & propuesta \\
 Regulador LM2596 & 1 & 5~V para la electrónica auxiliar & inventario \\
 Fusible y parada de emergencia & 1 + 1 & Cortan la alimentación de los servos & adquirir \\
 Bornera de masa común y conectores con traba & --- & Conexiones firmes y una sola referencia de masa & adquirir \\
-\multicolumn{4}{l}{\textit{Ensayos}} \\
+\rowcolor{cabeceratabla!50}\multicolumn{4}{l}{\textit{Ensayos}} \\
 Cámaras & 4--5 & Graban cada caminata sincronizadas con los sensores & en uso \\
 Marcadores y arnés & --- & Medirían la pose del cuerpo y sostendrían el robot en los ensayos apoyados & adquirir \\
 \bottomrule

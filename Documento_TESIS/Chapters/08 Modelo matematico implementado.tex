@@ -64,7 +64,7 @@ longitudes, cada uno en un modelo (Tabla~\ref{tab:longitudes-modelos}).
 \label{tab:longitudes-modelos}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.46\textwidth}rrr}
 \toprule
-Modelo & Coxa & Fémur & Tibia \\
+\rowcolor{cabeceratabla} \bfseries Modelo & \bfseries Coxa & \bfseries Fémur & \bfseries Tibia \\
 \midrule
 Generador de marchas de ROS~2 y URDF de Gazebo (medidas de referencia del Spot Micro) & 38,1 & 107,95 & 135,89 \\
 MuJoCo de referencia NovaSM3 (hasta el 19 de octubre; tibia hasta la punta del pie) & 38,1 & 107,95 & 153,89 \\
@@ -234,7 +234,7 @@ implementación y comprobación.
 \small
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}}
 \toprule
-Parte del modelo & Dónde está & Cómo se comprobó \\
+\rowcolor{cabeceratabla} \bfseries Parte del modelo & \bfseries Dónde está & \bfseries Cómo se comprobó \\
 \midrule
 Cinemática directa e inversa & \texttt{kinematics.py} & Ida y vuelta entre ambas y alcance de las marchas. \\
 Jacobiano & modelo matemático & Comparado con derivadas numéricas. \\

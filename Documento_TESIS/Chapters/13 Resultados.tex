@@ -14,11 +14,11 @@ la evidencia de cada uno. El capítulo presenta primero los de la etapa de simul
 \caption[Resultados principales y dónde se obtuvieron.]{Resultados principales y dónde se obtuvieron. Fuente: secciones de este capítulo y capítulo~\ref{cap:ppo-fisico}.}
 \label{tab:sintesis-resultados}\\
 \toprule
-Qué se evaluó & Resultado principal & Dónde \\
+\rowcolor{cabeceratabla} \bfseries Qué se evaluó & \bfseries Resultado principal & \bfseries Dónde \\
 \midrule
 \endfirsthead
 \toprule
-Qué se evaluó & Resultado principal & Dónde \\
+\rowcolor{cabeceratabla} \bfseries Qué se evaluó & \bfseries Resultado principal & \bfseries Dónde \\
 \midrule
 \endhead
 Gateo sin corrección & Repetible: 191 ciclos con 0,024~m de avance por ciclo y diferencias menores al 0,2~\% entre ejecuciones. & Simulación \\
@@ -48,11 +48,11 @@ repositorio.
 \caption[Resultados de la etapa de simulación con ROS~2.]{Resultados de la etapa de simulación con ROS~2 (Gazebo y MuJoCo). Fuente: informes de cada campaña en \texttt{Experimentos/}.}
 \label{tab:resultados-simulacion}\\
 \toprule
-Ensayo & Resultado & Qué significa \\
+\rowcolor{cabeceratabla} \bfseries Ensayo & \bfseries Resultado & \bfseries Qué significa \\
 \midrule
 \endfirsthead
 \toprule
-Ensayo & Resultado & Qué significa \\
+\rowcolor{cabeceratabla} \bfseries Ensayo & \bfseries Resultado & \bfseries Qué significa \\
 \midrule
 \endhead
 Sensibilidad del modelo & Cambiar las masas un 10~\% cambia el par de los motores un 9~\%; cambiar la fricción un 50~\%, solo un 4,7~\%, y el amortiguamiento casi nada. & Lo primero que conviene medir son las masas. \\
@@ -130,7 +130,7 @@ ligeramente a la marcha nominal y fue más repetible, mientras que el paso PPO q
 \label{tab:repetibilidad-fisica}
 \begin{tabular}{llrrl}
 \toprule
-Día & Marcha & Sin corrección & Con PPO & Resultado de PPO \\
+\rowcolor{cabeceratabla} \bfseries Día & \bfseries Marcha & \bfseries Sin corrección & \bfseries Con PPO & \bfseries Resultado de PPO \\
 \midrule
 19 oct. & Gateo & 1,04 (23) & 0,99 (39) & algo mejor \\
 19 oct. & Paso & 0,99 (30) & 1,14 (29) & peor \\
@@ -157,7 +157,7 @@ la vuelta 1 y mejoró un 19~\% en la 2.
 \label{tab:ciclo-mejora}
 \begin{tabular}{lclrrr}
 \toprule
-Marcha & Vuelta & Política & Sin corrección & Con PPO & Cambio \\
+\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Vuelta & \bfseries Política & \bfseries Sin corrección & \bfseries Con PPO & \bfseries Cambio \\
 \midrule
 Gateo & 1 & v14 & 1,87 & 1,52 & $-19$~\% \\
 Gateo & 2 & v14 & 1,49 & 1,26 & $-15$~\% \\
@@ -167,7 +167,7 @@ Gateo & 3\textsuperscript{b} & reentrenada\textsuperscript{a} & 1,66 & 1,24 & $-
 Trote & 1 & v15 & 1,69 & 1,67 & $-1$~\% \\
 Trote & 2 & v15 & 2,36 & 1,92 & $-19$~\% \\
 \bottomrule
-\multicolumn{6}{p{0.68\textwidth}}{\footnotesize \textsuperscript{a} Reentrenada con el modelo del actuador medido en la vuelta anterior. \textsuperscript{b} Una sola repetición válida por condición.}
+\rowcolor{white}\multicolumn{6}{p{0.68\textwidth}}{\footnotesize \textsuperscript{a} Reentrenada con el modelo del actuador medido en la vuelta anterior. \textsuperscript{b} Una sola repetición válida por condición.}
 \end{tabular}
 \end{table}
 
@@ -198,7 +198,7 @@ está sobrestimado porque su escala se corrigió al día siguiente.
 \label{tab:postura27}
 \begin{tabular}{llrrr}
 \toprule
-Marcha & Política & Sin corrección & Con PPO & Cambio \\
+\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Política & \bfseries Sin corrección & \bfseries Con PPO & \bfseries Cambio \\
 \midrule
 Gateo & v14 (semilla 43) & 2,92 & 3,07 & $+5$~\% (peor) \\
 Paso & v16 (semilla 563) & 3,13 & 2,24 & $-28$~\% (mejor) \\
@@ -225,9 +225,9 @@ episodios, salvo el pace, confirmado con 40 nuevos.
 \label{tab:viabilidad}
 \begin{tabular}{llrrrrrr}
 \toprule
-& & & \multicolumn{2}{c}{Avance (m)} & \multicolumn{2}{c}{Desvío lateral (m)} & \\
+\rowcolor{cabeceratabla}& & & \multicolumn{2}{c}{\bfseries Avance (m)} & \multicolumn{2}{c}{\bfseries Desvío lateral (m)} & \\
 \cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Marcha & Política (semilla) & Viables & PPO & Sin corr. & PPO & Sin corr. & Caídas \\
+\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Política (semilla) & \bfseries Viables & \bfseries PPO & \bfseries Sin corr. & \bfseries PPO & \bfseries Sin corr. & \bfseries Caídas \\
 \midrule
 Gateo & v27 (7013) & 100~\% & 0,99 & 1,03 & 0,03 & 0,14 & 0 \\
 Paso & v24 (4109) & 100~\% & 1,16 & 1,10 & 0,07 & 0,22 & 0 \\
@@ -236,7 +236,7 @@ Carrera\textsuperscript{a} & v32 (9301) & 95~\% & 1,18 & 0,06 & 0,30 & 0,10 & 0 
 Galope\textsuperscript{a} & v32 (9407) & 60~\% & 0,30 & $-0{,}05$ & 0,39 & 0,05 & 0 \\
 Pace\textsuperscript{a} & v34 (9517) & 100~\% & 3,75 & 3,27 & 0,22 & 0,58 & 0 \\
 \bottomrule
-\multicolumn{8}{p{0.92\textwidth}}{\footnotesize \textsuperscript{a} Con el modelo de servos ajustado a cada marcha, con el que incluso la marcha sin corrección empeora (la carrera sin corrección se cae en 19 de 20 episodios).}
+\rowcolor{white}\multicolumn{8}{p{0.92\textwidth}}{\footnotesize \textsuperscript{a} Con el modelo de servos ajustado a cada marcha, con el que incluso la marcha sin corrección empeora (la carrera sin corrección se cae en 19 de 20 episodios).}
 \end{tabular}
 \end{table}
 
@@ -262,7 +262,7 @@ sin medición de parecido.
 \label{tab:parecido}
 \begin{tabular}{lrrrrr}
 \toprule
-Articulación & Paso & Gateo & Trote & Carrera & Galope \\
+\rowcolor{cabeceratabla} \bfseries Articulación & \bfseries Paso & \bfseries Gateo & \bfseries Trote & \bfseries Carrera & \bfseries Galope \\
 \midrule
 Fémur delantero derecho & 96 & 92 & 95 & 97 & 99 \\
 Fémur delantero izquierdo & 90 & 99 & 77 & 77 & 62 \\
@@ -307,7 +307,7 @@ con la marcha sin corrección en el robot.
 \label{tab:mejores-politicas}
 \begin{tabular}{lll}
 \toprule
-Marcha & Mejor política & ¿Mejoró? \\
+\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Mejor política & \bfseries ¿Mejoró? \\
 \midrule
 Gateo & v14 (semilla 43) & Sí, en 2 de 3 vueltas \\
 Trote & v15 (semilla 307) & Sí \\

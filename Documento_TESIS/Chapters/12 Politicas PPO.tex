@@ -23,7 +23,7 @@ geometría medida en el robot que usa desde el 20 de octubre.
 \label{tab:entorno-real}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.74\textwidth}}
 \toprule
-Elemento & Cómo es \\
+\rowcolor{cabeceratabla} \bfseries Elemento & \bfseries Cómo es \\
 \midrule
 Simulador & MuJoCo. La política decide cada 30~ms, igual que el robot. \\
 Qué ordena la política & Una pequeña corrección para cada fémur y cada tibia: como máximo $\pm4{,}6^\circ$ y $1{,}2^\circ$ de cambio por paso. Las coxas no se corrigen. \\
@@ -42,7 +42,7 @@ Episodio & Dura 6 ciclos de marcha (12 en el trote y 27 en el pace) y termina an
 \small
 \begin{tabular}{lrr}
 \toprule
-Magnitud & Robot real (mm) & Modelo anterior (mm) \\
+\rowcolor{cabeceratabla} \bfseries Magnitud & \bfseries Robot real (mm) & \bfseries Modelo anterior (mm) \\
 \midrule
 Fémur (eje de cadera a eje de rodilla) & 108 & 107,95 \\
 Tibia hasta la punta del pie & 155 & 153,89 \\
@@ -73,7 +73,7 @@ resultó en la práctica un gateo continuo, y por eso se añadió el pace
 \label{tab:marchas-nominales}
 \begin{tabular}{lrrrrlr}
 \toprule
-Marcha & Ciclo (s) & Fémur & Tibia & Separación & Coxas & Peso del avance \\
+\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Ciclo (s) & \bfseries Fémur & \bfseries Tibia & \bfseries Separación & \bfseries Coxas & \bfseries Peso del avance \\
 \midrule
 Gateo & 2,64 & $\pm15^\circ$ & $10^\circ$ & $8^\circ$ & fijas & 40 \\
 Paso & 2,0 & $\pm15^\circ$ & $10^\circ$ & $8^\circ$ & fijas & 20 \\
@@ -119,7 +119,7 @@ crítico independientes de dos capas ocultas de 64 neuronas y activación $\tanh
 \label{tab:hiperparametros-ppo}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}}
 \toprule
-Parámetro & Valor & Para qué sirve \\
+\rowcolor{cabeceratabla} \bfseries Parámetro & \bfseries Valor & \bfseries Para qué sirve \\
 \midrule
 Tasa de aprendizaje & $1\cdot10^{-4}$ & Cuánto cambia la red en cada actualización. \\
 Pasos por recolección ($N$) & 2048 & Datos que se recogen antes de actualizar. \\
@@ -151,7 +151,7 @@ de su carpeta.
 \label{tab:campanas-resumen}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}}
 \toprule
-Versiones (fechas) & Qué cambió & Políticas elegidas (semilla) \\
+\rowcolor{cabeceratabla} \bfseries Versiones (fechas) & \bfseries Qué cambió & \bfseries Políticas elegidas (semilla) \\
 \midrule
 v2--v6 (16--19/10) & Primer entorno con el actuador real; observación de 3 y luego de 8 articulaciones. & Gateo v4 (37), la primera probada en el robot. \\
 v10--v12 (19--20/10) & Aleatorización del actuador; términos de suavidad y de coxas; geometría real. & Gateo v10 (semilla 11) y v12 (41); paso v10 (71). \\
@@ -163,7 +163,7 @@ v29--v31, v33 & Solo para medir la convergencia; políticas no usadas. & --- \\
 v32 (5/11) & Modelo de servos ajustado a cada marcha. & Trote (9209), carrera (9301) y galope (9407). \\
 v34 (6/11) & Pace, desde cero y continuando el trote. & Pace (9517). \\
 \bottomrule
-\multicolumn{3}{p{0.94\textwidth}}{\footnotesize \textsuperscript{a} Se lanzaron con cuatro semillas, pero al continuar una política guardada la biblioteca restaura la semilla almacenada en ella, así que cada vuelta equivale a una sola ejecución. Se corrigió el 22 de octubre.}
+\rowcolor{white}\multicolumn{3}{p{0.94\textwidth}}{\footnotesize \textsuperscript{a} Se lanzaron con cuatro semillas, pero al continuar una política guardada la biblioteca restaura la semilla almacenada en ella, así que cada vuelta equivale a una sola ejecución. Se corrigió el 22 de octubre.}
 \end{tabular}
 \end{table}
 
@@ -200,7 +200,7 @@ que se interpreta es su evolución.
 \small
 \begin{tabular}{lrrrrr}
 \toprule
-Marcha & Seguir de pie & Avance & Brusquedad & Coxas & Giro por ciclo \\
+\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Seguir de pie & \bfseries Avance & \bfseries Brusquedad & \bfseries Coxas & \bfseries Giro por ciclo \\
 \midrule
 Gateo & $+561$ & $+24$ & $-239$ & $-383$ & $-9$ \\
 Paso & $+435$ & $+10$ & $-234$ & $-283$ & $-15$ \\
@@ -233,7 +233,7 @@ el gateo y el paso convergen antes de 1~M de pasos, la carrera hacia 1,2~M y el 
 \label{tab:convergencia-marchas}
 \begin{tabular}{lrrr}
 \toprule
-Marcha & Se estabiliza en & Recompensa: inicio $\to$ final & Dispersión: inicio $\to$ final \\
+\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Se estabiliza en & \bfseries Recompensa: inicio $\to$ final & \bfseries Dispersión: inicio $\to$ final \\
 \midrule
 Gateo & 0,89~M de pasos & $-1438 \to -103$ & $242 \to 16$ \\
 Paso & 0,95~M & $-1214 \to -127$ & $182 \to 18$ \\
@@ -295,7 +295,7 @@ movió o que ya se habían descartado (informe \path{VALIDACION_VIGILANCIA_MOVIM
 \label{tab:sensores-articulaciones}
 \begin{tabular}{lll}
 \toprule
-Articulación & Sensor principal & Sensor de respaldo \\
+\rowcolor{cabeceratabla} \bfseries Articulación & \bfseries Sensor principal & \bfseries Sensor de respaldo \\
 \midrule
 Fémures 1 y 4 & potenciómetro & encoder magnético \\
 Fémur 2 & potenciómetro & encoder magnético \\
@@ -320,7 +320,7 @@ entrenamiento podía compensar, porque estaban en la interfaz entre ambos
 \label{tab:correcciones-interfaz}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}}
 \toprule
-Aspecto & Diferencia encontrada & Corrección \\
+\rowcolor{cabeceratabla} \bfseries Aspecto & \bfseries Diferencia encontrada & \bfseries Corrección \\
 \midrule
 Signo de las tibias izquierdas & Montadas en espejo: al pedirles levantar el pie lo bajaban. & Se invirtió su signo (21/10). \\
 Postura base & Las rodillas de la simulación estaban $48^\circ$ más dobladas que las del robot. & Ajuste automático con las cámaras hasta quedar a menos de $2^\circ$ (fémures) y $10^\circ$ (tibias). \\

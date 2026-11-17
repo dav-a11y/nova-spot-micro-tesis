@@ -77,7 +77,7 @@ de octubre, también en el programa de control.
 \small
 \begin{tabular}{llrrr}
 \toprule
-Articulación & Canal PCA & Base & Tope mínimo & Tope máximo \\
+\rowcolor{cabeceratabla} \bfseries Articulación & \bfseries Canal PCA & \bfseries Base & \bfseries Tope mínimo & \bfseries Tope máximo \\
 \midrule
 Coxa 1 (delantera derecha) & CH0 & 159 & 105 & 170 \\
 Coxa 2 (delantera izquierda) & CH1 & 42 & 10 & 85 \\
@@ -126,7 +126,7 @@ el PC envía \texttt{x} al apagarse, para no dejar servos activos.
 \label{tab:modos-firmware}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.1\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.53\textwidth}}
 \toprule
-Orden & Modo & Uso \\
+\rowcolor{cabeceratabla} \bfseries Orden & \bfseries Modo & \bfseries Uso \\
 \midrule
 --- & Reposo con telemetría & Arranca con las salidas apagadas y envía cada 100~ms el estado de los servos y de las 16 entradas analógicas. \\
 \texttt{b} & Caminata en lazo abierto & Gateo nominal ejecutado por el propio Arduino; fue la primera marcha física y sirvió para identificar el actuador. \\
@@ -193,7 +193,7 @@ a 18--40 cuentas).
 \label{tab:sensores-tipos}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}}
 \toprule
-Sensor & Conexión & Uso y precisión \\
+\rowcolor{cabeceratabla} \bfseries Sensor & \bfseries Conexión & \bfseries Uso y precisión \\
 \midrule
 Potenciómetro & Al Arduino, a través de un multiplexor analógico & Error de 0,4 a $1{,}1^\circ$; mide las coxas y la mayoría de fémures y tibias. \\
 Encoder magnético & Al Arduino, a través de dos multiplexores I$^2$C & Respaldo o sensor principal en algunos fémures y tibias. \\
@@ -215,7 +215,7 @@ recorrió 1,08 veces el ángulo ordenado.
 \label{tab:identificacion-actuador}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.3\textwidth}>{\raggedright\arraybackslash}p{0.6\textwidth}}
 \toprule
-Prueba & Qué se midió \\
+\rowcolor{cabeceratabla} \bfseries Prueba & \bfseries Qué se midió \\
 \midrule
 Caminatas normales (16 oct.) & Retraso de unos 100~ms. \\
 Escalones y ondas & No reacciona a cambios menores de 0,5 a $1^\circ$; sigue bien movimientos de hasta 1~Hz. \\
@@ -243,7 +243,7 @@ Figura~\ref{fig:camaras-patas}), y los videos se comprimen en H.264.
 \label{tab:camaras}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}}
 \toprule
-Periodo & Cámaras \\
+\rowcolor{cabeceratabla} \bfseries Periodo & \bfseries Cámaras \\
 \midrule
 Octubre y 5 de noviembre & Cinco: la integrada del PC (frontal), una Logitech C170 (derecha), una webcam USB (izquierda), la de un portátil con Linux (trasera) y la de un PC con Windows bajo el robot, estas dos por Ethernet. \\
 Desde el 11 de noviembre & Cuatro, todas por USB al PC de control, grabadas juntas en un solo video en mosaico. \\

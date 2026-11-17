@@ -20,7 +20,7 @@ del supervisor comprueban su reacción, pero no sustituyen a estas tres.
 \label{tab:pruebas-evaluacion}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
 \toprule
-Prueba & Qué mide & Dónde se aplicó \\
+\rowcolor{cabeceratabla} \bfseries Prueba & \bfseries Qué mide & \bfseries Dónde se aplicó \\
 \midrule
 Margen de Estabilidad Estática & Distancia de la proyección del centro de masa al borde del polígono de apoyo, durante la marcha & Simulación (requiere el robot apoyado) \\
 Seguimiento de Posición Articular & Error entre la posición ordenada y la medida de cada articulación & Simulación y robot suspendido \\
@@ -87,7 +87,7 @@ seguimiento articular.
 \label{tab:fases-plan-ejecucion}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}}
 \toprule
-\textbf{Fase} & \textbf{Qué se esperaba} & \textbf{Qué se hizo} \\
+\rowcolor{cabeceratabla} \bfseries Fase & \bfseries Qué se esperaba & \bfseries Qué se hizo \\
 \midrule
 1. Caracterización & Medidas, masas e inventario & Geometría medida; masas parciales; inercias sin medir. \\
 2. Modelado y simulación & Modelo validado en simulación & Modelos en Gazebo y MuJoCo. \\
@@ -116,7 +116,7 @@ repositorio.
 \label{tab:procedimientos}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.7\textwidth}}
 \toprule
-Aspecto & Procedimiento \\
+\rowcolor{cabeceratabla} \bfseries Aspecto & \bfseries Procedimiento \\
 \midrule
 Trazabilidad & Todo en un repositorio Git; cada ensayo guarda su fecha, configuración y versión del código, y los ensayos fallidos se guardan aparte con su causa. \\
 Modelo & Ecuaciones comprobadas con pruebas automáticas; el mismo robot descrito para Gazebo y MuJoCo. \\

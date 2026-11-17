@@ -23,6 +23,14 @@
 \renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-1.8ex \@plus -.5ex \@minus -.2ex}{0.7ex \@plus .2ex}{\normalfont\normalsize\bfseries}}
 \makeatother
 \captionsetup{margin=15pt,skip=5pt}
+% 17-nov-2026: tablas ordenadas: encabezado gris en negrita, filas alternadas y más aire.
+\definecolor{filatabla}{gray}{0.94}
+\definecolor{cabeceratabla}{gray}{0.82}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+\AtBeginEnvironment{tabular}{\rowcolors{2}{filatabla}{white}}
+\AtBeginEnvironment{longtable}{\rowcolors{2}{filatabla}{white}}
 \setlength{\textfloatsep}{12pt plus 2pt minus 4pt}
 \setlength{\floatsep}{10pt plus 2pt minus 2pt}
 \setlength{\intextsep}{10pt plus 2pt minus 2pt}
