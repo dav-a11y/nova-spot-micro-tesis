@@ -127,10 +127,22 @@ def diagrama_apoyos():
     plt.close(fig)
 
 
+def instantes_de_vuelo(apoyo):
+    """Fracción del ciclo en que se levanta cada pata, con la primera en 0."""
+    c = np.linspace(0, 1, 4001)[:-1]
+    lev = {}
+    for p in PATAS:
+        st = np.array([apoyo(x, p) for x in c])
+        lev[p] = c[next(i for i in range(len(c)) if st[i - 1] and not st[i])]
+    m = min(lev.values())
+    return {p: round((v - m) % 1.0, 2) for p, v in lev.items()}
+
+
 def desfases():
     fig, axs = plt.subplots(1, 6, figsize=(7.4, 2.9))
     pos = {"FL": (-0.62, 0.95), "FR": (0.62, 0.95), "RL": (-0.62, -0.95), "RR": (0.62, -0.95)}
-    for ax, (nombre, _, beta, fases) in zip(axs, MARCHAS):
+    for ax, (nombre, apoyo, beta, _) in zip(axs, MARCHAS):
+        fases = instantes_de_vuelo(apoyo)
         ax.add_patch(Ellipse((0, 0), 0.75, 2.5, color="#c9c8c1"))
         ax.add_patch(Circle((0, 1.42), 0.22, color="#a3a29a"))      # cabeza: indica hacia dónde avanza
         for pata, (x, y) in pos.items():

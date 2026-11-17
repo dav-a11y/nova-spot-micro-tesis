@@ -38,7 +38,9 @@ cada pata, una barra en los instantes del ciclo en que está apoyada, de modo qu
 los tramos en el aire. La \emph{vista superior con desfases}
 (Figura~\ref{fig:desfases-marchas}) indica junto a cada pata su desfase, de modo que se ve de un
 vistazo qué patas se mueven juntas. Ambas figuras usan los valores de las seis marchas que
-ejecuta el robot de esta tesis (capítulo~\ref{cap:ppo-fisico}).
+ejecuta el robot de esta tesis (capítulo~\ref{cap:ppo-fisico}). Muestran el patrón que se le
+ordena al robot: como en los ensayos estuvo suspendido, sus patas no tocaron el suelo, y los
+apoyos reales sobre el suelo se estudiaron en simulación.
 
 \begin{figure}[htbp]
 \centering
@@ -53,7 +55,7 @@ Las marchas usadas en esta tesis son las siguientes:
 \begin{itemize}
     \item \textbf{Gateo} (\emph{crawl}): una sola pata en el aire cada vez, con una pausa con las
     cuatro apoyadas entre un paso y el siguiente ($\beta\approx0{,}81$). Es la marcha más lenta y
-    la más estable.
+    la más conservadora, porque siempre mantiene al menos tres patas en el suelo.
     \item \textbf{Paso} (\emph{walk}): el mismo orden que el gateo, pero continuo y sin pausas
     ($\beta=0{,}75$). Las patas se levantan en la secuencia trasera izquierda, delantera
     izquierda, trasera derecha y delantera derecha, la llamada secuencia lateral, que es la
@@ -62,10 +64,13 @@ Las marchas usadas en esta tesis son las siguientes:
     izquierda con trasera derecha, y luego las otras dos), con dos patas apoyadas en cada
     instante ($\beta=0{,}5$).
     \item \textbf{Carrera} (\emph{running trot}): un trote más rápido en el que cada pata pasa
-    menos de la mitad del ciclo apoyada ($\beta=0{,}45$), de modo que entre el apoyo de un par
-    diagonal y el del otro hay un breve instante con las cuatro patas en el aire.
+    menos de la mitad del ciclo apoyada ($\beta=0{,}45$), de modo que en el patrón ordenado,
+    entre el apoyo de un par diagonal y el del otro, hay un breve instante con las cuatro patas
+    en el aire.
     \item \textbf{Galope transverso} (\emph{transverse gallop}): las dos patas traseras se
-    apoyan casi juntas y luego las dos delanteras, también casi juntas ($\beta=0{,}40$). Es la
+    mueven casi juntas (la derecha, y una décima de ciclo después la izquierda) y medio ciclo
+    más tarde lo hacen las dos delanteras, en el mismo orden cruzado: primero la izquierda y
+    luego la derecha ($\beta=0{,}40$). Es la
     marcha rápida de perros y caballos; en ellos incluye una fase con las cuatro patas en el
     aire~\cite{hildebrand1965gaits}.
     \item \textbf{Pace o ambladura}: las dos patas de un mismo lado se mueven juntas
@@ -83,7 +88,7 @@ Las marchas usadas en esta tesis son las siguientes:
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{MarcoTeorico/desfases_marchas.png}
-\caption[Desfase de cada pata en las seis marchas del robot, en vista superior.]{Desfase de cada pata en las seis marchas del robot, en vista superior (la cabeza indica el sentido de avance; azul: patas izquierdas; naranja: patas derechas). El número es la fracción del ciclo en que comienza el movimiento de la pata; dos patas con el mismo número se mueven juntas. En el gateo y el paso es el instante en que la pata se levanta; en las demás marchas es el desfase del generador. Fuente: elaboración propia con \texttt{generar\_figuras\_marco\_teorico.py}, siguiendo la representación de~\cite{hildebrand1965gaits,alexander1984gaits}.}
+\caption[Desfase de cada pata en las seis marchas del robot, en vista superior.]{Desfase de cada pata en las seis marchas del robot, en vista superior (la cabeza indica el sentido de avance; azul: patas izquierdas; naranja: patas derechas). El número es la fracción del ciclo en que la pata se levanta, contada desde la primera que lo hace; dos patas con el mismo número se mueven juntas. Fuente: elaboración propia con \texttt{generar\_figuras\_marco\_teorico.py}, siguiendo la representación de~\cite{hildebrand1965gaits,alexander1984gaits}.}
 \label{fig:desfases-marchas}
 \end{figure}
 
@@ -102,8 +107,10 @@ moviéndose: es más rápida y eficiente, pero exige más de los actuadores y de
 control~\cite{siegwart2011amr,siegwart2021locomotion}. La Figura~\ref{fig:estabilidad} compara
 ambos casos. La distancia entre el centro de masa y el borde más cercano del polígono de apoyo es
 el \emph{margen de estabilidad estática}, la magnitud que mide la Prueba de Margen de Estabilidad
-Estática de esta tesis (sección~\ref{sec:metodologia-pruebas}). El gateo y el paso son marchas
-estáticas; el trote, la carrera, el galope y el pace son dinámicas.
+Estática de esta tesis (sección~\ref{sec:metodologia-pruebas}). Por su patrón de apoyo, el gateo y el
+paso son marchas estáticas, con al menos tres patas siempre apoyadas; el trote y el pace tienen
+dos, el galope llega a tener una sola y la carrera tiene instantes con ninguna, de modo que son
+dinámicas.
 
 \begin{figure}[htbp]
 \centering
