@@ -384,10 +384,10 @@ El entrenamiento alterna dos fases, que se repiten hasta completar el número de
 \label{fig:ciclo-ppo}
 \end{figure}
 
-En cada vuelta, la política camina $N=2048$ pasos en el simulador; con esos datos se calculan las
-ventajas~\eqref{eq:gae} y se hacen $K=10$ pasadas de optimización en minilotes de 256 muestras.
-Si la política cambia demasiado (divergencia de Kullback--Leibler mayor que 0,03), las pasadas
-restantes se omiten. El entrenamiento total va de $10^5$ a $5\cdot10^6$ pasos.
+En cada vuelta, la política camina un número fijo de pasos en el simulador; con esos datos se
+calculan las ventajas~\eqref{eq:gae} y se hacen varias pasadas de optimización en minilotes. Si la
+política cambia demasiado (divergencia de Kullback--Leibler), las pasadas restantes se omiten. Los
+valores usados en este trabajo están en la Tabla~\ref{tab:hiperparametros-ppo}.
 
 \subsection{Aprendizaje por refuerzo residual}
 \label{sec:rl-residual}

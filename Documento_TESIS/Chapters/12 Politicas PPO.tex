@@ -7,6 +7,61 @@ simulación del capítulo de resultados es que estas se entrenaron con un modelo
 medido en el propio robot. La teoría de PPO está en la sección~\ref{sec:rl-teoria}, y el contrato
 de la corrección residual, en la sección~\ref{sec:contrato-residual}.
 
+\section{El PPO de este proyecto, de un vistazo}
+\label{sec:ppo-vistazo}
+
+La Figura~\ref{fig:ppo-proyecto} resume todo el proceso en cuatro etapas, y la
+Tabla~\ref{tab:rl-en-proyecto} traduce cada concepto del aprendizaje por refuerzo
+(sección~\ref{sec:rl-teoria}) a lo que es concretamente en este robot. Las secciones siguientes
+detallan cada etapa en el mismo orden.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  e/.style={rectangle,draw,rounded corners,fill=blue!10,text width=3.5cm,minimum height=3.3cm,align=flush center,font=\small},
+  t/.style={font=\bfseries\small,align=center},
+  a/.style={-latex,very thick}]
+\node[e] (e1) at (0,0) {Marcha nominal (gateo, paso, trote, carrera, galope, pace)\\[3pt] MuJoCo con el actuador medido\\[3pt] Variaciones al azar};
+\node[e,fill=orange!15] (e2) at (4.6,0) {Recolectar 2048 pasos\\[3pt] Calcular la ventaja de cada acción\\[3pt] 10 pasadas de PPO\\[3pt] Copia cada $10^5$ pasos};
+\node[e,fill=green!12] (e3) at (9.2,0) {Caminatas simuladas de 60 ciclos\\[3pt] ¿Avanza, no se desvía, no cae?\\[3pt] Puntuación y viabilidad};
+\node[e,fill=black!6] (e4) at (13.8,0) {PC: política cada 30~ms\\[3pt] Arduino: servos y sensores\\[3pt] Cámaras: comparar con la simulación};
+\node[t,above=2pt of e1] {1. Entorno};
+\node[t,above=2pt of e2] {2. Entrenamiento};
+\node[t,above=2pt of e3] {3. Selección};
+\node[t,above=2pt of e4] {4. Robot};
+\draw[a] (e1) -- (e2); \draw[a] (e2) -- (e3); \draw[a] (e3) -- (e4);
+\draw[a,dashed] (e4.south) -- ++(0,-0.6) -| node[pos=0.25,below,font=\scriptsize]{lo medido en el robot ajusta el modelo del actuador y la postura} (e1.south);
+\end{tikzpicture}}
+\caption[Las cuatro etapas del PPO de este proyecto.]{Las cuatro etapas del PPO de este proyecto. La flecha discontinua es el ciclo de mejora: lo medido en el robot vuelve al entorno de entrenamiento. Fuente: elaboración propia.}
+\label{fig:ppo-proyecto}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Conceptos del aprendizaje por refuerzo en este proyecto.]{Conceptos del aprendizaje por refuerzo y lo que son en este proyecto. Fuente: \texttt{entrenar\_ppo\_real.py}.}
+\label{tab:rl-en-proyecto}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.72\textwidth}}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Concepto & \bfseries En este proyecto \\
+\midrule
+Agente & Una red neuronal pequeña (actor de $2\times64$ neuronas). \\
+Entorno & El robot simulado en MuJoCo con el actuador medido; después, el robot real. \\
+Paso de tiempo & 30~ms: la política decide una vez por paso de control. \\
+Observación (22 números) & Ángulo de los 8 fémures y tibias respecto a la postura base (8), momento del ciclo de marcha como seno y coseno (2) y la corrección anterior (12). \\
+Acción & Una corrección para cada articulación, entre $-1$ y $1$, que se convierte en $\pm4{,}6^\circ$ como máximo; las 4 coxas se dejan en cero, así que se corrigen 8 articulaciones. \\
+Recompensa & Un punto por seguir de pie, más el avance, menos los castigos de inclinación, desvío, brusquedad y coxas (ecuación~\ref{eq:recompensa-real}). \\
+Episodio & De 6 a 27 ciclos de marcha, según la marcha; termina antes si el robot cae. \\
+Política resultante & Un archivo \texttt{.zip} por marcha; en el robot se usa la media de la red, sin sorteo. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En pocas palabras: la marcha nominal ya hace caminar al robot, y PPO aprende una corrección pequeña
+que se le suma. Por eso la política no parte de cero ni puede llevar al robot lejos de una marcha
+conocida.
+
 \section{Entorno de entrenamiento}
 
 La capa correctiva pasó por cuatro entornos, cada uno más cercano al robot: un banco cinemático
