@@ -25,8 +25,8 @@ fig, ax = plt.subplots(figsize=(7.0, 5.3))
 ax.imshow(im)
 ax.set_axis_off()
 caja = dict(boxstyle="round,pad=0.3", fc="white", ec="black", lw=0.7)
-flecha = dict(arrowstyle="-|>", color="black", lw=1.0, shrinkA=0, shrinkB=2)
-punto = dict(s=28, facecolors="white", edgecolors="black", linewidths=1.2, zorder=5)
+flecha = dict(arrowstyle="-|>", color="#d62020", lw=1.6, shrinkA=0, shrinkB=2)
+punto = dict(s=34, facecolors="white", edgecolors="#d62020", linewidths=1.6, zorder=5)
 
 marcas = [  # (texto, punto en la foto, posición del rótulo)
     ("Coxa (abducción)\nservo junto al cuerpo", (392, 152), (585, 30)),
