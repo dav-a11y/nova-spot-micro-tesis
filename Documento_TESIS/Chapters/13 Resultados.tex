@@ -153,19 +153,21 @@ la vuelta 1 y mejoró un 19~\% en la 2.
 \begin{table}[htbp]
 \centering
 \small
-\caption[Error en el robot en cada vuelta del ciclo de mejora.]{Error en el robot en cada vuelta del ciclo de mejora (puntuación en grados: menor es mejor; en negrita, el mejor de cada marcha). Fuente: \texttt{Experimentos/camaras/repetibilidad\_ciclo*.csv}.}
+\caption[Error en el robot en el ciclo de mejora.]{Error en el robot en el ciclo de mejora (puntuación en grados: menor es mejor), en las caminatas que se hicieron. Fuente: \texttt{Experimentos/camaras/repetibilidad\_ciclo*.csv}.}
 \label{tab:ciclo-mejora}
-\begin{tabular}{lrrrrr}
+\begin{tabular}{lclrrr}
 \toprule
-& \multicolumn{3}{c}{Gateo} & \multicolumn{2}{c}{Trote} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-6}
-Vuelta & Sin corrección & PPO v14 & PPO reentrenada\textsuperscript{a} & Sin corrección & PPO v15 \\
+Marcha & Vuelta & Política & Sin corrección & Con PPO & Cambio \\
 \midrule
-1 & 1,87 & \textbf{1,52} & --- & 1,69 & \textbf{1,67} \\
-2 & 1,49 & \textbf{1,26} & 1,31 & 2,36 & \textbf{1,92} \\
-3\textsuperscript{b} & 1,66 & 1,63 & \textbf{1,24} & 1,32 & --- \\
+Gateo & 1 & v14 & 1,87 & 1,52 & $-19$~\% \\
+Gateo & 2 & v14 & 1,49 & 1,26 & $-15$~\% \\
+Gateo & 2 & reentrenada\textsuperscript{a} & 1,49 & 1,31 & $-12$~\% \\
+Gateo & 3\textsuperscript{b} & v14 & 1,66 & 1,63 & $-2$~\% \\
+Gateo & 3\textsuperscript{b} & reentrenada\textsuperscript{a} & 1,66 & 1,24 & $-25$~\% \\
+Trote & 1 & v15 & 1,69 & 1,67 & $-1$~\% \\
+Trote & 2 & v15 & 2,36 & 1,92 & $-19$~\% \\
 \bottomrule
-\multicolumn{6}{p{0.92\textwidth}}{\footnotesize \textsuperscript{a} Reentrenada con el modelo del actuador medido en la vuelta anterior. \textsuperscript{b} Vuelta incompleta: una sola repetición válida por condición y sin trote PPO.}
+\multicolumn{6}{p{0.68\textwidth}}{\footnotesize \textsuperscript{a} Reentrenada con el modelo del actuador medido en la vuelta anterior. \textsuperscript{b} Una sola repetición válida por condición.}
 \end{tabular}
 \end{table}
 
@@ -295,13 +297,13 @@ descartaron. El detalle está en el inventario generado por
 
 \subsection{Mejores políticas por marcha y alcance}
 
-La Tabla~\ref{tab:mejores-politicas} reúne la mejor política de cada marcha según su comparación
-con la marcha nominal en el robot.
+La Tabla~\ref{tab:mejores-politicas} reúne la mejor política de las marchas que se compararon
+con la marcha sin corrección en el robot.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
-\caption[Resultado de cada marcha en el robot frente a la marcha sin corrección.]{Resultado de cada marcha en el robot frente a la marcha sin corrección. Fuente: Tablas~\ref{tab:repetibilidad-fisica}, \ref{tab:ciclo-mejora} y~\ref{tab:postura27}.}
+\caption[Resultado en el robot frente a la marcha sin corrección.]{Resultado en el robot de las marchas que se compararon con la marcha sin corrección. Fuente: Tablas~\ref{tab:repetibilidad-fisica}, \ref{tab:ciclo-mejora} y~\ref{tab:postura27}, y sesión \texttt{repetibilidad\_v20.csv}.}
 \label{tab:mejores-politicas}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
 \toprule
@@ -310,8 +312,7 @@ Marcha & Mejor política & ¿Mejoró a la marcha sin corrección? \\
 Gateo & v14 (semilla 43) & Sí, en 2 de las 3 vueltas del ciclo de mejora; algo peor con la postura del 27 de octubre. \\
 Trote & v15 (semilla 307) & Sí: igual en la vuelta 1 y mejor en la 2 y con la postura del 27 de octubre. \\
 Paso & v16 (semilla 563) & Sí con la postura del 27 de octubre; las versiones anteriores, no. \\
-Galope & --- & No: ninguna redujo a la vez el error de las patas y la desviación de las coxas. \\
-Carrera y pace & --- & No se compararon; solo se ejecutaron y se midió su parecido o se grabaron. \\
+Galope & v20 & No del todo: menos error en las patas (4,07 frente a $4{,}63^\circ$), pero más desviación de las coxas (9,52 frente a $6{,}31^\circ$). \\
 \bottomrule
 \end{tabular}
 \end{table}
