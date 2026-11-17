@@ -67,22 +67,22 @@ Primera política PPO & Redujo el avance un 26~\% y aumentó el cabeceo un 24~\%
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.72\textwidth]{Resultados/gateo_reproducibilidad.png}
-\caption[Repetibilidad de la marcha de gateo.]{Repetibilidad de la marcha de gateo. Fuente: \texttt{Experimentos/comparar\_reproducibilidad.py}, ensayos en Gazebo.}
+\includegraphics[width=0.7\textwidth]{Resultados/gateo_reproducibilidad.png}
+\caption[Repetibilidad de la marcha de gateo.]{Repetibilidad de la marcha de gateo: dos ejecuciones en Gazebo, 13 ciclos de 4,32~s; la franja gris es el ciclo de arranque. Fuente: \path{Experimentos/analisis/}, ensayos en Gazebo, y \path{generar_figuras_simulacion.py}.}
 \label{fig:gateo-repro}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.72\textwidth]{Resultados/comparacion_gazebo_mujoco.png}
-\caption[Comparación del paso entre Gazebo y MuJoCo.]{Comparación del paso entre Gazebo y MuJoCo. Fuente: \texttt{Experimentos/comparar\_simuladores\_equivalentes.py}.}
+\includegraphics[width=0.9\textwidth]{Resultados/comparacion_gazebo_mujoco.png}
+\caption[Comparación del paso entre Gazebo y MuJoCo.]{Comparación del paso entre Gazebo y MuJoCo con la misma interfaz, 11 ciclos. Fuente: \path{comparacion_simuladores.csv} y \path{generar_figuras_simulacion.py}.}
 \label{fig:comparacion-gazebo-mujoco}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.72\textwidth]{Resultados/contacto_persistencia_cruda.png}
-\caption[Persistencia de episodios sin contacto.]{Persistencia de episodios sin contacto. Fuente: \texttt{generar\_figuras\_resultados.py}, ensayos en Gazebo.}
+\includegraphics[width=0.85\textwidth]{Resultados/contacto_persistencia_cruda.png}
+\caption[Persistencia de episodios sin contacto.]{Duración de los episodios sin contacto de cada pata en Gazebo, frente al umbral del filtro de pérdida de contacto. Fuente: \path{episodios_sin_contacto_crudo.csv} y \path{generar_figuras_simulacion.py}.}
 \label{fig:contacto-persistencia}
 \end{figure}
 
