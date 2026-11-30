@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel Nova Spot Micro</title>
+<style>
+  :root {
+    --fondo: #0f1115; --panel: #171a21; --panel2: #1e222b; --borde: #2a2f3a;
+    --texto: #e8eaef; --suave: #9aa3b2; --amarillo: #f5c400; --amarillo-osc: #3a3210;
+    --cian: #3ec7e0; --rojo: #e5484d; --verde: #3fb950;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--fondo); color: var(--texto);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px;
+    border-bottom: 1px solid var(--borde); background: var(--panel); position: sticky; top: 0; z-index: 5; }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: .08em; font-weight: 800; }
+  header h1 span { color: var(--amarillo); }
+  .pastilla { font-size: 13px; color: var(--suave); display: flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border: 1px solid var(--borde); border-radius: 999px; }
+  .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--amarillo); }
+  .espacio { flex: 1; }
+  .parar { background: var(--rojo); color: #fff; border: 0; border-radius: 10px; padding: 10px 26px;
+    font-weight: 800; font-size: 16px; letter-spacing: .1em; cursor: pointer; box-shadow: 0 0 0 3px #e5484d33; }
+  .parar:active { transform: scale(.97); }
+  main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; padding: 16px 20px;
+    max-width: 1400px; margin: 0 auto; }
+  .caja { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 16px; min-width: 0; }
+  .caja h2 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--suave); font-weight: 600; }
+  .marchas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .tarjeta { background: var(--panel2); border: 2px solid var(--borde); border-radius: 12px; padding: 12px;
+    cursor: pointer; text-align: left; color: inherit; font: inherit; transition: border-color .15s, transform .15s;
+    display: flex; flex-direction: column; justify-content: flex-start; }
+  .tarjeta .chips { margin-top: auto; padding-top: 8px; }
+  .tarjeta:hover { border-color: #4a5160; }
+  .tarjeta[aria-pressed="true"] { border-color: var(--amarillo); background: linear-gradient(180deg, var(--amarillo-osc), var(--panel2) 70%); }
+  .tarjeta:disabled { cursor: not-allowed; opacity: .55; }
+  .tarjeta .cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .tarjeta b { font-size: 17px; }
+  .tarjeta .ciclo { font-size: 12px; color: var(--suave); white-space: nowrap; }
+  .tarjeta canvas { width: 100%; height: 58px; display: block; margin: 8px 0 6px; }
+  .tarjeta p { margin: 0; font-size: 12.5px; color: var(--suave); min-height: 3.6em; }
+  .chips { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .chip { font-size: 11.5px; padding: 2px 7px; border-radius: 6px; background: #0f1115; color: var(--suave); }
+  .chip.bien { color: var(--verde); } .chip.medio { color: var(--amarillo); }
+  .controles { display: grid; grid-template-columns: auto 1fr; gap: 14px 16px; align-items: center; margin-top: 18px; }
+  .controles label.et { color: var(--suave); font-size: 14px; }
+  .segmento { display: inline-flex; background: var(--panel2); border: 1px solid var(--borde); border-radius: 10px; padding: 3px; }
+  .segmento button { background: none; border: 0; color: var(--suave); padding: 7px 16px; border-radius: 8px; cursor: pointer; font: inherit; }
+  .segmento button[aria-pressed="true"] { background: var(--amarillo); color: #111; font-weight: 700; }
+  .tiempo { display: flex; align-items: center; gap: 12px; }
+  input[type=range] { flex: 1; accent-color: var(--amarillo); }
+  .tiempo output { min-width: 3.5em; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .caminar { margin-top: 18px; width: 100%; background: var(--amarillo); color: #111; border: 0; border-radius: 12px;
+    padding: 14px; font-size: 17px; font-weight: 800; letter-spacing: .08em; cursor: pointer; }
+  .caminar:disabled { background: #3a3d45; color: #888; cursor: not-allowed; }
+  .orden { margin-top: 14px; font-size: 12px; color: var(--suave); }
+  .orden code { display: block; margin-top: 4px; padding: 8px 10px; background: #0b0d10; border-radius: 8px;
+    color: #cfd6e2; overflow-x: auto; white-space: nowrap; font-size: 12px; }
+  .estado { margin-top: 10px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
+  .estado .t { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--amarillo); font-weight: 700; }
+  .barra { height: 4px; background: var(--panel2); border-radius: 2px; overflow: hidden; margin-top: 6px; }
+  .barra div { height: 100%; width: 0; background: var(--amarillo); transition: width .1s linear; }
+  .lado { display: grid; gap: 16px; align-content: start; min-width: 0; }
+  .camara { aspect-ratio: 16/9; border-radius: 10px; background: repeating-linear-gradient(45deg, #14171d 0 12px, #12151a 12px 24px);
+    display: grid; place-items: center; color: var(--suave); font-size: 13px; text-align: center; padding: 10px; }
+  #robot { width: 100%; max-height: 300px; display: block; }
+  .leyenda { display: flex; gap: 14px; font-size: 12px; color: var(--suave); margin-top: 6px; flex-wrap: wrap; }
+  .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .grafica { grid-column: 1 / -1; }
+  .grafica .cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .grafica .cab h2 { margin: 0; }
+  select { background: var(--panel2); color: var(--texto); border: 1px solid var(--borde); border-radius: 8px; padding: 6px 8px; font: inherit; }
+  #grafica { width: 100%; height: 220px; display: block; }
+  .error { font-size: 13px; color: var(--suave); } .error b { color: var(--texto); font-variant-numeric: tabular-nums; }
+  dialog { background: var(--panel); color: var(--texto); border: 1px solid var(--borde); border-radius: 14px; max-width: 440px; width: calc(100% - 32px); padding: 22px; }
+  dialog::backdrop { background: #000a; }
+  dialog h3 { margin: 0 0 8px; }
+  dialog p { color: var(--suave); margin: 0 0 14px; }
+  dialog .fila { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 18px; }
+  dialog .fila input { width: 20px; height: 20px; accent-color: var(--amarillo); margin-top: 1px; }
+  dialog .botones { display: flex; gap: 10px; justify-content: flex-end; }
+  dialog button { border: 0; border-radius: 10px; padding: 10px 18px; font: inherit; font-weight: 700; cursor: pointer; }
+  .sec { background: var(--panel2); color: var(--texto); }
+  .pri { background: var(--amarillo); color: #111; } .pri:disabled { background: #3a3d45; color: #888; cursor: not-allowed; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } .marchas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) {
+    header { padding: 10px 16px; gap: 10px; } header h1 { font-size: 15px; } .pastilla { font-size: 11px; padding: 3px 8px; }
+    .parar { padding: 9px 18px; } main { padding: 12px 16px; gap: 12px; }
+    .marchas { grid-template-columns: 1fr 1fr; gap: 8px; } .tarjeta p { display: none; }
+    .controles { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>NOVA <span>SPOT</span> MICRO</h1>
+  <div class="pastilla" title="En esta etapa no se usa el puerto del Arduino"><span class="punto"></span>Modo simulado</div>
+  <div class="espacio"></div>
+  <button class="parar" id="parar">PARAR</button>
+</header>
+
+<main>
+  <section class="caja">
+    <h2>Elige la marcha</h2>
+    <div class="marchas" id="marchas"></div>
+
+    <div class="controles">
+      <label class="et">Modo</label>
+      <div class="segmento" id="modo">
+        <button data-modo="nominal" aria-pressed="false">Nominal</button>
+        <button data-modo="ppo" aria-pressed="true">PPO</button>
+      </div>
+      <label class="et" for="duracion">Tiempo</label>
+      <div class="tiempo"><input type="range" id="duracion" min="5" max="60" step="5" value="20"><output id="duracion-v">20 s</output></div>
+    </div>
+
+    <button class="caminar" id="caminar">▶ CAMINAR</button>
+    <div class="estado"><span id="mensaje">Conectando…</span><span class="t" id="tiempo"></span></div>
+    <div class="barra"><div id="progreso"></div></div>
+    <div class="orden">Orden que se ejecutaría en el robot (en <code style="display:inline;padding:1px 5px">Experimentos/entrenamiento_real_20261016</code>):
+      <code id="comando">—</code></div>
+  </section>
+
+  <div class="lado">
+    <section class="caja">
+      <h2>Cámara en vivo</h2>
+      <div class="camara">La cámara se conecta en la etapa 3<br>(vista_vivo.py)</div>
+    </section>
+    <section class="caja">
+      <h2>Robot visto desde arriba</h2>
+      <svg id="robot" viewBox="0 0 300 260" role="img" aria-label="Patas del robot; se iluminan las que están en el aire"></svg>
+      <div class="leyenda"><span><i style="background:var(--amarillo)"></i>En el aire</span><span><i style="background:#4a5160"></i>Apoyada</span><span id="vista">Vista previa de la marcha</span></div>
+    </section>
+  </div>
+
+  <section class="caja grafica">
+    <div class="cab">
+      <h2>Ángulo ordenado vs. medido</h2>
+      <select id="articulacion" aria-label="Articulación"></select>
+      <span class="error">Error medio (últimos 6 s): <b id="rmse">—</b></span>
+    </div>
+    <canvas id="grafica"></canvas>
+    <div class="leyenda"><span><i style="background:var(--amarillo)"></i>Ordenado</span><span><i style="background:var(--cian)"></i>Medido (simulado: orden retrasada 87 ms con ruido)</span></div>
+  </section>
+</main>
+
+<dialog id="confirmar">
+  <h3>¿Listo para caminar?</h3>
+  <p id="confirmar-txt"></p>
+  <label class="fila"><input type="checkbox" id="suspendido"><span>El robot está suspendido de la barra y nada toca las patas.</span></label>
+  <div class="botones"><button class="sec" id="cancelar">Cancelar</button><button class="pri" id="aceptar" disabled>▶ Caminar</button></div>
+</dialog>
+
+<script>
+const PATAS = [  // mismo orden que el servidor: FL, FR, RL, RR
+  { cod: "FL", num: 2, nombre: "Del. izq." }, { cod: "FR", num: 1, nombre: "Del. der." },
+  { cod: "RL", num: 4, nombre: "Tras. izq." }, { cod: "RR", num: 3, nombre: "Tras. der." }];
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let marchas = [], elegida = null, modo = "ppo", activo = false, duracionActiva = 20;
+let cuadros = [], ultimo = null;
+
+// ---------- Tarjetas de marcha ----------
+async function cargar() {
+  const r = await fetch("/api/marchas");
+  marchas = (await r.json()).marchas;
+  const cont = $("marchas");
+  for (const m of marchas) {
+    const b = document.createElement("button");
+    b.className = "tarjeta"; b.dataset.id = m.id; b.setAttribute("aria-pressed", "false");
+    const via = m.viabilidad >= 90 ? "bien" : "medio";
+    b.innerHTML = `<div class="cab"><b>${m.nombre}</b><span class="ciclo">ciclo ${m.ciclo_s.toFixed(2)} s</span></div>
+      <canvas></canvas><p>${m.descripcion}</p>
+      <div class="chips"><span class="chip ${via}">Viable ${m.viabilidad} %</span>${
+        m.parecido != null ? `<span class="chip">Robot≈sim ${m.parecido} %</span>` : `<span class="chip">Sin prueba en robot</span>`}</div>`;
+    b.onclick = () => elegir(m.id);
+    cont.appendChild(b);
+    m.canvas = b.querySelector("canvas");
+  }
+  elegir(marchas[0].id);
+  requestAnimationFrame(animarTarjetas);
+}
+
+function elegir(id) {
+  if (activo) return;
+  elegida = marchas.find((m) => m.id === id);
+  document.querySelectorAll(".tarjeta").forEach((t) => t.setAttribute("aria-pressed", t.dataset.id === id));
+  actualizarComando();
+}
+
+function actualizarComando() {
+  if (!elegida) return;
+  const d = $("duracion").value;
+  $("comando").textContent = (modo === "ppo" ? elegida.comando_ppo : elegida.comando_nominal)
+    .replace("--duracion-s 20", `--duracion-s ${d}`);
+}
+
+// Diagrama de apoyos: una fila por pata, barra amarilla mientras está en el aire, cursor que recorre el ciclo.
+function dibujarPatron(m, fase) {
+  const c = m.canvas, dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+  if (c.width !== W * dpr) { c.width = W * dpr; c.height = H * dpr; }
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const izq = 26, fila = H / 4, n = m.patron.length, ancho = (W - izq) / n;
+  const sel = elegida && elegida.id === m.id;
+  g.font = "10px system-ui"; g.textBaseline = "middle";
+  PATAS.forEach((p, k) => {
+    g.fillStyle = css("--suave"); g.fillText(p.cod, 0, fila * k + fila / 2);
+    g.fillStyle = "#0f1115"; g.fillRect(izq, fila * k + 2, W - izq, fila - 4);
+    g.fillStyle = sel ? css("--amarillo") : "#8a7a2a";
+    for (let i = 0; i < n; i++) if (m.patron[i][k]) g.fillRect(izq + i * ancho, fila * k + 2, ancho + .6, fila - 4);
+  });
+  const x = izq + fase * (W - izq);
+  g.fillStyle = "#fff"; g.fillRect(x - 1, 0, 2, H);
+}
+
+let t0 = performance.now();
+function animarTarjetas(ahora) {
+  for (const m of marchas) {
+    // Se muestra a 1/2 de la velocidad real para que se aprecie el orden de las patas.
+    let fase = ((ahora - t0) / 1000 / (m.ciclo_s * 2)) % 1;
+    if (activo && ultimo && elegida && m.id === elegida.id && !ultimo.rampa) fase = ultimo.fase;
+    dibujarPatron(m, fase);
+    if (!activo && elegida && m.id === elegida.id) {
+      const i = Math.floor(fase * m.patron.length) % m.patron.length;
+      dibujarRobot({ aire: m.patron[i], femur: [0, 0, 0, 0], coxa: [0, 0, 0, 0] }, true);
+    }
+  }
+  requestAnimationFrame(animarTarjetas);
+}
+
+// ---------- Robot visto desde arriba ----------
+const svg = $("robot"), NS = "http://www.w3.org/2000/svg";
+const ANCLAS = [[110, 70], [190, 70], [110, 190], [190, 190]];   // hombros FL, FR, RL, RR
+function el(tag, at) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; }
+svg.append(el("rect", { x: 100, y: 50, width: 100, height: 160, rx: 22, fill: "#23272f", stroke: "#3a404c", "stroke-width": 2 }));
+svg.append(el("path", { d: "M135 62 L150 44 L165 62", fill: "none", stroke: css("--amarillo"), "stroke-width": 3, "stroke-linecap": "round" }));
+const t = el("text", { x: 150, y: 134, "text-anchor": "middle", fill: "#6b7280", "font-size": 11 }); t.textContent = "adelante ↑"; svg.append(t);
+const patas = PATAS.map((p, k) => {
+  const [ax, ay] = ANCLAS[k];
+  const linea = el("line", { x1: ax, y1: ay, x2: ax, y2: ay, stroke: "#4a5160", "stroke-width": 7, "stroke-linecap": "round" });
+  const halo = el("circle", { cx: ax, cy: ay, r: 22, fill: css("--amarillo"), opacity: 0 });
+  const pie = el("circle", { cx: ax, cy: ay, r: 12, fill: "#4a5160", stroke: "#0f1115", "stroke-width": 2 });
+  const et = el("text", { x: ax, y: ay, "text-anchor": "middle", fill: "#9aa3b2", "font-size": 10 });
+  et.textContent = `${p.num} · ${p.cod}`;
+  svg.append(linea, halo, pie, et);
+  return { ax, ay, linea, halo, pie, et, lado: k % 2 === 0 ? -1 : 1 };
+});
+function dibujarRobot(c, previa) {
+  $("vista").textContent = previa ? "Vista previa de la marcha" : "En vivo";
+  patas.forEach((p, k) => {
+    const x = p.ax + p.lado * (40 + 1.5 * (c.coxa[k] || 0)), y = p.ay - 1.6 * (c.femur[k] || 0);
+    const aire = c.aire[k], col = aire ? css("--amarillo") : "#4a5160";
+    p.linea.setAttribute("x2", x); p.linea.setAttribute("y2", y); p.linea.setAttribute("stroke", aire ? "#8a7a2a" : "#4a5160");
+    p.pie.setAttribute("cx", x); p.pie.setAttribute("cy", y); p.pie.setAttribute("fill", col);
+    p.pie.setAttribute("r", aire ? 14 : 12);
+    p.halo.setAttribute("cx", x); p.halo.setAttribute("cy", y); p.halo.setAttribute("opacity", aire ? 0.22 : 0);
+    p.et.setAttribute("x", x); p.et.setAttribute("y", y + (y < 130 ? -24 : 30));
+  });
+}
+
+// ---------- Gráfica en vivo ----------
+const ARTIC = [];
+PATAS.forEach((p, k) => { ARTIC.push({ et: `Fémur ${p.num} (${p.nombre})`, campo: "femur", k }); });
+PATAS.forEach((p, k) => { ARTIC.push({ et: `Tibia ${p.num} (${p.nombre})`, campo: "tibia", k }); });
+ARTIC.forEach((a, i) => $("articulacion").append(new Option(a.et, i)));
+const VENTANA = 6;
+function dibujarGrafica() {
+  const c = $("grafica"), dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+  if (c.width !== W * dpr || c.height !== H * dpr) { c.width = W * dpr; c.height = H * dpr; }
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const a = ARTIC[$("articulacion").value], izq = 36, abajo = 18;
+  const tFin = cuadros.length ? cuadros[cuadros.length - 1].t : VENTANA, tIni = Math.max(0, tFin - VENTANA);
+  const vis = cuadros.filter((q) => q.t >= tIni);
+  let lim = 10; for (const q of vis) lim = Math.max(lim, Math.abs(q[a.campo][a.k]), Math.abs(q[a.campo + "_med"][a.k]));
+  lim = Math.ceil(lim / 5) * 5;
+  const X = (t) => izq + (t - tIni) / VENTANA * (W - izq - 6), Y = (v) => (H - abajo) / 2 - v / lim * ((H - abajo) / 2 - 6);
+  g.strokeStyle = "#262b35"; g.fillStyle = "#6b7280"; g.font = "11px system-ui"; g.lineWidth = 1;
+  for (const v of [-lim, 0, lim]) { g.beginPath(); g.moveTo(izq, Y(v)); g.lineTo(W, Y(v)); g.stroke(); g.fillText(`${v}°`, 2, Y(v) + 4); }
+  for (let s = Math.ceil(tIni); s <= tIni + VENTANA; s++) g.fillText(`${s} s`, X(s) - 8, H - 3);
+  const linea = (campo, color) => {
+    g.strokeStyle = color; g.lineWidth = 2; g.beginPath();
+    vis.forEach((q, i) => (i ? g.lineTo : g.moveTo).call(g, X(q.t), Y(q[campo][a.k]))); g.stroke();
+  };
+  linea(a.campo, css("--amarillo")); linea(a.campo + "_med", css("--cian"));
+  if (vis.length > 10) {
+    const e = Math.sqrt(vis.reduce((s, q) => s + (q[a.campo][a.k] - q[a.campo + "_med"][a.k]) ** 2, 0) / vis.length);
+    $("rmse").textContent = `${e.toFixed(2)}°`;
+  } else $("rmse").textContent = "—";
+}
+$("articulacion").onchange = dibujarGrafica;
+addEventListener("resize", dibujarGrafica);
+
+// ---------- Estado y eventos del servidor ----------
+function aplicarEstado(e) {
+  const antes = activo; activo = e.activo;
+  $("mensaje").textContent = e.mensaje;
+  $("caminar").disabled = activo;
+  document.querySelectorAll(".tarjeta").forEach((t) => (t.disabled = activo && t.dataset.id !== (elegida && elegida.id)));
+  document.querySelectorAll("#modo button").forEach((b) => (b.disabled = activo));
+  $("duracion").disabled = activo;
+  if (activo) {
+    duracionActiva = e.duracion_s;
+    const tw = Math.max(0, e.t - 1);   // el primer segundo es la rampa desde la postura de pie
+    $("tiempo").textContent = `${tw.toFixed(1)} / ${e.duracion_s} s`;
+    $("progreso").style.width = `${Math.min(100, tw / e.duracion_s * 100)}%`;
+  } else if (antes) { $("tiempo").textContent = ""; $("progreso").style.width = "0"; }
+}
+function conectar() {
+  const es = new EventSource("/api/eventos");
+  es.onmessage = (ev) => {
+    const d = JSON.parse(ev.data);
+    if (d.cuadros.length) {
+      if (cuadros.length && d.cuadros[0].t < cuadros[cuadros.length - 1].t) cuadros = [];   // caminata nueva
+      cuadros.push(...d.cuadros); if (cuadros.length > 600) cuadros.splice(0, cuadros.length - 600);
+      ultimo = d.cuadros[d.cuadros.length - 1];
+      dibujarRobot(ultimo, false); dibujarGrafica();
+    }
+    aplicarEstado(d.estado);
+  };
+  es.onerror = () => { $("mensaje").textContent = "Sin conexión con el servidor; reintentando…"; };
+}
+
+// ---------- Controles ----------
+document.querySelectorAll("#modo button").forEach((b) => b.onclick = () => {
+  modo = b.dataset.modo;
+  document.querySelectorAll("#modo button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  actualizarComando();
+});
+$("duracion").oninput = () => { $("duracion-v").textContent = `${$("duracion").value} s`; actualizarComando(); };
+$("caminar").onclick = () => {
+  $("confirmar-txt").textContent = `${elegida.nombre} · ${modo === "ppo" ? "PPO" : "nominal"} · ${$("duracion").value} s. ` +
+    "En esta etapa la caminata es simulada, pero el paso de seguridad es el mismo que tendrá el robot real.";
+  $("suspendido").checked = false; $("aceptar").disabled = true; $("confirmar").showModal();
+};
+$("suspendido").onchange = () => ($("aceptar").disabled = !$("suspendido").checked);
+$("cancelar").onclick = () => $("confirmar").close();
+$("aceptar").onclick = async () => {
+  $("confirmar").close();
+  cuadros = []; dibujarGrafica();
+  const r = await fetch("/api/caminar", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ marcha: elegida.id, modo, duracion_s: +$("duracion").value, confirmado: true }) });
+  const d = await r.json();
+  if (!r.ok) $("mensaje").textContent = d.mensaje || d.error;
+  else $("comando").textContent = d.comando;
+};
+$("parar").onclick = () => fetch("/api/parar", { method: "POST", body: "{}" });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && activo) $("parar").click(); });
+
+cargar().then(() => { dibujarGrafica(); conectar(); });
+</script>
+</body>
+</html>

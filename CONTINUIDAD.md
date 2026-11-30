@@ -2987,3 +2987,15 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
 - Forma: fuente en las 41 figuras; figuras de simulación rehechas (generar_figuras_simulacion.py);
   esquemáticos al 82 %; tablas 27, 28, 29 y 33 unidas en tab:seguimiento-robot.
 - Confirmado por el profesor Gerson (17-nov): marco teórico y conceptual en un solo capítulo (cap. 6).
+
+## Panel de control web — etapa 1 (30 de noviembre de 2026)
+
+- Rama `panel/control-web`, carpeta `Panel/`. Servidor en Python (solo biblioteca estándar y el código de
+  `Experimentos/entrenamiento_real_20261016`) y una página sin dependencias externas.
+- Permite elegir la marcha (gateo, paso, trote, carrera, galope, pace), el modo (nominal o PPO) y la
+  duración; caminar con confirmación de robot suspendido y parar. Muestra el diagrama de apoyos, el robot
+  visto desde arriba, una gráfica de ángulo ordenado contra medido y el comando real de
+  `ejecutar_politica_robot.py`.
+- Todavía no abre el puerto del Arduino: la caminata se simula con `generar_marcha`, y el «medido» es la
+  orden retrasada con ruido.
+- Siguiente paso (etapa 2): ejecutar ese comando en el robot y hacer que PARAR deje las coxas sostenidas.
