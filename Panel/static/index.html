@@ -122,6 +122,19 @@
   .boton { background: var(--panel2); color: var(--texto); border: 1px solid var(--borde); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
   .boton:hover { border-color: #4a5160; } .boton:disabled { opacity: .45; cursor: not-allowed; }
   .boton.pri { background: var(--amarillo); color: #111; border-color: var(--amarillo); font-weight: 700; }
+  .barra-enc { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 12px; font-size: 13.5px; }
+  .barra-enc label { display: flex; align-items: center; gap: 8px; color: var(--suave); }
+  .barra-enc input[type=range] { width: 140px; flex: none; }
+  .lienzo { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; }
+  .lienzo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: none; }
+  .lienzo img.ref { opacity: var(--opacidad-ref, 0); }
+  .lienzo svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .lienzo .aviso { position: absolute; inset: 0; display: grid; place-items: center; color: var(--suave); text-align: center;
+    padding: 12px; font-size: 13px; overflow-wrap: anywhere; }
+  .cam.ampliada { grid-column: 1 / -1; }
+  .cam .titulo { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 6px; flex-wrap: wrap; }
+  .cam .botones { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cam .pie { flex-wrap: wrap; }
   /* ---------- Código ---------- */
   .lista-codigo { position: sticky; top: 76px; max-height: calc(100vh - 100px); overflow: auto; }
   .lista-codigo h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); margin: 14px 0 6px; font-weight: 600; }
@@ -274,9 +287,16 @@
       <div class="segmento" id="fuente-cam">
         <button data-fuente="vivo" aria-pressed="true">Imágenes de la grabación</button>
         <button data-fuente="directa" aria-pressed="false">Directa (USB de este PC)</button>
+        <button data-fuente="encuadre" aria-pressed="false">Encuadrar las 5 cámaras</button>
       </div>
     </div>
     <p class="nota" id="nota-cam"></p>
+    <div class="barra-enc" id="barra-enc" hidden>
+      <button class="boton pri" id="enc-todas">Ver las 5</button>
+      <button class="boton" id="enc-detener">Detener todas</button>
+      <label><input type="checkbox" id="enc-guias" checked> Guías: cruz y tercios</label>
+      <label>Referencia encima <input type="range" id="enc-opacidad" min="0" max="100" step="5" value="0"><output id="enc-opacidad-v">0 %</output></label>
+    </div>
     <div class="mosaico" id="mosaico"></div>
   </section>
 </main>
@@ -317,7 +337,7 @@ let cuadros = [], ultimo = null, vistaActual = "caminar";
 // =====================================================================
 function irA(v) {
   // Las cámaras directas ocupan la cámara: solo transmiten en la pestaña que se está viendo.
-  if (vistaActual === "camaras" && v !== "camaras") detenerDirectas();
+  if (vistaActual === "camaras" && v !== "camaras") { detenerDirectas(); detenerEncuadre(); }
   if (vistaActual === "caminar" && v !== "caminar" && camElegida.startsWith("directa")) $("cam-mini").innerHTML = "";
   vistaActual = v;
   document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.vista === v));
@@ -558,15 +578,106 @@ let fuenteCam = leer("fuenteCam") || "vivo", camElegida = leer("camElegida") || 
 let genCam = 0, genMini = 0;
 document.querySelectorAll("#fuente-cam button").forEach((b) => {
   b.setAttribute("aria-pressed", b.dataset.fuente === fuenteCam);
-  b.onclick = () => { fuenteCam = b.dataset.fuente; guardar("fuenteCam", fuenteCam);
+  b.onclick = () => { detenerEncuadre(); detenerDirectas(); fuenteCam = b.dataset.fuente; guardar("fuenteCam", fuenteCam);
     document.querySelectorAll("#fuente-cam button").forEach((x) => x.setAttribute("aria-pressed", x === b)); pintarCamaras(true); };
 });
 // Antigüedad legible de la última imagen de una cámara.
 const hace = (s) => s < 120 ? `${Math.round(s)} s` : s < 7200 ? `${Math.round(s / 60)} min` : s < 172800 ? `${Math.round(s / 3600)} h` : `${Math.round(s / 86400)} días`;
 const edadTxt = (s) => s == null ? "sin imagen todavía" : s < 3 ? "EN VIVO" : `sin caminata (hace ${hace(s)})`;
 // Pestaña Cámaras: mosaico de vivo/ (se refresca cada 0,5 s) o lista de cámaras USB directas.
+// ---------- Encuadre de las 5 cámaras ----------
+// Cada tarjeta apila: la imagen en vivo, la foto de referencia encima (con la transparencia elegida) y las
+// guías. Si la cámara no se movió, la referencia y el vivo coinciden. La referencia se guarda en el servidor.
+const GUIAS = `<svg viewBox="0 0 300 300" preserveAspectRatio="none"><g stroke="#f5c400" stroke-width="1.2" vector-effect="non-scaling-stroke" opacity=".85">
+  <line x1="150" y1="0" x2="150" y2="300"/><line x1="0" y1="150" x2="300" y2="150"/></g>
+  <g stroke="#ffffff" stroke-width="1" stroke-dasharray="6 6" vector-effect="non-scaling-stroke" opacity=".55">
+  <line x1="100" y1="0" x2="100" y2="300"/><line x1="200" y1="0" x2="200" y2="300"/>
+  <line x1="0" y1="100" x2="300" y2="100"/><line x1="0" y1="200" x2="300" y2="200"/></g>
+  <circle cx="150" cy="150" r="6" fill="none" stroke="#f5c400" vector-effect="non-scaling-stroke"/></svg>`;
+$("enc-guias").checked = leer("encGuias") !== "0";
+$("enc-opacidad").value = leer("encOpacidad") || "0";
+// Aplica a todas las tarjetas las guías y la transparencia de la referencia.
+function aplicarAjustesEncuadre() {
+  $("enc-opacidad-v").textContent = `${$("enc-opacidad").value} %`;
+  $("mosaico").style.setProperty("--opacidad-ref", $("enc-opacidad").value / 100);
+  document.querySelectorAll(".lienzo svg").forEach((g) => (g.style.display = $("enc-guias").checked ? "" : "none"));
+  document.querySelectorAll(".lienzo img.ref").forEach((r) => (r.style.display = r.dataset.hay === "1" && +$("enc-opacidad").value > 0 ? "block" : "none"));
+}
+$("enc-guias").onchange = () => { guardar("encGuias", $("enc-guias").checked ? "1" : "0"); aplicarAjustesEncuadre(); };
+$("enc-opacidad").oninput = () => { guardar("encOpacidad", $("enc-opacidad").value); aplicarAjustesEncuadre(); };
+$("enc-todas").onclick = () => document.querySelectorAll("#mosaico .cam[data-enc]").forEach((d) => d.dataset.vivo !== "1" && verEncuadre(d));
+$("enc-detener").onclick = () => detenerEncuadre();
+
+// Arma las 5 tarjetas con su estado (conectada o no) y su referencia guardada.
+async function pintarEncuadre() {
+  const d = await (await fetch("/api/encuadre")).json();
+  $("nota-cam").textContent = (d.grabando ? "grabar_caminata.py está grabando: las cámaras están ocupadas. " : "") +
+    "Cada cámara se abre con el mismo formato con que se graba, así que se ve exactamente el campo del video. " +
+    "Guarda una foto de referencia cuando el encuadre esté bien; en otra sesión súbele la transparencia para colocar la cámara igual. " +
+    `Las remotas (SSH) tardan unos segundos en arrancar. Referencias en ${d.carpeta}.`;
+  $("mosaico").innerHTML = d.camaras.map((c) => `<div class="cam" data-enc="${c.id}">
+      <div class="titulo"><b>${esc(c.nombre)}</b><span class="chip ${c.conectada === false ? "mal" : ""}">${esc(c.donde)}${c.conectada === false ? " · no conectada" : ""}</span></div>
+      <div class="lienzo"><img class="vivo" alt="${esc(c.nombre)} en vivo"><img class="ref" alt="Referencia" data-hay="0">${GUIAS}<div class="aviso">Detenida</div></div>
+      <div class="pie"><span class="ref-txt">${c.referencia ? `Referencia del ${esc(c.referencia)}` : "Sin referencia"}</span>
+        <span class="botones"><button class="boton ver">Ver</button><button class="boton guardar" disabled>Guardar referencia</button><button class="boton ampliar">Ampliar</button></span></div></div>`).join("");
+  d.camaras.forEach((c) => {
+    const tarjeta = $("mosaico").querySelector(`[data-enc="${c.id}"]`);
+    const ref = tarjeta.querySelector("img.ref"), vivo = tarjeta.querySelector("img.vivo");
+    // El lienzo toma la proporción real de la imagen (16:9 o 4:3), para que las guías caigan en su sitio.
+    const proporcion = (img) => img.naturalWidth && (tarjeta.querySelector(".lienzo").style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`);
+    ref.onload = () => { ref.dataset.hay = "1"; if (tarjeta.dataset.vivo !== "1") proporcion(ref); aplicarAjustesEncuadre(); };
+    if (c.referencia) ref.src = `/api/encuadre/${c.id}/referencia?t=${Date.now()}`;
+    vivo.onload = () => { proporcion(vivo); vivo.style.display = "block"; tarjeta.querySelector(".aviso").textContent = "";
+      tarjeta.querySelector(".guardar").disabled = false; };
+    vivo.onerror = async () => {
+      if (tarjeta.dataset.vivo !== "1") return;            // se detuvo a propósito
+      const e = (await (await fetch("/api/encuadre")).json()).camaras.find((x) => x.id === c.id);
+      pararTarjeta(tarjeta, (e && e.error) || "No se pudo abrir la cámara");
+    };
+    tarjeta.querySelector(".ver").onclick = () => tarjeta.dataset.vivo === "1" ? pararTarjeta(tarjeta, "Detenida") : verEncuadre(tarjeta);
+    tarjeta.querySelector(".ampliar").onclick = (ev) => { tarjeta.classList.toggle("ampliada");
+      ev.target.textContent = tarjeta.classList.contains("ampliada") ? "Reducir" : "Ampliar"; };
+    tarjeta.querySelector(".guardar").onclick = () => guardarReferencia(tarjeta, c);
+  });
+  aplicarAjustesEncuadre();
+}
+// Abre la cámara de una tarjeta (el servidor lanza ffmpeg, o ssh para las remotas).
+function verEncuadre(tarjeta) {
+  tarjeta.dataset.vivo = "1";
+  tarjeta.querySelector(".ver").textContent = "Detener";
+  tarjeta.querySelector(".aviso").textContent = "Conectando…";
+  tarjeta.querySelector("img.vivo").src = `/api/encuadre/${tarjeta.dataset.enc}/vivo?t=${Date.now()}`;
+}
+// Cierra la cámara de una tarjeta; al cortar la conexión el servidor cierra ffmpeg y libera la cámara.
+function pararTarjeta(tarjeta, texto) {
+  tarjeta.dataset.vivo = "0";                               // antes de quitar la imagen: su error no es un fallo
+  const vivo = tarjeta.querySelector("img.vivo");
+  vivo.removeAttribute("src"); vivo.style.display = "none";
+  tarjeta.querySelector(".ver").textContent = "Ver";
+  tarjeta.querySelector(".guardar").disabled = true;
+  tarjeta.querySelector(".aviso").textContent = texto;
+}
+function detenerEncuadre() {
+  document.querySelectorAll("#mosaico .cam[data-enc]").forEach((t) => t.dataset.vivo === "1" && pararTarjeta(t, "Detenida"));
+}
+// Guarda la imagen en vivo como referencia de esa cámara (pregunta antes de reemplazar una anterior).
+async function guardarReferencia(tarjeta, c) {
+  const txt = tarjeta.querySelector(".ref-txt");
+  if (tarjeta.querySelector("img.ref").dataset.hay === "1" && !confirm(`¿Reemplazar la referencia de ${c.nombre}?`)) return;
+  const r = await fetch(`/api/encuadre/${c.id}/referencia`, { method: "POST", body: "{}" });
+  const d = await r.json();
+  if (!r.ok) { txt.textContent = d.mensaje; return; }
+  txt.textContent = `Referencia del ${d.mensaje}`;
+  tarjeta.querySelector("img.ref").src = `/api/encuadre/${c.id}/referencia?t=${Date.now()}`;
+}
+
 async function pintarCamaras(rehacer) {
   const gen = ++genCam; clearTimeout(temporizadorCam);
+  $("barra-enc").hidden = fuenteCam !== "encuadre";
+  if (fuenteCam === "encuadre") {
+    if (rehacer || $("mosaico").dataset.fuente !== "encuadre") { $("mosaico").dataset.fuente = "encuadre"; await pintarEncuadre(); }
+    return;
+  }
   const datos = await (await fetch("/api/camaras")).json();
   if (gen !== genCam) return;
   datosCam = datos;

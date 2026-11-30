@@ -35,8 +35,9 @@ ESTATICO = HERE / "static"
 
 # ══ SECCIÓN panel-http · Rutas del servidor web ══
 # GET  /api/marchas, /api/estado, /api/eventos (flujo de cuadros en vivo), /api/camaras, /api/camara/...,
-#      /api/codigo y /api/codigo/<id>.
-# POST /api/caminar, /api/parar y /api/abrir (abrir una sección en el editor, solo desde este PC).
+#      /api/encuadre, /api/encuadre/<cámara>/vivo y /referencia, /api/codigo y /api/codigo/<id>.
+# POST /api/caminar, /api/parar, /api/encuadre/<cámara>/referencia (guardar la foto de referencia) y
+#      /api/abrir (abrir una sección en el editor, solo desde este PC).
 def crear_manejador(caminata, catalogo, camaras, secciones):
     indice_codigo = codigo.indice(secciones)
 
@@ -81,7 +82,16 @@ def crear_manejador(caminata, catalogo, camaras, secciones):
                 img = camaras.imagen_vivo(ruta.rsplit("/", 1)[1])
                 self._enviar(img, "image/jpeg") if img else self.send_error(404)
             elif ruta.startswith("/api/camara/directa/"):
-                self._directa(ruta.rsplit("/", 1)[1])
+                dev_id = ruta.rsplit("/", 1)[1]
+                self._mjpeg(lambda escribir: camaras.directa(dev_id, escribir))
+            elif ruta == "/api/encuadre":
+                self._json(camaras.lista_encuadre())
+            elif ruta.startswith("/api/encuadre/") and ruta.endswith("/vivo"):
+                cam_id = ruta.split("/")[3]
+                self._mjpeg(lambda escribir: camaras.encuadrar(cam_id, escribir))
+            elif ruta.startswith("/api/encuadre/") and ruta.endswith("/referencia"):
+                img = camaras.referencia(ruta.split("/")[3])
+                self._enviar(img, "image/jpeg") if img else self.send_error(404)
             elif ruta == "/api/codigo":
                 self._json({"grupos": indice_codigo, "local": self._local()})
             elif ruta.startswith("/api/codigo/"):
@@ -110,7 +120,7 @@ def crear_manejador(caminata, catalogo, camaras, secciones):
             except (BrokenPipeError, ConnectionResetError):
                 pass
 
-        def _directa(self, dev_id):
+        def _mjpeg(self, transmitir):
             """MJPEG: las cabeceras se envían con la primera imagen, para poder responder un error antes."""
             empezado = []
 
@@ -125,7 +135,7 @@ def crear_manejador(caminata, catalogo, camaras, secciones):
                 self.wfile.write(b"--cuadro\r\nContent-Type: image/jpeg\r\nContent-Length: "
                                  + str(len(jpeg)).encode() + b"\r\n\r\n" + jpeg + b"\r\n")
 
-            error = camaras.directa(dev_id, escribir)
+            error = transmitir(escribir)
             if error and not empezado:
                 self._enviar(error.encode(), "text/plain; charset=utf-8", 409)
 
@@ -140,6 +150,9 @@ def crear_manejador(caminata, catalogo, camaras, secciones):
             if ruta == "/api/parar":
                 caminata.parar()
                 return self._json({"ok": True})
+            if ruta.startswith("/api/encuadre/") and ruta.endswith("/referencia"):
+                ok, msg = camaras.guardar_referencia(ruta.split("/")[3])
+                return self._json({"ok": ok, "mensaje": msg}, 200 if ok else 409)
             if ruta == "/api/abrir":
                 s = secciones.get(datos.get("id"))
                 if not s:
@@ -201,7 +214,7 @@ def main():
                          "patron": patron(tibia),
                          "comando_ppo": comando(m, "ppo", 20), "comando_nominal": comando(m, "nominal", 20)})
     caminata = Caminata(ciclos, a.serie)
-    camaras = Camaras(a.vivo)
+    camaras = Camaras(a.vivo, a.vivo.parent / "encuadre")
     secciones = codigo.cargar()
     servidor = ThreadingHTTPServer((a.host, a.puerto), crear_manejador(caminata, catalogo, camaras, secciones))
     servidor.daemon_threads = True

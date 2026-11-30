@@ -77,6 +77,18 @@ La página tiene cuatro pestañas: **Caminar**, **Sensores**, **Cámaras** y **C
   - **Directa:** una cámara USB de este PC con `ffmpeg` (MJPEG, 640 px, 10 imágenes por segundo). Se niega
     si `grabar_caminata.py` está grabando.
   - Cualquiera de las dos se puede fijar en la pestaña Caminar.
+- **Encuadrar las 5 cámaras** (pestaña Cámaras). Son las de `vista_vivo.py`: HP de este PC, Logitech
+  C170 y General Webcam (USB), HP del portátil 2 (SSH `pc2-camara`) y HP del PC Windows (SSH `pc-windows`).
+  - Cada una se abre con el mismo dispositivo y formato con que la graba `grabar_caminata.py`, así que se
+    ve exactamente el campo del video.
+  - Muestra cruz central y tercios.
+  - **Guardar referencia** guarda la imagen en `Experimentos/camaras/encuadre/<cámara>.jpg` (la fecha va en
+    `referencias.json`). En otra sesión, **Referencia encima** la superpone con transparencia para dejar la
+    cámara igual.
+  - Si una cámara no abre, se muestra el motivo, por ejemplo que el PC remoto no responde.
+  - Al salir de la pestaña se cierran todas las cámaras. En Windows se detiene su ffmpeg con la orden
+    `parar` de `camaras_extra.json`.
+  - Probado con las 3 USB. Las 2 remotas no respondían por SSH ese día: falta verlas en vivo.
 - **Código.** Lista las secciones del código: la marcha elegida, el camino del PC al Arduino
   (`ejecutar_politica_robot.py`), el firmware y el propio panel. Cada una se muestra con su explicación y
   su código resaltado, y desde el PC se puede abrir en VS Code en esa línea.

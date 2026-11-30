@@ -3018,4 +3018,9 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
   - Firmware del repositorio comentado en las 5 funciones que muestra el panel (sin comentarios es
     idéntico; `~/CODIGO` no se tocó).
   - Explicación en cada función del panel. La pestaña Código tiene el grupo «Entrenamiento PPO».
+- Encuadre de las 5 cámaras (mismo día):
+  - Pestaña Cámaras → «Encuadrar las 5 cámaras»: cada cámara con su formato de grabación, guías y una foto
+    de referencia superpuesta con transparencia (`Experimentos/camaras/encuadre/`).
+  - Probado con HP, Logitech y General (USB).
+  - Portátil 2 y PC Windows no respondían por SSH (10.0.0.2 y 10.0.0.3): falta probarlas encendidas.
 - Siguiente: primera prueba en el robot suspendido, con una marcha probada (paso o gateo) y 10 s.
