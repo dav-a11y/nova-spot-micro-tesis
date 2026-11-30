@@ -56,7 +56,43 @@ parámetros del `metadata.json` de la política elegida
 ruido; no viene de MuJoCo ni del robot. En modo PPO se muestra la marcha base, porque la red necesita los
 sensores del robot.
 
+## Etapa 3 (30 de noviembre de 2026): sensores, cámaras y código
+
+La página tiene cuatro pestañas: **Caminar**, **Sensores**, **Cámaras** y **Código**.
+
+- **Sensores.** Muestra la cadena de comunicación (PC → USB 115200 → Arduino Uno → PCA9685 y servos;
+  potenciómetros por el multiplexor 4067; encoders AS5600 por el TCA9548A; IMU BNO055) y el protocolo
+  (`@`/`+`, `S`, `R`, `X`, 300 ms). Muestra en vivo la última línea `S` enviada y la `R` recibida, campo por
+  campo, y una tabla con cada sensor: lectura cruda, ángulo medido, ángulo ordenado y estado.
+  - **Sensores que faltan.** Un sensor se da por malo si no responde, si `sensores_robot.json` lo marca
+    `sin_sensor` o si en los últimos 3 s no sigue a su orden retrasada 87 ms (r < 0,5). Se estima «como si
+    funcionara»: la orden retrasada por la ganancia media de las articulaciones del mismo tipo que sí
+    funcionan. También se estima la lectura cruda que daría. Lo estimado se ve en violeta y con ≈, en la
+    tabla y en la gráfica. La IMU no se estima.
+  - Con la caminata real `robot05_trote_v32_60s_1925`, el panel detectó solo que la tibia 4 (C10) no
+    sigue (r = −0,17), además de la tibia 1 (ENC_T1) y la tibia 3 (C11) ya marcadas.
+- **Cámaras**, de dos formas:
+  - **Imágenes de la grabación:** las que deja `grabar_caminata.py` en `Experimentos/camaras/vivo/`. No
+    abren ninguna cámara.
+  - **Directa:** una cámara USB de este PC con `ffmpeg` (MJPEG, 640 px, 10 imágenes por segundo). Se niega
+    si `grabar_caminata.py` está grabando.
+  - Cualquiera de las dos se puede fijar en la pestaña Caminar.
+- **Código.** Lista las secciones del código: la marcha elegida, el camino del PC al Arduino
+  (`ejecutar_politica_robot.py`), el firmware y el propio panel. Cada una se muestra con su explicación y
+  su código resaltado, y desde el PC se puede abrir en VS Code en esa línea.
+  - Las secciones son comentarios `# ══ SECCIÓN <id> · <título> ══` en `entrenar_ppo_real.py`,
+    `ejecutar_politica_robot.py` y `Panel/*.py`. En esos dos archivos solo se añadieron comentarios
+    (árbol sintáctico idéntico).
+  - Del firmware se extraen funciones completas por su nombre, sin tocar el `.ino`.
+
+Archivos del panel: `servidor_panel.py` (rutas web), `comun.py` (marchas y orden para el robot),
+`caminata.py` (simulada y en el robot), `sensores.py` (sensores y estimación), `camaras.py`, `codigo.py` y
+`static/index.html`.
+
 ## Próximas etapas
 
-3. En vivo: cámara (`Experimentos/camaras/vista_vivo.py`) y gráficas con los sensores reales.
-4. Extras: historial de caminatas y órdenes por voz.
+- Primera prueba en el robot suspendido (paso o gateo nominal, 10 s).
+- Grabar con las cámaras desde el panel (lanzar `grabar_caminata.py` en vez del ejecutor).
+- Leer los sensores sin caminar. Hoy el Uno solo los envía en modo streaming, que primero lleva los
+  servos a la base.
+- Historial de caminatas y órdenes por voz.

@@ -8,32 +8,41 @@
   :root {
     --fondo: #0f1115; --panel: #171a21; --panel2: #1e222b; --borde: #2a2f3a;
     --texto: #e8eaef; --suave: #9aa3b2; --amarillo: #f5c400; --amarillo-osc: #3a3210;
-    --cian: #3ec7e0; --rojo: #e5484d; --verde: #3fb950;
+    --cian: #3ec7e0; --violeta: #b58cff; --rojo: #e5484d; --verde: #3fb950;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--fondo); color: var(--texto);
     font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px;
+  button { font: inherit; }
+  /* ---------- Encabezado y pestañas ---------- */
+  header { display: flex; align-items: center; gap: 14px; padding: 10px 20px; flex-wrap: wrap;
     border-bottom: 1px solid var(--borde); background: var(--panel); position: sticky; top: 0; z-index: 5; }
-  header h1 { margin: 0; font-size: 18px; letter-spacing: .08em; font-weight: 800; }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: .08em; font-weight: 800; white-space: nowrap; }
   header h1 span { color: var(--amarillo); }
   .pastilla { font-size: 13px; color: var(--suave); display: flex; align-items: center; gap: 6px;
-    padding: 4px 10px; border: 1px solid var(--borde); border-radius: 999px; }
+    padding: 4px 10px; border: 1px solid var(--borde); border-radius: 999px; white-space: nowrap; }
   .punto { width: 8px; height: 8px; border-radius: 50%; background: #6b7280; }
   .pastilla.ok { color: var(--texto); border-color: #2f6b3a; } .pastilla.ok .punto { background: var(--verde); box-shadow: 0 0 6px var(--verde); }
-  .espacio { flex: 1; }
+  nav { display: flex; gap: 4px; flex: 1; justify-content: center; min-width: 0; overflow-x: auto; }
+  nav button { background: none; border: 0; color: var(--suave); padding: 8px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+  nav button:hover { color: var(--texto); background: var(--panel2); }
+  nav button[aria-selected="true"] { color: #111; background: var(--amarillo); font-weight: 700; }
   .parar { background: var(--rojo); color: #fff; border: 0; border-radius: 10px; padding: 10px 26px;
     font-weight: 800; font-size: 16px; letter-spacing: .1em; cursor: pointer; box-shadow: 0 0 0 3px #e5484d33; }
   .parar:active { transform: scale(.97); }
-  main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; padding: 16px 20px;
-    max-width: 1400px; margin: 0 auto; }
+  .vista { display: none; } .vista.activa { display: grid; }
+  main { gap: 16px; padding: 16px 20px; max-width: 1400px; margin: 0 auto; }
+  #v-caminar { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  #v-sensores, #v-camaras { grid-template-columns: minmax(0, 1fr); }
+  #v-codigo { grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); align-items: start; }
   .caja { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 16px; min-width: 0; }
   .caja h2 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--suave); font-weight: 600; }
+  .nota { font-size: 12.5px; color: var(--suave); margin: 8px 0 0; overflow-wrap: anywhere; }
+  /* ---------- Caminar ---------- */
   .marchas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .tarjeta { background: var(--panel2); border: 2px solid var(--borde); border-radius: 12px; padding: 12px;
-    cursor: pointer; text-align: left; color: inherit; font: inherit; transition: border-color .15s, transform .15s;
+    cursor: pointer; text-align: left; color: inherit; transition: border-color .15s;
     display: flex; flex-direction: column; justify-content: flex-start; }
-  .tarjeta .chips { margin-top: auto; padding-top: 8px; }
   .tarjeta:hover { border-color: #4a5160; }
   .tarjeta[aria-pressed="true"] { border-color: var(--amarillo); background: linear-gradient(180deg, var(--amarillo-osc), var(--panel2) 70%); }
   .tarjeta:disabled { cursor: not-allowed; opacity: .55; }
@@ -41,48 +50,96 @@
   .tarjeta b { font-size: 17px; }
   .tarjeta .ciclo { font-size: 12px; color: var(--suave); white-space: nowrap; }
   .tarjeta canvas { width: 100%; height: 58px; display: block; margin: 8px 0 6px; }
-  .tarjeta p { margin: 0; font-size: 12.5px; color: var(--suave); min-height: 3.6em; }
-  .chips { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-  .chip { font-size: 11.5px; padding: 2px 7px; border-radius: 6px; background: #0f1115; color: var(--suave); }
-  .chip.bien { color: var(--verde); } .chip.medio { color: var(--amarillo); }
+  .tarjeta p { margin: 0; font-size: 12.5px; color: var(--suave); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+  .chip { font-size: 11.5px; padding: 2px 7px; border-radius: 6px; background: #0f1115; color: var(--suave); white-space: nowrap; }
+  .chip.bien { color: var(--verde); } .chip.medio { color: var(--amarillo); } .chip.mal { color: var(--rojo); } .chip.est { color: var(--violeta); }
   .controles { display: grid; grid-template-columns: auto 1fr; gap: 14px 16px; align-items: center; margin-top: 18px; }
   .controles label.et { color: var(--suave); font-size: 14px; }
-  .segmento { display: inline-flex; background: var(--panel2); border: 1px solid var(--borde); border-radius: 10px; padding: 3px; }
-  .segmento button { background: none; border: 0; color: var(--suave); padding: 7px 16px; border-radius: 8px; cursor: pointer; font: inherit; }
+  .segmento { display: inline-flex; background: var(--panel2); border: 1px solid var(--borde); border-radius: 10px; padding: 3px; flex-wrap: wrap; }
+  .segmento button { background: none; border: 0; color: var(--suave); padding: 7px 16px; border-radius: 8px; cursor: pointer; }
   .segmento button[aria-pressed="true"] { background: var(--amarillo); color: #111; font-weight: 700; }
   .segmento button:disabled { opacity: .4; cursor: not-allowed; }
   #destino button[data-destino="robot"][aria-pressed="true"] { background: var(--rojo); color: #fff; }
   .ayuda { font-size: 12px; color: var(--suave); margin-left: 10px; }
-  .caminar.robot { background: var(--rojo); color: #fff; }
-  .salida { margin-top: 12px; display: none; }
-  .salida.visible { display: block; }
-  .salida pre { margin: 4px 0 0; max-height: 140px; overflow: auto; background: #0b0d10; border-radius: 8px; padding: 8px 10px;
-    font-size: 11.5px; color: #b8c0cc; white-space: pre-wrap; }
   .tiempo { display: flex; align-items: center; gap: 12px; }
   input[type=range] { flex: 1; accent-color: var(--amarillo); }
   .tiempo output { min-width: 3.5em; font-variant-numeric: tabular-nums; font-weight: 700; }
   .caminar { margin-top: 18px; width: 100%; background: var(--amarillo); color: #111; border: 0; border-radius: 12px;
     padding: 14px; font-size: 17px; font-weight: 800; letter-spacing: .08em; cursor: pointer; }
+  .caminar.robot { background: var(--rojo); color: #fff; }
   .caminar:disabled { background: #3a3d45; color: #888; cursor: not-allowed; }
   .orden { margin-top: 14px; font-size: 12px; color: var(--suave); overflow-wrap: anywhere; }
-  .orden code { display: block; margin-top: 4px; padding: 8px 10px; background: #0b0d10; border-radius: 8px;
+  code.linea, .orden code { display: block; margin-top: 4px; padding: 8px 10px; background: #0b0d10; border-radius: 8px;
     color: #cfd6e2; overflow-x: auto; white-space: nowrap; font-size: 12px; }
   .estado { margin-top: 10px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
   .estado .t { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--amarillo); font-weight: 700; }
   .barra { height: 4px; background: var(--panel2); border-radius: 2px; overflow: hidden; margin-top: 6px; }
   .barra div { height: 100%; width: 0; background: var(--amarillo); transition: width .1s linear; }
+  .salida { margin-top: 12px; display: none; } .salida.visible { display: block; }
+  .salida pre { margin: 4px 0 0; max-height: 140px; overflow: auto; background: #0b0d10; border-radius: 8px; padding: 8px 10px;
+    font-size: 11.5px; color: #b8c0cc; white-space: pre-wrap; }
   .lado { display: grid; gap: 16px; align-content: start; min-width: 0; }
-  .camara { aspect-ratio: 16/9; border-radius: 10px; background: repeating-linear-gradient(45deg, #14171d 0 12px, #12151a 12px 24px);
-    display: grid; place-items: center; color: var(--suave); font-size: 13px; text-align: center; padding: 10px; }
+  .marco { aspect-ratio: 16/9; border-radius: 10px; background: repeating-linear-gradient(45deg, #14171d 0 12px, #12151a 12px 24px);
+    display: grid; place-items: center; color: var(--suave); font-size: 13px; text-align: center; overflow: hidden; position: relative; }
+  .marco img { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+  .marco .rotulo { position: absolute; left: 8px; top: 8px; font-size: 11.5px; background: #000a; padding: 2px 8px; border-radius: 6px; color: #fff; }
+  .enlace { background: none; border: 0; color: var(--amarillo); cursor: pointer; padding: 0; text-decoration: underline; }
   #robot { width: 100%; max-height: 300px; display: block; }
   .leyenda { display: flex; gap: 14px; font-size: 12px; color: var(--suave); margin-top: 6px; flex-wrap: wrap; }
   .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .leyenda i.raya { border-radius: 0; height: 2px; width: 14px; vertical-align: 3px; }
   .grafica { grid-column: 1 / -1; }
-  .grafica .cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-  .grafica .cab h2 { margin: 0; }
-  select { background: var(--panel2); color: var(--texto); border: 1px solid var(--borde); border-radius: 8px; padding: 6px 8px; font: inherit; }
+  .fila-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .fila-cab h2 { margin: 0; }
+  select { background: var(--panel2); color: var(--texto); border: 1px solid var(--borde); border-radius: 8px; padding: 6px 8px; font: inherit; max-width: 100%; }
   #grafica { width: 100%; height: 220px; display: block; }
   .error { font-size: 13px; color: var(--suave); } .error b { color: var(--texto); font-variant-numeric: tabular-nums; }
+  /* ---------- Sensores ---------- */
+  #diagrama { width: 100%; max-width: 900px; display: block; margin: 0 auto; }
+  .lineas { display: grid; gap: 10px; margin-top: 12px; }
+  .lineas .dir { font-size: 12px; color: var(--suave); }
+  .campos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .campo { font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; background: #0b0d10; border-radius: 6px; padding: 3px 6px; color: #cfd6e2; }
+  .campo small { color: #6b7280; margin-right: 4px; }
+  .campo.malo { color: var(--violeta); }
+  .tabla { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-weight: 600; color: var(--suave); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; padding: 8px; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+  td { padding: 8px; border-bottom: 1px solid #22262f; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.num { text-align: right; } th.num { text-align: right; }
+  td .est { color: var(--violeta); font-style: italic; }
+  .protocolo { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; margin: 10px 0 0; }
+  .protocolo code { color: var(--amarillo); font-size: 12.5px; }
+  .dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .dos > *, .lineas > * { min-width: 0; }
+  .protocolo code { white-space: nowrap; }
+  /* ---------- Cámaras ---------- */
+  .mosaico { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+  .cam { background: var(--panel2); border: 2px solid var(--borde); border-radius: 12px; padding: 8px; }
+  .cam.elegida { border-color: var(--amarillo); }
+  .cam .pie { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
+  .boton { background: var(--panel2); color: var(--texto); border: 1px solid var(--borde); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .boton:hover { border-color: #4a5160; } .boton:disabled { opacity: .45; cursor: not-allowed; }
+  .boton.pri { background: var(--amarillo); color: #111; border-color: var(--amarillo); font-weight: 700; }
+  /* ---------- Código ---------- */
+  .lista-codigo { position: sticky; top: 76px; max-height: calc(100vh - 100px); overflow: auto; }
+  .lista-codigo h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); margin: 14px 0 6px; font-weight: 600; }
+  .lista-codigo h3:first-child { margin-top: 0; }
+  .lista-codigo button { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--texto);
+    padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 13.5px; }
+  .lista-codigo button:hover { background: var(--panel2); }
+  .lista-codigo button[aria-current="true"] { background: var(--amarillo-osc); color: var(--amarillo); }
+  .visor h3 { margin: 0 0 6px; font-size: 18px; }
+  .visor .expl { color: var(--suave); margin: 0 0 10px; }
+  .visor .acciones span { overflow-wrap: anywhere; }
+  .visor .acciones { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; color: var(--suave); }
+  pre.codigo { margin: 0 0 12px; background: #0b0d10; border-radius: 10px; padding: 12px 0; overflow: auto; font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.codigo .ln { display: inline-block; width: 4.2em; padding-right: 12px; text-align: right; color: #4b5260; user-select: none; }
+  pre.codigo .com { color: #7d8799; font-style: italic; } pre.codigo .cad { color: #a5d6a7; }
+  pre.codigo .pal { color: #ff9e64; } pre.codigo .nro { color: #79c0ff; } pre.codigo .fun { color: var(--amarillo); }
+  .corte { color: #4b5260; font-size: 12px; padding: 0 0 8px 12px; }
+  /* ---------- Diálogo ---------- */
   dialog { background: var(--panel); color: var(--texto); border: 1px solid var(--borde); border-radius: 14px; max-width: 440px; width: calc(100% - 32px); padding: 22px; }
   dialog::backdrop { background: #000a; }
   dialog h3 { margin: 0 0 8px; }
@@ -90,14 +147,19 @@
   dialog .fila { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 18px; }
   dialog .fila input { width: 20px; height: 20px; accent-color: var(--amarillo); margin-top: 1px; }
   dialog .botones { display: flex; gap: 10px; justify-content: flex-end; }
-  dialog button { border: 0; border-radius: 10px; padding: 10px 18px; font: inherit; font-weight: 700; cursor: pointer; }
+  dialog .botones button { border: 0; border-radius: 10px; padding: 10px 18px; font-weight: 700; cursor: pointer; }
   .sec { background: var(--panel2); color: var(--texto); }
   .pri { background: var(--amarillo); color: #111; } .pri:disabled { background: #3a3d45; color: #888; cursor: not-allowed; }
-  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } .marchas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1000px) {
+    #v-caminar, #v-codigo, .dos { grid-template-columns: minmax(0, 1fr); }
+    .marchas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lista-codigo { position: static; max-height: 260px; }
+    nav { order: 5; flex-basis: 100%; justify-content: flex-start; }
+  }
   @media (max-width: 560px) {
-    header { padding: 10px 16px; gap: 10px; } header h1 { font-size: 15px; } .pastilla { font-size: 11px; padding: 3px 8px; }
-    .parar { padding: 9px 18px; } main { padding: 12px 16px; gap: 12px; }
-    .marchas { grid-template-columns: 1fr 1fr; gap: 8px; } .tarjeta p { display: none; }
+    header { padding: 8px 16px; gap: 8px; } header h1 { font-size: 15px; } .pastilla { font-size: 11px; padding: 3px 8px; }
+    .parar { padding: 8px 16px; margin-left: auto; } main { padding: 12px 16px; gap: 12px; }
+    .marchas { gap: 8px; } .tarjeta p { display: none; }
     .controles { grid-template-columns: 1fr; gap: 6px; }
   }
 </style>
@@ -106,15 +168,20 @@
 <header>
   <h1>NOVA <span>SPOT</span> MICRO</h1>
   <div class="pastilla" id="pastilla"><span class="punto"></span><span id="pastilla-txt">Conectando…</span></div>
-  <div class="espacio"></div>
-  <button class="parar" id="parar">PARAR</button>
+  <nav role="tablist" aria-label="Secciones">
+    <button role="tab" data-vista="caminar" aria-selected="true">Caminar</button>
+    <button role="tab" data-vista="sensores" aria-selected="false">Sensores</button>
+    <button role="tab" data-vista="camaras" aria-selected="false">Cámaras</button>
+    <button role="tab" data-vista="codigo" aria-selected="false">Código</button>
+  </nav>
+  <button class="parar" id="parar" title="Detiene la caminata (tecla Esc)">PARAR</button>
 </header>
 
-<main>
+<!-- ======================= CAMINAR ======================= -->
+<main class="vista activa" id="v-caminar">
   <section class="caja">
     <h2>Elige la marcha</h2>
     <div class="marchas" id="marchas"></div>
-
     <div class="controles">
       <label class="et">Destino</label>
       <div><div class="segmento" id="destino">
@@ -129,19 +196,19 @@
       <label class="et" for="duracion">Tiempo</label>
       <div class="tiempo"><input type="range" id="duracion" min="5" max="60" step="5" value="20"><output id="duracion-v">20 s</output></div>
     </div>
-
     <button class="caminar" id="caminar">▶ CAMINAR</button>
     <div class="estado"><span id="mensaje">Conectando…</span><span class="t" id="tiempo"></span></div>
     <div class="barra"><div id="progreso"></div></div>
     <div class="salida" id="salida"><span class="orden">Salida de ejecutar_politica_robot.py <span id="registro"></span></span><pre id="salida-txt"></pre></div>
     <div class="orden">Orden para el robot (en <code style="display:inline;padding:1px 5px">Experimentos/entrenamiento_real_20261016</code>):
-      <code id="comando">—</code></div>
+      <code id="comando">—</code>
+      <button class="enlace" id="ver-codigo-marcha">Ver el código de esta marcha</button></div>
   </section>
 
   <div class="lado">
     <section class="caja">
-      <h2>Cámara en vivo</h2>
-      <div class="camara">La cámara se conecta en la etapa 3<br>(vista_vivo.py)</div>
+      <div class="fila-cab"><h2>Cámara</h2><button class="enlace" data-ir="camaras">Elegir cámara</button></div>
+      <div class="marco" id="cam-mini">Elige una cámara en la pestaña Cámaras</div>
     </section>
     <section class="caja">
       <h2>Robot visto desde arriba</h2>
@@ -151,14 +218,73 @@
   </div>
 
   <section class="caja grafica">
-    <div class="cab">
+    <div class="fila-cab">
       <h2>Ángulo ordenado vs. medido</h2>
       <select id="articulacion" aria-label="Articulación"></select>
       <span class="error">Error medio (últimos 6 s): <b id="rmse">—</b></span>
     </div>
     <canvas id="grafica"></canvas>
-    <div class="leyenda"><span><i style="background:var(--amarillo)"></i>Ordenado</span><span><i style="background:var(--cian)"></i><span id="medido-txt">Medido</span></span></div>
+    <div class="leyenda"><span><i class="raya" style="background:var(--amarillo)"></i>Ordenado</span>
+      <span><i class="raya" style="background:var(--cian)"></i><span id="medido-txt">Medido</span></span>
+      <span><i class="raya" style="background:var(--violeta)"></i>Estimado (sensor que falta o no sigue la orden)</span></div>
   </section>
+</main>
+
+<!-- ======================= SENSORES ======================= -->
+<main class="vista" id="v-sensores">
+  <section class="caja">
+    <h2>Comunicación con el cuadrúpedo</h2>
+    <svg id="diagrama" viewBox="0 0 900 250" role="img" aria-label="Cadena de comunicación: PC, Arduino Uno, servos y sensores"></svg>
+    <div class="dos">
+      <div>
+        <div class="protocolo">
+          <code>@ / +</code><span>El PC abre el modo streaming (con <b>+</b> el Uno también aplica las coxas). El Uno lleva los servos a la base y responde <code>STREAM_LISTO</code>.</span>
+          <code>S,a0…a11</code><span>Cada <span id="periodo">30</span> ms el PC envía los 12 ángulos de servo (0-3 coxas, 4-7 fémures, 8-11 tibias).</span>
+          <code>R,ms,…</code><span>El Uno aplica la orden (máx. 3° por línea, topes por canal) y responde con los 21 campos de sensores.</span>
+          <code>X</code><span>Fin: sostiene las coxas y suelta fémures y tibias. Lo mismo si pasan 300 ms sin órdenes.</span>
+        </div>
+      </div>
+      <div class="lineas">
+        <div><div class="dir">PC → Arduino <span id="frecuencia"></span></div><code class="linea" id="linea-s">—</code></div>
+        <div><div class="dir">Arduino → PC</div><code class="linea" id="linea-r">—</code><div class="campos" id="campos-r"></div></div>
+      </div>
+    </div>
+    <p class="nota" id="nota-com">Sin caminata: el puerto del Arduino está cerrado. Los sensores solo se leen mientras el robot camina (modo streaming).</p>
+  </section>
+
+  <section class="caja">
+    <div class="fila-cab"><h2>Sensores y potenciómetros</h2><span class="error" id="ganancias"></span></div>
+    <div class="tabla"><table>
+      <thead><tr><th>Articulación</th><th>Sensor</th><th class="num">Lectura cruda</th><th class="num">Medido</th><th class="num">Ordenado</th><th>Estado</th></tr></thead>
+      <tbody id="tabla-sensores"><tr><td colspan="6" style="color:var(--suave)">Inicia una caminata (simulada o en el robot) para ver los sensores.</td></tr></tbody>
+    </table></div>
+    <p class="nota">Los ángulos están en grados respecto a la postura de pie (fémur + = adelante, tibia + = levantar).
+      <span style="color:var(--violeta)">≈ Estimado:</span> si un sensor no responde, está marcado como dañado en <code>sensores_robot.json</code> o
+      en los últimos 3 s no sigue a su orden (r &lt; 0,5), su valor se calcula como si funcionara: la orden retrasada 87 ms
+      por la ganancia media de las articulaciones del mismo tipo que sí funcionan. La lectura cruda estimada es la que daría el sensor con esa posición.
+      La IMU no se puede estimar a partir de las órdenes.</p>
+  </section>
+</main>
+
+<!-- ======================= CÁMARAS ======================= -->
+<main class="vista" id="v-camaras">
+  <section class="caja">
+    <div class="fila-cab">
+      <h2>Cámaras</h2>
+      <div class="segmento" id="fuente-cam">
+        <button data-fuente="vivo" aria-pressed="true">Imágenes de la grabación</button>
+        <button data-fuente="directa" aria-pressed="false">Directa (USB de este PC)</button>
+      </div>
+    </div>
+    <p class="nota" id="nota-cam"></p>
+    <div class="mosaico" id="mosaico"></div>
+  </section>
+</main>
+
+<!-- ======================= CÓDIGO ======================= -->
+<main class="vista" id="v-codigo">
+  <section class="caja lista-codigo" id="lista-codigo"></section>
+  <section class="caja visor" id="visor"><p class="nota">Elige una sección.</p></section>
 </main>
 
 <dialog id="confirmar">
@@ -169,18 +295,44 @@
 </dialog>
 
 <script>
+// =====================================================================
+// 1. Datos comunes
+// =====================================================================
 const PATAS = [  // mismo orden que el servidor: FL, FR, RL, RR
   { cod: "FL", num: 2, nombre: "Del. izq." }, { cod: "FR", num: 1, nombre: "Del. der." },
   { cod: "RL", num: 4, nombre: "Tras. izq." }, { cod: "RR", num: 3, nombre: "Tras. der." }];
+const CAMPOS_R = ["C5", "C6", "C9", "C1", "C3", "C2", "C10", "C11", "ENC_T2", "C0", "C8", "ENC_T1", "ENC_F1", "ENC_F4",
+  "IMU_H", "IMU_R", "IMU_P", "IMU_AX", "IMU_AY", "IMU_AZ", "IMU_CAL"];
 const $ = (id) => document.getElementById(id);
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-let marchas = [], elegida = null, modo = "ppo", destino = "simulado", activo = false, arduino = false;
-let cuadros = [], ultimo = null;
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const leer = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let marchas = [], elegida = null, modo = "ppo", destino = "simulado", activo = false, arduino = false, esLocal = false;
+let cuadros = [], ultimo = null, vistaActual = "caminar";
 
-// ---------- Tarjetas de marcha ----------
+// =====================================================================
+// 2. Pestañas
+// =====================================================================
+function irA(v) {
+  vistaActual = v;
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.vista === v));
+  document.querySelectorAll(".vista").forEach((m) => m.classList.toggle("activa", m.id === `v-${v}`));
+  guardar("vista", v);
+  if (v === "caminar") { dibujarGrafica(); pintarCamMini(false); }
+  if (v === "camaras") pintarCamaras(true);
+  if (v === "codigo") pintarListaCodigo();
+  if (v === "sensores" && ultimo) pintarSensores(ultimo);
+}
+document.querySelectorAll("nav button").forEach((b) => b.onclick = () => irA(b.dataset.vista));
+document.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => irA(b.dataset.ir));
+
+// =====================================================================
+// 3. Tarjetas de marcha y diagrama de apoyos
+// =====================================================================
 async function cargar() {
   const r = await fetch("/api/marchas");
-  marchas = (await r.json()).marchas;
+  const d = await r.json(); marchas = d.marchas; esLocal = d.local;
   const cont = $("marchas");
   for (const m of marchas) {
     const b = document.createElement("button");
@@ -194,27 +346,28 @@ async function cargar() {
     cont.appendChild(b);
     m.canvas = b.querySelector("canvas");
   }
-  elegir(marchas[0].id);
+  elegir(leer("marcha") && marchas.some((m) => m.id === leer("marcha")) ? leer("marcha") : marchas[0].id);
   requestAnimationFrame(animarTarjetas);
 }
 
 function elegir(id) {
   if (activo) return;
   elegida = marchas.find((m) => m.id === id);
+  guardar("marcha", id);
   document.querySelectorAll(".tarjeta").forEach((t) => t.setAttribute("aria-pressed", t.dataset.id === id));
   actualizarComando();
+  if (vistaActual === "codigo") pintarListaCodigo();
 }
 
 function actualizarComando() {
   if (!elegida) return;
-  const d = $("duracion").value;
   $("comando").textContent = (modo === "ppo" ? elegida.comando_ppo : elegida.comando_nominal)
-    .replace("--duracion-s 20", `--duracion-s ${d}`);
+    .replace("--duracion-s 20", `--duracion-s ${$("duracion").value}`);
 }
 
-// Diagrama de apoyos: una fila por pata, barra amarilla mientras está en el aire, cursor que recorre el ciclo.
 function dibujarPatron(m, fase) {
   const c = m.canvas, dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+  if (!W) return;
   if (c.width !== W * dpr) { c.width = W * dpr; c.height = H * dpr; }
   const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const izq = 26, fila = H / 4, n = m.patron.length, ancho = (W - izq) / n;
@@ -226,14 +379,13 @@ function dibujarPatron(m, fase) {
     g.fillStyle = sel ? css("--amarillo") : "#8a7a2a";
     for (let i = 0; i < n; i++) if (m.patron[i][k]) g.fillRect(izq + i * ancho, fila * k + 2, ancho + .6, fila - 4);
   });
-  const x = izq + fase * (W - izq);
-  g.fillStyle = "#fff"; g.fillRect(x - 1, 0, 2, H);
+  g.fillStyle = "#fff"; g.fillRect(izq + fase * (W - izq) - 1, 0, 2, H);
 }
 
-let t0 = performance.now();
+const t0 = performance.now();
 function animarTarjetas(ahora) {
-  for (const m of marchas) {
-    // Se muestra a 1/2 de la velocidad real para que se aprecie el orden de las patas.
+  if (vistaActual === "caminar") for (const m of marchas) {
+    // A la mitad de la velocidad real, para que se aprecie el orden de las patas.
     let fase = ((ahora - t0) / 1000 / (m.ciclo_s * 2)) % 1;
     if (activo && ultimo && elegida && m.id === elegida.id && !ultimo.rampa) fase = ultimo.fase;
     dibujarPatron(m, fase);
@@ -245,88 +397,305 @@ function animarTarjetas(ahora) {
   requestAnimationFrame(animarTarjetas);
 }
 
-// ---------- Robot visto desde arriba ----------
+// =====================================================================
+// 4. Robot visto desde arriba
+// =====================================================================
 const svg = $("robot"), NS = "http://www.w3.org/2000/svg";
 const ANCLAS = [[110, 70], [190, 70], [110, 190], [190, 190]];   // hombros FL, FR, RL, RR
-function el(tag, at) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; }
-svg.append(el("rect", { x: 100, y: 50, width: 100, height: 160, rx: 22, fill: "#23272f", stroke: "#3a404c", "stroke-width": 2 }));
-svg.append(el("path", { d: "M135 62 L150 44 L165 62", fill: "none", stroke: css("--amarillo"), "stroke-width": 3, "stroke-linecap": "round" }));
-const t = el("text", { x: 150, y: 134, "text-anchor": "middle", fill: "#6b7280", "font-size": 11 }); t.textContent = "adelante ↑"; svg.append(t);
+function el(tag, at, padre) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (padre) padre.append(e); return e; }
+el("rect", { x: 100, y: 50, width: 100, height: 160, rx: 22, fill: "#23272f", stroke: "#3a404c", "stroke-width": 2 }, svg);
+el("path", { d: "M135 62 L150 44 L165 62", fill: "none", stroke: css("--amarillo"), "stroke-width": 3, "stroke-linecap": "round" }, svg);
+el("text", { x: 150, y: 134, "text-anchor": "middle", fill: "#6b7280", "font-size": 11 }, svg).textContent = "adelante ↑";
 const patas = PATAS.map((p, k) => {
   const [ax, ay] = ANCLAS[k];
-  const linea = el("line", { x1: ax, y1: ay, x2: ax, y2: ay, stroke: "#4a5160", "stroke-width": 7, "stroke-linecap": "round" });
-  const halo = el("circle", { cx: ax, cy: ay, r: 22, fill: css("--amarillo"), opacity: 0 });
-  const pie = el("circle", { cx: ax, cy: ay, r: 12, fill: "#4a5160", stroke: "#0f1115", "stroke-width": 2 });
-  const et = el("text", { x: ax, y: ay, "text-anchor": "middle", fill: "#9aa3b2", "font-size": 10 });
+  const linea = el("line", { x1: ax, y1: ay, x2: ax, y2: ay, stroke: "#4a5160", "stroke-width": 7, "stroke-linecap": "round" }, svg);
+  const halo = el("circle", { cx: ax, cy: ay, r: 22, fill: css("--amarillo"), opacity: 0 }, svg);
+  const pie = el("circle", { cx: ax, cy: ay, r: 12, fill: "#4a5160", stroke: "#0f1115", "stroke-width": 2 }, svg);
+  const et = el("text", { x: ax, y: ay, "text-anchor": "middle", fill: "#9aa3b2", "font-size": 10 }, svg);
   et.textContent = `${p.num} · ${p.cod}`;
-  svg.append(linea, halo, pie, et);
   return { ax, ay, linea, halo, pie, et, lado: k % 2 === 0 ? -1 : 1 };
 });
 function dibujarRobot(c, previa) {
   $("vista").textContent = previa ? "Vista previa de la marcha" : "En vivo";
   patas.forEach((p, k) => {
     const x = p.ax + p.lado * (40 + 1.5 * (c.coxa[k] || 0)), y = p.ay - 1.6 * (c.femur[k] || 0);
-    const aire = c.aire[k], col = aire ? css("--amarillo") : "#4a5160";
+    const aire = c.aire[k];
     p.linea.setAttribute("x2", x); p.linea.setAttribute("y2", y); p.linea.setAttribute("stroke", aire ? "#8a7a2a" : "#4a5160");
-    p.pie.setAttribute("cx", x); p.pie.setAttribute("cy", y); p.pie.setAttribute("fill", col);
+    p.pie.setAttribute("cx", x); p.pie.setAttribute("cy", y); p.pie.setAttribute("fill", aire ? css("--amarillo") : "#4a5160");
     p.pie.setAttribute("r", aire ? 14 : 12);
     p.halo.setAttribute("cx", x); p.halo.setAttribute("cy", y); p.halo.setAttribute("opacity", aire ? 0.22 : 0);
     p.et.setAttribute("x", x); p.et.setAttribute("y", y + (y < 130 ? -24 : 30));
   });
 }
 
-// ---------- Gráfica en vivo ----------
+// =====================================================================
+// 5. Gráfica en vivo (los tramos estimados en violeta)
+// =====================================================================
 const ARTIC = [];
-PATAS.forEach((p, k) => { ARTIC.push({ et: `Fémur ${p.num} (${p.nombre})`, campo: "femur", k }); });
-PATAS.forEach((p, k) => { ARTIC.push({ et: `Tibia ${p.num} (${p.nombre})`, campo: "tibia", k }); });
+PATAS.forEach((p, k) => ARTIC.push({ et: `Fémur ${p.num} (${p.nombre})`, campo: "femur", k }));
+PATAS.forEach((p, k) => ARTIC.push({ et: `Tibia ${p.num} (${p.nombre})`, campo: "tibia", k }));
 ARTIC.forEach((a, i) => $("articulacion").append(new Option(a.et, i)));
 const VENTANA = 6;
 function dibujarGrafica() {
+  if (vistaActual !== "caminar") return;
   const c = $("grafica"), dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
   if (c.width !== W * dpr || c.height !== H * dpr) { c.width = W * dpr; c.height = H * dpr; }
   const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  const a = ARTIC[$("articulacion").value], izq = 36, abajo = 18;
+  const a = ARTIC[$("articulacion").value], izq = 36, abajo = 18, med = a.campo + "_med", est = a.campo + "_est";
   const tFin = cuadros.length ? cuadros[cuadros.length - 1].t : VENTANA, tIni = Math.max(0, tFin - VENTANA);
   const vis = cuadros.filter((q) => q.t >= tIni);
-  let lim = 10; for (const q of vis) lim = Math.max(lim, Math.abs(q[a.campo][a.k]), Math.abs(q[a.campo + "_med"][a.k] ?? 0));
+  let lim = 10; for (const q of vis) lim = Math.max(lim, Math.abs(q[a.campo][a.k]), Math.abs(q[med][a.k] ?? 0));
   lim = Math.ceil(lim / 5) * 5;
   const X = (t) => izq + (t - tIni) / VENTANA * (W - izq - 6), Y = (v) => (H - abajo) / 2 - v / lim * ((H - abajo) / 2 - 6);
   g.strokeStyle = "#262b35"; g.fillStyle = "#6b7280"; g.font = "11px system-ui"; g.lineWidth = 1;
   for (const v of [-lim, 0, lim]) { g.beginPath(); g.moveTo(izq, Y(v)); g.lineTo(W, Y(v)); g.stroke(); g.fillText(`${v}°`, 2, Y(v) + 4); }
   for (let s = Math.ceil(tIni); s <= tIni + VENTANA; s++) g.fillText(`${s} s`, X(s) - 8, H - 3);
-  const linea = (campo, color) => {
-    g.strokeStyle = color; g.lineWidth = 2; g.beginPath();
-    let antes = false;
+  // Una línea por tramo continuo del mismo tipo (medido o estimado).
+  const trazar = (campo, color, filtro) => {
+    g.strokeStyle = color; g.lineWidth = 2; g.beginPath(); let antes = false;
     for (const q of vis) {
       const v = q[campo][a.k];
-      if (v == null) { antes = false; continue; }
+      if (v == null || !filtro(q)) { antes = false; continue; }
       (antes ? g.lineTo : g.moveTo).call(g, X(q.t), Y(v)); antes = true;
     }
     g.stroke();
   };
-  linea(a.campo, css("--amarillo")); linea(a.campo + "_med", css("--cian"));
-  const con = vis.filter((q) => q[a.campo + "_med"][a.k] != null);
+  trazar(a.campo, css("--amarillo"), () => true);
+  trazar(med, css("--cian"), (q) => !(q[est] && q[est][a.k]));
+  trazar(med, css("--violeta"), (q) => q[est] && q[est][a.k]);
+  const con = vis.filter((q) => q[med][a.k] != null);
   if (con.length > 10) {
-    const e = Math.sqrt(con.reduce((s, q) => s + (q[a.campo][a.k] - q[a.campo + "_med"][a.k]) ** 2, 0) / con.length);
-    $("rmse").textContent = `${e.toFixed(2)}°`;
-  } else $("rmse").textContent = vis.length > 10 ? "sin sensor" : "—";
+    const e = Math.sqrt(con.reduce((s, q) => s + (q[a.campo][a.k] - q[med][a.k]) ** 2, 0) / con.length);
+    const estim = con.some((q) => q[est] && q[est][a.k]);
+    $("rmse").textContent = `${e.toFixed(2)}°${estim ? " (estimado)" : ""}`;
+  } else $("rmse").textContent = "—";
 }
 $("articulacion").onchange = dibujarGrafica;
 addEventListener("resize", dibujarGrafica);
 
-// ---------- Estado y eventos del servidor ----------
+// =====================================================================
+// 6. Sensores y comunicación con el Arduino
+// =====================================================================
+(function diagrama() {
+  const d = $("diagrama");
+  const caja = (x, y, w, h, t1, t2, color) => {
+    el("rect", { x, y, width: w, height: h, rx: 10, fill: "#1e222b", stroke: color || "#3a404c", "stroke-width": 1.5 }, d);
+    el("text", { x: x + w / 2, y: y + h / 2 - (t2 ? 4 : -4), "text-anchor": "middle", fill: "#e8eaef", "font-size": 13, "font-weight": 600 }, d).textContent = t1;
+    if (t2) el("text", { x: x + w / 2, y: y + h / 2 + 13, "text-anchor": "middle", fill: "#9aa3b2", "font-size": 11 }, d).textContent = t2;
+  };
+  const flecha = (x1, y1, x2, y2, txt, ty) => {
+    el("line", { x1, y1, x2, y2, stroke: "#6b7280", "stroke-width": 1.5, "marker-end": "url(#punta)" }, d);
+    if (txt) el("text", { x: (x1 + x2) / 2, y: ty ?? (y1 + y2) / 2 - 6, "text-anchor": "middle", fill: "#9aa3b2", "font-size": 11 }, d).textContent = txt;
+  };
+  const defs = el("defs", {}, d), m = el("marker", { id: "punta", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+  el("path", { d: "M0 0 L10 5 L0 10 z", fill: "#6b7280" }, m);
+  caja(10, 95, 170, 60, "PC (este equipo)", "ejecutar_politica_robot.py", css("--amarillo"));
+  caja(330, 95, 170, 60, "Arduino Uno", "movimiento_suspendido_11_servos", css("--amarillo"));
+  flecha(182, 115, 328, 115, "S,a0…a11 (USB 115200)", 106);
+  flecha(328, 137, 182, 137, "R,ms,sensores", 154);
+  caja(620, 10, 130, 46, "PCA9685", "PWM por I2C");
+  caja(780, 10, 110, 46, "12 servos", "coxa·fémur·tibia");
+  caja(620, 80, 130, 46, "4067", "multiplexor analógico");
+  caja(780, 80, 110, 46, "Potenciómetros", "C0 … C11");
+  caja(620, 150, 130, 46, "TCA9548A", "multiplexor I2C");
+  caja(780, 150, 110, 46, "Encoders", "AS5600");
+  caja(620, 205, 130, 40, "BNO055", "IMU (I2C)");
+  flecha(502, 110, 618, 36); flecha(752, 33, 778, 33);
+  flecha(618, 103, 502, 122); flecha(778, 103, 752, 103);
+  flecha(618, 173, 502, 135); flecha(778, 173, 752, 173);
+  flecha(618, 225, 502, 145);
+})();
+
+let tCuadros = [];
+function pintarSensores(q) {
+  $("linea-s").textContent = q.s_linea;
+  $("linea-r").textContent = q.r_linea;
+  const malos = new Set(q.sensores.filter((f) => f.estimado).map((f) => f.campo));
+  const r = q.r_linea.split(",").slice(2);
+  $("campos-r").innerHTML = CAMPOS_R.map((c, i) =>
+    `<span class="campo ${r[i] === "-1" || malos.has(c) ? "malo" : ""}"><small>${c}</small>${esc(r[i] ?? "")}</span>`).join("");
+  $("ganancias").textContent = `Ganancia media para estimar: fémures ${q.ganancia.femur.toFixed(2)} · tibias ${q.ganancia.tibia.toFixed(2)}`;
+  const num = (v, e) => v == null ? "—" : (e ? `<span class="est">≈ ${typeof v === "number" ? v.toFixed(1) : esc(v)}</span>` : (typeof v === "number" ? v.toFixed(1) : esc(v)));
+  $("tabla-sensores").innerHTML = q.sensores.map((f) => {
+    const clase = f.estado.startsWith("ok") ? "bien" : (f.estimado ? "est" : "mal");
+    const txt = f.estimado ? `${f.estado} → estimado` : f.estado;
+    const crudo = f.crudo === -1 ? "-1" : (f.crudo_est ? `<span class="est">≈ ${f.crudo}</span>` : esc(f.crudo));
+    return `<tr><td>${esc(f.articulacion)}</td><td>${esc(f.campo)} <span style="color:#6b7280;font-size:12px">${esc(f.tipo)}</span></td>
+      <td class="num">${crudo}</td><td class="num">${num(f.medido, f.estimado)}</td><td class="num">${num(f.ordenado, false)}</td>
+      <td><span class="chip ${clase}">${esc(txt)}</span></td></tr>`;
+  }).join("");
+}
+function notaComunicacion(e) {
+  const hz = tCuadros.length > 5 ? (tCuadros.length - 1) / ((tCuadros[tCuadros.length - 1] - tCuadros[0]) || 1) : 0;
+  $("frecuencia").textContent = activo && hz ? `· ${hz.toFixed(0)} líneas por segundo` : "";
+  if (elegida) $("periodo").textContent = Math.round(elegida.dt * 1000);
+  $("nota-com").textContent = !activo
+    ? (ultimo ? "Última caminata (ya terminó). " : "") + "Sin caminata: el puerto del Arduino está cerrado. Los sensores solo se leen mientras el robot camina (modo streaming)."
+    : e.destino === "robot" ? "En vivo desde el robot: líneas reconstruidas del registro que escribe ejecutar_politica_robot.py."
+    : "Simulado: no se abre el puerto; las líneas son las que se enviarían y los sensores se fabrican con la calibración (con las fallas conocidas).";
+}
+
+// =====================================================================
+// 7. Cámaras
+// =====================================================================
+let fuenteCam = leer("fuenteCam") || "vivo", camElegida = leer("camElegida") || "", datosCam = null, temporizadorCam = null;
+document.querySelectorAll("#fuente-cam button").forEach((b) => {
+  b.setAttribute("aria-pressed", b.dataset.fuente === fuenteCam);
+  b.onclick = () => { fuenteCam = b.dataset.fuente; guardar("fuenteCam", fuenteCam);
+    document.querySelectorAll("#fuente-cam button").forEach((x) => x.setAttribute("aria-pressed", x === b)); pintarCamaras(true); };
+});
+const hace = (s) => s < 120 ? `${Math.round(s)} s` : s < 7200 ? `${Math.round(s / 60)} min` : s < 172800 ? `${Math.round(s / 3600)} h` : `${Math.round(s / 86400)} días`;
+const edadTxt = (s) => s == null ? "sin imagen todavía" : s < 3 ? "EN VIVO" : `sin caminata (hace ${hace(s)})`;
+async function pintarCamaras(rehacer) {
+  datosCam = await (await fetch("/api/camaras")).json();
+  const mos = $("mosaico");
+  if (fuenteCam === "vivo") {
+    $("nota-cam").textContent = `Imágenes que deja grabar_caminata.py en ${datosCam.carpeta_vivo} (dos por segundo). No abren ninguna cámara: ` +
+      "se pueden ver mientras se graba. Entre caminatas se quedan quietas.";
+    if (rehacer || mos.dataset.fuente !== "vivo") {
+      mos.dataset.fuente = "vivo";
+      mos.innerHTML = datosCam.vivo.map((c) => `<div class="cam" data-cam="vivo:${c.archivo}"><div class="marco"><img alt="${esc(c.titulo)}"></div>
+        <div class="pie"><span>${esc(c.titulo)} · <span class="edad"></span></span><button class="boton">Mostrar en Caminar</button></div></div>`).join("");
+      mos.querySelectorAll(".cam").forEach((d) => d.querySelector("button").onclick = () => elegirCam(d.dataset.cam));
+    }
+    datosCam.vivo.forEach((c) => {
+      const d = mos.querySelector(`[data-cam="vivo:${c.archivo}"]`); if (!d) return;
+      d.querySelector(".edad").textContent = edadTxt(c.edad_s);
+      const img = d.querySelector("img");
+      if (c.edad_s != null && (rehacer || c.edad_s < 3)) img.src = `/api/camara/vivo/${c.archivo}?t=${Date.now()}`;
+    });
+  } else {
+    $("nota-cam").textContent = (datosCam.grabando ? "grabar_caminata.py está grabando: las cámaras están ocupadas; usa «Imágenes de la grabación». " : "") +
+      "El panel abre la cámara con ffmpeg (640 px, 10 imágenes por segundo). Mientras la ves aquí, grabar_caminata.py no puede usarla.";
+    if (rehacer || mos.dataset.fuente !== "directa") {
+      mos.dataset.fuente = "directa";
+      mos.innerHTML = datosCam.directas.length ? datosCam.directas.map((c) => `<div class="cam" data-cam="directa:${c.id}"><div class="marco">Detenida</div>
+        <div class="pie"><span>${esc(c.nombre)}</span><span><button class="boton ver">Ver</button> <button class="boton mostrar">Mostrar en Caminar</button></span></div></div>`).join("")
+        : `<p class="nota">No se encontraron cámaras USB (/dev/video*).</p>`;
+      mos.querySelectorAll(".cam").forEach((d) => {
+        d.querySelector(".ver").onclick = () => verDirecta(d);
+        d.querySelector(".mostrar").onclick = () => elegirCam(d.dataset.cam);
+      });
+    }
+  }
+  mos.querySelectorAll(".cam").forEach((d) => d.classList.toggle("elegida", d.dataset.cam === camElegida));
+  clearTimeout(temporizadorCam);
+  if (vistaActual === "camaras" && fuenteCam === "vivo") temporizadorCam = setTimeout(() => pintarCamaras(false), 500);
+}
+function verDirecta(d) {
+  const marco = d.querySelector(".marco"), boton = d.querySelector(".ver"), id = d.dataset.cam.split(":")[1];
+  if (boton.textContent === "Detener") { marco.innerHTML = "Detenida"; boton.textContent = "Ver"; return; }
+  marco.innerHTML = `<img alt="Cámara ${esc(id)}">`; boton.textContent = "Detener";
+  const img = marco.querySelector("img");
+  img.onerror = async () => {
+    const r = await fetch(`/api/camara/directa/${id}`).catch(() => null);
+    marco.textContent = r ? await r.text() : "No se pudo abrir la cámara"; boton.textContent = "Ver";
+  };
+  img.src = `/api/camara/directa/${id}?t=${Date.now()}`;
+}
+function elegirCam(id) {
+  camElegida = camElegida === id ? "" : id; guardar("camElegida", camElegida);
+  document.querySelectorAll(".cam").forEach((d) => d.classList.toggle("elegida", d.dataset.cam === camElegida));
+  pintarCamMini(true);
+}
+let temporizadorMini = null;
+async function pintarCamMini(rehacer) {
+  const marco = $("cam-mini"); clearTimeout(temporizadorMini);
+  if (!camElegida) { marco.textContent = "Elige una cámara en la pestaña Cámaras"; return; }
+  const [tipo, id] = camElegida.split(":");
+  if (tipo === "directa") {
+    if (rehacer || !marco.querySelector("img")) {
+      marco.innerHTML = `<img alt="Cámara"><span class="rotulo">${esc(id)} · directa</span>`;
+      marco.querySelector("img").onerror = () => (marco.textContent = "La cámara está ocupada o desconectada");
+      marco.querySelector("img").src = `/api/camara/directa/${id}?t=${Date.now()}`;
+    }
+    return;
+  }
+  const d = (await (await fetch("/api/camaras")).json()).vivo.find((c) => c.archivo === id);
+  if (!marco.querySelector("img")) marco.innerHTML = `<img alt="Cámara"><span class="rotulo"></span>`;
+  marco.querySelector(".rotulo").textContent = `${d ? d.titulo : id} · ${edadTxt(d && d.edad_s)}`;
+  if (d && d.edad_s != null && (rehacer || d.edad_s < 3)) marco.querySelector("img").src = `/api/camara/vivo/${id}?t=${Date.now()}`;
+  if (vistaActual === "caminar") temporizadorMini = setTimeout(() => pintarCamMini(false), 500);
+}
+
+// =====================================================================
+// 8. Código por secciones
+// =====================================================================
+let codigo = null, seccionActual = leer("seccion") || "";
+async function pintarListaCodigo() {
+  if (!codigo) codigo = await (await fetch("/api/codigo")).json();
+  const lista = $("lista-codigo");
+  const grupos = codigo.grupos.map((g) => {
+    let secs = g.secciones;
+    if (g.grupo === "marcha") secs = elegida && secs[elegida.id] ? [secs[elegida.id]] : [];
+    const titulo = g.grupo === "marcha" ? `Marcha elegida: ${elegida ? elegida.nombre : "—"}` : g.titulo;
+    return `<h3>${esc(titulo)}</h3>` + secs.map((s) => `<button data-id="${s.id}" aria-current="${s.id === seccionActual}">${esc(s.titulo)}</button>`).join("");
+  });
+  lista.innerHTML = grupos.join("");
+  lista.querySelectorAll("button").forEach((b) => b.onclick = () => verSeccion(b.dataset.id));
+  const marchaId = elegida && codigo.grupos[0].secciones[elegida.id] ? codigo.grupos[0].secciones[elegida.id].id : null;
+  if (!seccionActual || !lista.querySelector(`[data-id="${seccionActual}"]`)) verSeccion(marchaId);
+  else if (!$("visor").dataset.id) verSeccion(seccionActual);
+}
+async function verSeccion(id) {
+  if (!id) return;
+  seccionActual = id; guardar("seccion", id);
+  document.querySelectorAll("#lista-codigo button").forEach((b) => b.setAttribute("aria-current", b.dataset.id === id));
+  const s = await (await fetch(`/api/codigo/${id}`)).json();
+  const lenguaje = s.archivo.endsWith(".ino") ? "cpp" : "py";
+  const visor = $("visor"); visor.dataset.id = id;
+  visor.innerHTML = `<h3>${esc(s.titulo)}</h3><p class="expl">${esc(s.explicacion)}</p>
+    <div class="acciones"><span>${esc(s.archivo)}:${s.tramos[0].linea}</span>
+      <button class="boton pri" id="abrir" ${esLocal ? "" : "disabled title='Solo desde el propio PC'"}>Abrir en el editor</button>
+      <button class="boton" id="copiar">Copiar</button><span id="aviso-codigo"></span></div>` +
+    s.tramos.map((t, i) => (i ? `<div class="corte">⋯ (línea ${t.linea})</div>` : "") +
+      `<pre class="codigo">${resaltar(t.texto, lenguaje, t.linea)}</pre>`).join("");
+  $("abrir").onclick = async () => {
+    const r = await fetch("/api/abrir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+    const d = await r.json(); $("aviso-codigo").textContent = d.mensaje || d.error;
+  };
+  $("copiar").onclick = async () => {
+    try { await navigator.clipboard.writeText(s.tramos.map((t) => t.texto).join("\n\n")); $("aviso-codigo").textContent = "Copiado"; }
+    catch (e) { $("aviso-codigo").textContent = "No se pudo copiar"; }
+  };
+}
+// Resaltado sencillo (sin librerías, para que funcione sin internet): comentarios, cadenas, palabras clave y números.
+const PALABRAS = {
+  py: "def class return if elif else for while in not and or import from as with try except finally raise break continue pass None True False lambda global yield is del assert",
+  cpp: "void int byte bool long unsigned const char for while if else return true false static float double break continue sizeof struct",
+};
+function resaltar(texto, lenguaje, linea0) {
+  const pal = new Set(PALABRAS[lenguaje].split(" "));
+  const com = lenguaje === "py" ? "#.*" : "\\/\\/.*";
+  const re = new RegExp(`(${com})|("""[\\s\\S]*?"""|'''[\\s\\S]*?'''|"(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*')|\\b(\\d+(?:\\.\\d+)?)\\b|\\b([A-Za-z_]\\w*)\\b(?=\\s*\\()|\\b([A-Za-z_]\\w*)\\b`, "g");
+  let html = "", ultimo = 0, m;
+  while ((m = re.exec(texto))) {
+    html += esc(texto.slice(ultimo, m.index));
+    const [t, c, s, n, f, w] = m;
+    html += c ? `<span class="com">${esc(t)}</span>` : s ? `<span class="cad">${esc(t)}</span>` : n ? `<span class="nro">${t}</span>`
+      : pal.has(f || w) ? `<span class="pal">${t}</span>` : f ? `<span class="fun">${t}</span>` : esc(t);
+    ultimo = m.index + t.length;
+  }
+  html += esc(texto.slice(ultimo));
+  return html.split("\n").map((l, i) => `<span class="ln">${linea0 + i}</span>${l}`).join("\n");
+}
+$("ver-codigo-marcha").onclick = () => { seccionActual = ""; irA("codigo"); };
+
+// =====================================================================
+// 9. Estado y eventos del servidor
+// =====================================================================
 function aplicarEstado(e) {
   const antes = activo; activo = e.activo;
   arduino = e.arduino;
-  $("pastilla").classList.toggle("ok", arduino);
   const puerto = e.serie.split("/").pop();
+  $("pastilla").classList.toggle("ok", arduino);
   $("pastilla-txt").textContent = arduino ? `Arduino conectado · ${puerto}` : "Arduino no conectado";
   const btnRobot = document.querySelector('#destino button[data-destino="robot"]');
   btnRobot.disabled = activo || !arduino;
   if (!arduino && destino === "robot" && !activo) elegirDestino("simulado");
   $("destino-ayuda").textContent = arduino ? "" : `Conecta el Uno (${puerto}) para usar el robot`;
   const enRobot = (activo ? e.destino : destino) === "robot";
-  $("medido-txt").textContent = enRobot ? "Medido (sensores del robot)" : "Medido (simulado: orden retrasada 87 ms con ruido)";
+  $("medido-txt").textContent = enRobot ? "Medido (sensores del robot)" : "Medido (sensores simulados)";
   $("salida").classList.toggle("visible", e.salida.length > 0);
   const txt = e.salida.join("\n");
   if ($("salida-txt").textContent !== txt) { $("salida-txt").textContent = txt; $("salida-txt").scrollTop = 1e6; }
@@ -341,7 +710,9 @@ function aplicarEstado(e) {
     $("tiempo").textContent = `${tw.toFixed(1)} / ${e.duracion_s} s`;
     $("progreso").style.width = `${Math.min(100, tw / e.duracion_s * 100)}%`;
   } else if (antes) { $("tiempo").textContent = ""; $("progreso").style.width = "0"; }
+  notaComunicacion(e);
 }
+let ultimaTabla = 0;
 function conectar() {
   const es = new EventSource("/api/eventos");
   es.onmessage = (ev) => {
@@ -350,14 +721,19 @@ function conectar() {
       if (cuadros.length && d.cuadros[0].t < cuadros[cuadros.length - 1].t) cuadros = [];   // caminata nueva
       cuadros.push(...d.cuadros); if (cuadros.length > 600) cuadros.splice(0, cuadros.length - 600);
       ultimo = d.cuadros[d.cuadros.length - 1];
+      const ahora = performance.now() / 1000;
+      tCuadros.push(...d.cuadros.map(() => ahora)); tCuadros = tCuadros.slice(-60);
       dibujarRobot(ultimo, false); dibujarGrafica();
+      if (vistaActual === "sensores" && ahora - ultimaTabla > 0.2) { pintarSensores(ultimo); ultimaTabla = ahora; }
     }
     aplicarEstado(d.estado);
   };
   es.onerror = () => { $("mensaje").textContent = "Sin conexión con el servidor; reintentando…"; };
 }
 
-// ---------- Controles ----------
+// =====================================================================
+// 10. Controles de la caminata
+// =====================================================================
 document.querySelectorAll("#modo button").forEach((b) => b.onclick = () => {
   modo = b.dataset.modo;
   document.querySelectorAll("#modo button").forEach((x) => x.setAttribute("aria-pressed", x === b));
@@ -396,7 +772,7 @@ $("aceptar").onclick = async () => {
 $("parar").onclick = () => fetch("/api/parar", { method: "POST", body: "{}" });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && activo) $("parar").click(); });
 
-cargar().then(() => { dibujarGrafica(); conectar(); });
+cargar().then(() => { dibujarGrafica(); conectar(); pintarCamMini(true); irA(leer("vista") || "caminar"); });
 </script>
 </body>
 </html>

@@ -54,6 +54,10 @@ SENSADAS_COMPLETO = tuple(j for j in JOINTS if "coxa" not in j)
 SIN_RESIDUAL_COMPLETO = {j for j in JOINTS if "coxa" in j}
 
 
+# ══ SECCIÓN marcha-gateo · Gateo (caminata `b`) ══
+# Una pata en el aire a la vez, en el orden FL -> RR -> FR -> RL. Cada fase dura FASE_MOV_S (la pata en el
+# aire avanza 2·a y levanta la tibia con un seno) más FASE_PAUSA_S quieta. Mientras tanto las otras tres
+# patas retroceden 2a/3 para empujar el cuerpo hacia adelante. Coxas fijas.
 def marcha_b(control_dt):
     """Muestras articulares (rad) de la caminata `b`, una por paso de control."""
     a = np.deg2rad(FEMUR_AMP_DEG)
@@ -80,11 +84,17 @@ def marcha_b(control_dt):
     return np.asarray(muestras)
 
 
+# ══ SECCIÓN marcha-paso · Paso ══
+# Mismo orden que el gateo pero continuo: cada pata apoya el 75 % del ciclo (fémur hacia atrás a velocidad
+# constante, empuja) y oscila el 25 % restante (fémur adelante con un coseno y tibia levantada con un seno).
 # 19-oct: segunda marcha, «paso». Versión articular de cartesian_step_walk con las
 # coxas fijas: continua, sin pausas, cada pata apoya el 75 % del ciclo (el fémur va
 # hacia atrás a velocidad constante) y oscila el 25 % restante en el orden
 # FL -> RR -> FR -> RL. La duración del ciclo es PASO_CICLO_S.
 LIMITE_CAMBIO_RAD = np.deg2rad(3.0)
+# ══ SECCIÓN ajustes-marcha · Ajustes comunes: apertura y ganancia de tibia ══
+# Se usan en todas las marchas: apertura() separa delanteras y traseras para que no choquen y
+# ganancia_tibia() multiplica el levantamiento de cada tibia para que el robot haga lo mismo que la simulación.
 # 20-oct: «apertura» delante-detrás. Las patas de un mismo lado se acercaban bajo el centro
 # del cuerpo (la 1 y la 3 llegaban a chocar): las delanteras oscilan alrededor de un punto
 # adelantado APERTURA_DEG y las traseras de uno atrasado lo mismo.
@@ -108,6 +118,7 @@ def apertura(pata):
 # 19-oct (v7): variación por episodio del actuador y de los sensores (--aleatorizar).
 ALEATORIZAR = False
 MARCHA = "gateo"
+# ══ SECCIÓN marcha-paso · Paso (generador) ══
 PASO_CICLO_S = 2.4
 DESFASE_PASO = {"FL": 0.75, "RR": 0.50, "FR": 0.25, "RL": 0.00}
 
@@ -136,6 +147,8 @@ def marcha_paso(control_dt):
     return np.asarray(muestras)
 
 
+# ══ SECCIÓN marcha-trote · Trote ══
+# Patas diagonales a la vez (FL+RR, luego FR+RL): medio ciclo en el aire y medio apoyadas.
 # 20-oct: tercera marcha, «trote», claramente distinta del gateo: las patas diagonales se
 # mueven a la vez (FL+RR, luego FR+RL), dos en el aire y dos apoyadas, factor de apoyo 0,5.
 TROTE_CICLO_S = 1.4
@@ -166,6 +179,10 @@ def marcha_trote(control_dt):
     return np.asarray(muestras)
 
 
+# ══ SECCIÓN marcha-ciclica · Galope y carrera (marcha cíclica) ══
+# Una sola función para las dos: cambia el desfase de cada pata y la fracción del ciclo que pasa apoyada.
+# Carrera = pares diagonales con apoyo 0,45 (hay un instante con las cuatro patas en el aire).
+# Galope = traseras y luego delanteras, casi juntas, con apoyo 0,40; las coxas abren al levantar la pata.
 # 27-oct: galope y carrera (pedido del operador). Marchas cíclicas definidas por el desfase de cada pata y
 # la fracción del ciclo que pasa apoyada; la duración del ciclo es TROTE_CICLO_S (--ciclo-trote).
 # Galope transverso: las patas de cada par aterrizan casi juntas (desfase 0,1), primero las traseras.
@@ -212,6 +229,9 @@ def marcha_ciclica(control_dt, desfases, apoyo):
     return np.asarray(muestras)
 
 
+# ══ SECCIÓN marcha-pace · Pace (ambladura) ══
+# Las dos patas de un mismo lado a la vez (FL+RL, luego FR+RR); las coxas se mueven en contrafase para
+# cargar el cuerpo sobre el lado apoyado.
 # 6-nov (operador): «pace» (ambladura) puro: las dos patas del mismo lado a la vez (FL+RL, luego FR+RR),
 # medio ciclo en el aire y medio apoyadas, como el trote pero con pares laterales. Al apoyarse en un solo
 # costado el cuerpo tiende a caer hacia el lado en el aire, así que las coxas llevan el cuerpo hacia el lado
@@ -246,6 +266,9 @@ def marcha_pace(control_dt):
     return np.asarray(muestras)
 
 
+# ══ SECCIÓN selector-marcha · Selección de la marcha ══
+# MARCHA (del metadata.json de la política o de --marcha) decide qué generador se usa. Cada generador
+# devuelve un ciclo completo: una fila de 12 ángulos (rad) por paso de control.
 def generar_marcha(control_dt):
     if MARCHA == "pace":
         return marcha_pace(control_dt)
@@ -258,6 +281,7 @@ def generar_marcha(control_dt):
     return marcha_paso(control_dt) if MARCHA == "paso" else marcha_b(control_dt)
 
 
+# ══ FIN DE SECCIÓN ══
 # 3-nov: con --registrar-perdidas, terminos.csv guarda por episodio cada término de la recompensa.
 RUTA_TERMINOS = None
 TERMINOS = ("vivo", "avance", "actitud", "altura", "base", "correccion", "lateral", "giro", "suavidad", "coxas",

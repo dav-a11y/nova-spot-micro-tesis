@@ -3003,4 +3003,11 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
   firmware sostiene las coxas. Corregido: con el panel en segundo plano el hijo heredaba SIGINT ignorado
   (ahora `preexec_fn` lo restaura). Probado con un Uno simulado (pty), **todavía no con el robot**.
   Único cambio en el ejecutor: el CSV se escribe línea a línea.
+- Etapa 3 (mismo día): pestañas Sensores, Cámaras y Código.
+  - **Sensores:** líneas S/R y una tabla por sensor. Los que faltan o no siguen la orden (r < 0,5 en 3 s)
+    se estiman con la orden retrasada 87 ms por la ganancia media de los que funcionan.
+  - **Cámaras:** las imágenes de `vivo/` o una cámara USB directa con ffmpeg.
+  - **Código:** secciones `# ══ SECCIÓN … ══` (solo comentarios en `entrenar_ppo_real.py` y
+    `ejecutar_politica_robot.py`) y funciones del firmware; se pueden abrir en VS Code.
+  - El servidor quedó dividido en módulos (`Panel/*.py`).
 - Siguiente: primera prueba en el robot suspendido, con una marcha probada (paso o gateo) y 10 s.
