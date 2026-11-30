@@ -315,6 +315,9 @@ let cuadros = [], ultimo = null, vistaActual = "caminar";
 // 2. Pestañas
 // =====================================================================
 function irA(v) {
+  // Las cámaras directas ocupan la cámara: solo transmiten en la pestaña que se está viendo.
+  if (vistaActual === "camaras" && v !== "camaras") detenerDirectas();
+  if (vistaActual === "caminar" && v !== "caminar" && camElegida.startsWith("directa")) $("cam-mini").innerHTML = "";
   vistaActual = v;
   document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.vista === v));
   document.querySelectorAll(".vista").forEach((m) => m.classList.toggle("activa", m.id === `v-${v}`));
@@ -539,6 +542,9 @@ function notaComunicacion(e) {
 // 7. Cámaras
 // =====================================================================
 let fuenteCam = leer("fuenteCam") || "vivo", camElegida = leer("camElegida") || "", datosCam = null, temporizadorCam = null;
+// Cada llamada lleva un número de generación: si mientras esperaba la respuesta empezó otra, se descarta, y
+// así nunca quedan dos ciclos de refresco a la vez.
+let genCam = 0, genMini = 0;
 document.querySelectorAll("#fuente-cam button").forEach((b) => {
   b.setAttribute("aria-pressed", b.dataset.fuente === fuenteCam);
   b.onclick = () => { fuenteCam = b.dataset.fuente; guardar("fuenteCam", fuenteCam);
@@ -547,7 +553,10 @@ document.querySelectorAll("#fuente-cam button").forEach((b) => {
 const hace = (s) => s < 120 ? `${Math.round(s)} s` : s < 7200 ? `${Math.round(s / 60)} min` : s < 172800 ? `${Math.round(s / 3600)} h` : `${Math.round(s / 86400)} días`;
 const edadTxt = (s) => s == null ? "sin imagen todavía" : s < 3 ? "EN VIVO" : `sin caminata (hace ${hace(s)})`;
 async function pintarCamaras(rehacer) {
-  datosCam = await (await fetch("/api/camaras")).json();
+  const gen = ++genCam; clearTimeout(temporizadorCam);
+  const datos = await (await fetch("/api/camaras")).json();
+  if (gen !== genCam) return;
+  datosCam = datos;
   const mos = $("mosaico");
   if (fuenteCam === "vivo") {
     $("nota-cam").textContent = `Imágenes que deja grabar_caminata.py en ${datosCam.carpeta_vivo} (dos por segundo). No abren ninguna cámara: ` +
@@ -593,7 +602,13 @@ function verDirecta(d) {
   };
   img.src = `/api/camara/directa/${id}?t=${Date.now()}`;
 }
+function detenerDirectas() {
+  document.querySelectorAll('#mosaico .cam[data-cam^="directa"]').forEach((d) => {
+    d.querySelector(".marco").innerHTML = "Detenida"; d.querySelector(".ver").textContent = "Ver";
+  });
+}
 function elegirCam(id) {
+  if (id.startsWith("directa")) detenerDirectas();     // la misma cámara no se puede abrir dos veces
   camElegida = camElegida === id ? "" : id; guardar("camElegida", camElegida);
   document.querySelectorAll(".cam").forEach((d) => d.classList.toggle("elegida", d.dataset.cam === camElegida));
   pintarCamMini(true);
@@ -601,9 +616,11 @@ function elegirCam(id) {
 let temporizadorMini = null;
 async function pintarCamMini(rehacer) {
   const marco = $("cam-mini"); clearTimeout(temporizadorMini);
+  const gen = ++genMini;
   if (!camElegida) { marco.textContent = "Elige una cámara en la pestaña Cámaras"; return; }
   const [tipo, id] = camElegida.split(":");
   if (tipo === "directa") {
+    if (vistaActual !== "caminar") return;
     if (rehacer || !marco.querySelector("img")) {
       marco.innerHTML = `<img alt="Cámara"><span class="rotulo">${esc(id)} · directa</span>`;
       marco.querySelector("img").onerror = () => (marco.textContent = "La cámara está ocupada o desconectada");
@@ -612,6 +629,7 @@ async function pintarCamMini(rehacer) {
     return;
   }
   const d = (await (await fetch("/api/camaras")).json()).vivo.find((c) => c.archivo === id);
+  if (gen !== genMini) return;
   if (!marco.querySelector("img")) marco.innerHTML = `<img alt="Cámara"><span class="rotulo"></span>`;
   marco.querySelector(".rotulo").textContent = `${d ? d.titulo : id} · ${edadTxt(d && d.edad_s)}`;
   if (d && d.edad_s != null && (rehacer || d.edad_s < 3)) marco.querySelector("img").src = `/api/camara/vivo/${id}?t=${Date.now()}`;

@@ -86,7 +86,6 @@ class Procesador:
         self.hist_orden = deque(maxlen=n + R.RETARDO_PASOS)     # (8,) ordenado de fémures y tibias
         self.hist_med = deque(maxlen=n)                        # (8,) medido (nan si no hay lectura)
         self.hist_coxa = deque(maxlen=n + R.RETARDO_PASOS)
-        self.hist_coxa_med = deque(maxlen=n)
         self.cal_f = [R.CAL_POSTURA.get(str(p), 0.0) for p in NUM]
         self.cal_t = [R.CAL_TIBIA.get(str(p), 0.0) for p in NUM]
 
@@ -126,7 +125,12 @@ class Procesador:
         """Correlación y ganancia del sensor j con su orden retrasada (None si no se puede juzgar)."""
         if len(medidas) < medidas.maxlen // 2:
             return None, None
-        o = np.array([x[j] for x in list(ordenes)[:len(medidas)]], float)
+        # Orden de hace RETARDO_PASOS pasos frente a cada medida (al principio se repite la primera orden).
+        ords = list(ordenes)
+        falta = len(medidas) + R.RETARDO_PASOS - len(ords)
+        ords = [ords[0]] * max(0, falta) + ords
+        o = np.array([x[j] for x in ords[len(ords) - len(medidas) - R.RETARDO_PASOS:len(ords) - R.RETARDO_PASOS]],
+                     float)
         m = np.array([x[j] for x in medidas], float)
         ok = ~np.isnan(m)
         if ok.sum() < 10 or np.std(o[ok]) < ORDEN_MIN_DEG / 2:
@@ -143,6 +147,9 @@ class Procesador:
         nombres = [f"{R.PATA[p]}_{tipo}_joint" for tipo in ("femur", "tibia") for p in NUM]
         c_post = self.cal_f + self.cal_t
         medidos, usados = zip(*[self._medido(n, valores, c) for n, c in zip(nombres, c_post)])
+        if paso == self.rampa:
+            # Al terminar la rampa (los servos venían de BASE) se empieza de nuevo la ventana de seguimiento.
+            self.hist_orden.clear(); self.hist_med.clear(); self.hist_coxa.clear()
         self.hist_orden.append(ordenado)
         self.hist_med.append([np.nan if v is None else v for v in medidos])
 
@@ -204,7 +211,9 @@ class Procesador:
                 signo = R.SIGNO_FEMUR[p] if j < 4 else R.SIGNO_TIBIA[p]
                 cpost = self.cal_f[j % 4] if j < 4 else self.cal_t[j % 4]
                 d_servo = signo * (final[j] + cpost)            # grados de servo desde BASE
-                crudo, crudo_est = a_crudo(campo, self.ref.get(campo, REF_SIM.get(campo, 0)), d_servo, s["k"]), True
+                ref = self.ref.get(campo, -1)
+                ref = ref if ref >= 0 else REF_SIM.get(campo, 0)   # sin referencia: valor típico del sensor
+                crudo, crudo_est = a_crudo(campo, ref, d_servo, s["k"]), True
             filas.append({"articulacion": f"{tipo} {p} ({NOMBRE_PATA[p]})", "campo": campo,
                           "tipo": "encoder" if campo.startswith("ENC") else "potenciómetro",
                           "crudo": crudo, "crudo_est": crudo_est, "medido": final[j], "estimado": estimado[j],
