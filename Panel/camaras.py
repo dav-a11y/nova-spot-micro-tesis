@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import shlex
+import socket
 import subprocess
 import tempfile
 import threading
@@ -54,6 +55,26 @@ def camaras_encuadre(cfg_extra: Path):
     return camaras
 
 
+_hosts = {}
+
+
+def ssh_responde(alias):
+    """¿Acepta conexiones el SSH del PC remoto? Prueba el puerto 22 (1 s); no inicia sesión ni abre la cámara."""
+    if alias not in _hosts:
+        # HostName y Port reales del alias, tal como los resuelve ssh con ~/.ssh/config.
+        try:
+            conf = dict(l.split(" ", 1) for l in subprocess.run(["ssh", "-G", alias], capture_output=True, text=True,
+                                                                  timeout=5).stdout.splitlines() if " " in l)
+            _hosts[alias] = (conf.get("hostname", alias), int(conf.get("port", 22)))
+        except (subprocess.SubprocessError, OSError, ValueError):
+            return False
+    try:
+        with socket.create_connection(_hosts[alias], timeout=1):
+            return True
+    except OSError:
+        return False
+
+
 def orden_encuadre(c):
     """Programa que entrega la vista previa de la cámara c como JPEG seguidos por su salida."""
     if c.get("ssh"):
@@ -90,9 +111,11 @@ class Camaras:
         """Cámaras USB de este PC: nombre legible de /dev/v4l/by-id y su /dev/videoN."""
         vistas, salida = set(), []
         por_id = Path("/dev/v4l/by-id")
+        # Cada cámara USB crea dos nodos: index0 da la imagen e index1 son metadatos (no se puede abrir).
+        if por_id.exists():
+            vistas.update(e.resolve() for e in por_id.glob("*-video-index*"))
         for enlace in sorted(por_id.glob("*-video-index0")) if por_id.exists() else []:
             real = enlace.resolve()
-            vistas.add(real)
             nombre = enlace.name.removeprefix("usb-").removesuffix("-video-index0").replace("_", " ")
             salida.append({"id": real.name, "nombre": f"{nombre} ({real.name})", "ruta": str(real)})
         for dev in sorted(Path("/dev").glob("video*")):
@@ -176,11 +199,14 @@ class Camaras:
         refs = self._referencias()
         with self.lock:
             errores = dict(self.errores)
+            abiertas = set(self.ocupadas)
         salida = []
         for c in self.encuadre:
-            local = not c.get("ssh")
-            salida.append({"id": c["id"], "nombre": c["nombre"], "donde": c["donde"],
-                           "conectada": bool(c.get("dispositivo")) and Path(c["dispositivo"]).exists() if local else None,
+            if c.get("ssh"):
+                conectada = "enc:" + c["id"] in abiertas or ssh_responde(c["ssh"])
+            else:
+                conectada = bool(c.get("dispositivo")) and Path(c["dispositivo"]).exists()
+            salida.append({"id": c["id"], "nombre": c["nombre"], "donde": c["donde"], "conectada": conectada,
                            "referencia": refs.get(c["id"]), "error": errores.get("enc:" + c["id"])})
         return {"camaras": salida, "grabando": self.lista()["grabando"], "carpeta": str(self.encuadre_dir)}
 

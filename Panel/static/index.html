@@ -616,7 +616,7 @@ async function pintarEncuadre() {
     "Guarda una foto de referencia cuando el encuadre esté bien; en otra sesión súbele la transparencia para colocar la cámara igual. " +
     `Las remotas (SSH) tardan unos segundos en arrancar. Referencias en ${d.carpeta}.`;
   $("mosaico").innerHTML = d.camaras.map((c) => `<div class="cam" data-enc="${c.id}">
-      <div class="titulo"><b>${esc(c.nombre)}</b><span class="chip ${c.conectada === false ? "mal" : ""}">${esc(c.donde)}${c.conectada === false ? " · no conectada" : ""}</span></div>
+      <div class="titulo"><b>${esc(c.nombre)}</b><span class="chip estado-cam"></span></div>
       <div class="lienzo"><img class="vivo" alt="${esc(c.nombre)} en vivo"><img class="ref" alt="Referencia" data-hay="0">${GUIAS}<div class="aviso">Detenida</div></div>
       <div class="pie"><span class="ref-txt">${c.referencia ? `Referencia del ${esc(c.referencia)}` : "Sin referencia"}</span>
         <span class="botones"><button class="boton ver">Ver</button><button class="boton guardar" disabled>Guardar referencia</button><button class="boton ampliar">Ampliar</button></span></div></div>`).join("");
@@ -639,7 +639,28 @@ async function pintarEncuadre() {
       ev.target.textContent = tarjeta.classList.contains("ampliada") ? "Reducir" : "Ampliar"; };
     tarjeta.querySelector(".guardar").onclick = () => guardarReferencia(tarjeta, c);
   });
+  pintarEstadoEncuadre(d);
   aplicarAjustesEncuadre();
+}
+// Cada 3 s, mientras se ve el encuadre: qué cámaras están conectadas (USB) o responden (SSH). Así aparece una
+// cámara que se conecta con la página abierta, sin recargar.
+function pintarEstadoEncuadre(d) {
+  d.camaras.forEach((c) => {
+    const tarjeta = $("mosaico").querySelector(`[data-enc="${c.id}"]`); if (!tarjeta) return;
+    const chip = tarjeta.querySelector(".estado-cam");
+    const remota = c.donde.startsWith("SSH");
+    chip.textContent = `${c.donde} · ${c.conectada ? (remota ? "responde" : "conectada") : (remota ? "no responde" : "no conectada")}`;
+    chip.className = `chip estado-cam ${c.conectada ? "bien" : "mal"}`;
+    if (tarjeta.dataset.vivo !== "1") tarjeta.querySelector(".aviso").textContent =
+      c.conectada ? "Lista: pulsa Ver" : (remota ? "El PC no responde por SSH (¿apagado o sin cable?)" : "Conecta la cámara por USB");
+  });
+}
+let temporizadorEnc = null;
+async function vigilarEncuadre() {
+  clearTimeout(temporizadorEnc);
+  if (vistaActual !== "camaras" || fuenteCam !== "encuadre") return;
+  pintarEstadoEncuadre(await (await fetch("/api/encuadre")).json());
+  temporizadorEnc = setTimeout(vigilarEncuadre, 3000);
 }
 // Abre la cámara de una tarjeta (el servidor lanza ffmpeg, o ssh para las remotas).
 function verEncuadre(tarjeta) {
@@ -676,6 +697,7 @@ async function pintarCamaras(rehacer) {
   $("barra-enc").hidden = fuenteCam !== "encuadre";
   if (fuenteCam === "encuadre") {
     if (rehacer || $("mosaico").dataset.fuente !== "encuadre") { $("mosaico").dataset.fuente = "encuadre"; await pintarEncuadre(); }
+    vigilarEncuadre();
     return;
   }
   const datos = await (await fetch("/api/camaras")).json();
@@ -684,7 +706,8 @@ async function pintarCamaras(rehacer) {
   const mos = $("mosaico");
   if (fuenteCam === "vivo") {
     $("nota-cam").textContent = `Imágenes que deja grabar_caminata.py en ${datosCam.carpeta_vivo} (dos por segundo). No abren ninguna cámara: ` +
-      "se pueden ver mientras se graba. Entre caminatas se quedan quietas.";
+      "se pueden ver mientras se graba. Entre caminatas se quedan quietas." +
+      (datosCam.grabando ? "" : " Ahora no se está grabando: para ver las cámaras en vivo usa «Encuadrar las 5 cámaras».");
     if (rehacer || mos.dataset.fuente !== "vivo") {
       mos.dataset.fuente = "vivo";
       mos.innerHTML = datosCam.vivo.map((c) => `<div class="cam" data-cam="vivo:${c.archivo}"><div class="marco"><img alt="${esc(c.titulo)}"></div>
