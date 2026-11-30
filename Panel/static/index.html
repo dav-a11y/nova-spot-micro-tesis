@@ -19,7 +19,8 @@
   header h1 span { color: var(--amarillo); }
   .pastilla { font-size: 13px; color: var(--suave); display: flex; align-items: center; gap: 6px;
     padding: 4px 10px; border: 1px solid var(--borde); border-radius: 999px; }
-  .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--amarillo); }
+  .punto { width: 8px; height: 8px; border-radius: 50%; background: #6b7280; }
+  .pastilla.ok { color: var(--texto); border-color: #2f6b3a; } .pastilla.ok .punto { background: var(--verde); box-shadow: 0 0 6px var(--verde); }
   .espacio { flex: 1; }
   .parar { background: var(--rojo); color: #fff; border: 0; border-radius: 10px; padding: 10px 26px;
     font-weight: 800; font-size: 16px; letter-spacing: .1em; cursor: pointer; box-shadow: 0 0 0 3px #e5484d33; }
@@ -49,13 +50,21 @@
   .segmento { display: inline-flex; background: var(--panel2); border: 1px solid var(--borde); border-radius: 10px; padding: 3px; }
   .segmento button { background: none; border: 0; color: var(--suave); padding: 7px 16px; border-radius: 8px; cursor: pointer; font: inherit; }
   .segmento button[aria-pressed="true"] { background: var(--amarillo); color: #111; font-weight: 700; }
+  .segmento button:disabled { opacity: .4; cursor: not-allowed; }
+  #destino button[data-destino="robot"][aria-pressed="true"] { background: var(--rojo); color: #fff; }
+  .ayuda { font-size: 12px; color: var(--suave); margin-left: 10px; }
+  .caminar.robot { background: var(--rojo); color: #fff; }
+  .salida { margin-top: 12px; display: none; }
+  .salida.visible { display: block; }
+  .salida pre { margin: 4px 0 0; max-height: 140px; overflow: auto; background: #0b0d10; border-radius: 8px; padding: 8px 10px;
+    font-size: 11.5px; color: #b8c0cc; white-space: pre-wrap; }
   .tiempo { display: flex; align-items: center; gap: 12px; }
   input[type=range] { flex: 1; accent-color: var(--amarillo); }
   .tiempo output { min-width: 3.5em; font-variant-numeric: tabular-nums; font-weight: 700; }
   .caminar { margin-top: 18px; width: 100%; background: var(--amarillo); color: #111; border: 0; border-radius: 12px;
     padding: 14px; font-size: 17px; font-weight: 800; letter-spacing: .08em; cursor: pointer; }
   .caminar:disabled { background: #3a3d45; color: #888; cursor: not-allowed; }
-  .orden { margin-top: 14px; font-size: 12px; color: var(--suave); }
+  .orden { margin-top: 14px; font-size: 12px; color: var(--suave); overflow-wrap: anywhere; }
   .orden code { display: block; margin-top: 4px; padding: 8px 10px; background: #0b0d10; border-radius: 8px;
     color: #cfd6e2; overflow-x: auto; white-space: nowrap; font-size: 12px; }
   .estado { margin-top: 10px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
@@ -96,7 +105,7 @@
 <body>
 <header>
   <h1>NOVA <span>SPOT</span> MICRO</h1>
-  <div class="pastilla" title="En esta etapa no se usa el puerto del Arduino"><span class="punto"></span>Modo simulado</div>
+  <div class="pastilla" id="pastilla"><span class="punto"></span><span id="pastilla-txt">Conectando…</span></div>
   <div class="espacio"></div>
   <button class="parar" id="parar">PARAR</button>
 </header>
@@ -107,6 +116,11 @@
     <div class="marchas" id="marchas"></div>
 
     <div class="controles">
+      <label class="et">Destino</label>
+      <div><div class="segmento" id="destino">
+        <button data-destino="simulado" aria-pressed="true">Simulado</button>
+        <button data-destino="robot" aria-pressed="false">Robot real</button>
+      </div><span class="ayuda" id="destino-ayuda"></span></div>
       <label class="et">Modo</label>
       <div class="segmento" id="modo">
         <button data-modo="nominal" aria-pressed="false">Nominal</button>
@@ -119,7 +133,8 @@
     <button class="caminar" id="caminar">▶ CAMINAR</button>
     <div class="estado"><span id="mensaje">Conectando…</span><span class="t" id="tiempo"></span></div>
     <div class="barra"><div id="progreso"></div></div>
-    <div class="orden">Orden que se ejecutaría en el robot (en <code style="display:inline;padding:1px 5px">Experimentos/entrenamiento_real_20261016</code>):
+    <div class="salida" id="salida"><span class="orden">Salida de ejecutar_politica_robot.py <span id="registro"></span></span><pre id="salida-txt"></pre></div>
+    <div class="orden">Orden para el robot (en <code style="display:inline;padding:1px 5px">Experimentos/entrenamiento_real_20261016</code>):
       <code id="comando">—</code></div>
   </section>
 
@@ -142,7 +157,7 @@
       <span class="error">Error medio (últimos 6 s): <b id="rmse">—</b></span>
     </div>
     <canvas id="grafica"></canvas>
-    <div class="leyenda"><span><i style="background:var(--amarillo)"></i>Ordenado</span><span><i style="background:var(--cian)"></i>Medido (simulado: orden retrasada 87 ms con ruido)</span></div>
+    <div class="leyenda"><span><i style="background:var(--amarillo)"></i>Ordenado</span><span><i style="background:var(--cian)"></i><span id="medido-txt">Medido</span></span></div>
   </section>
 </main>
 
@@ -159,7 +174,7 @@ const PATAS = [  // mismo orden que el servidor: FL, FR, RL, RR
   { cod: "RL", num: 4, nombre: "Tras. izq." }, { cod: "RR", num: 3, nombre: "Tras. der." }];
 const $ = (id) => document.getElementById(id);
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-let marchas = [], elegida = null, modo = "ppo", activo = false, duracionActiva = 20;
+let marchas = [], elegida = null, modo = "ppo", destino = "simulado", activo = false, arduino = false;
 let cuadros = [], ultimo = null;
 
 // ---------- Tarjetas de marcha ----------
@@ -273,7 +288,7 @@ function dibujarGrafica() {
   const a = ARTIC[$("articulacion").value], izq = 36, abajo = 18;
   const tFin = cuadros.length ? cuadros[cuadros.length - 1].t : VENTANA, tIni = Math.max(0, tFin - VENTANA);
   const vis = cuadros.filter((q) => q.t >= tIni);
-  let lim = 10; for (const q of vis) lim = Math.max(lim, Math.abs(q[a.campo][a.k]), Math.abs(q[a.campo + "_med"][a.k]));
+  let lim = 10; for (const q of vis) lim = Math.max(lim, Math.abs(q[a.campo][a.k]), Math.abs(q[a.campo + "_med"][a.k] ?? 0));
   lim = Math.ceil(lim / 5) * 5;
   const X = (t) => izq + (t - tIni) / VENTANA * (W - izq - 6), Y = (v) => (H - abajo) / 2 - v / lim * ((H - abajo) / 2 - 6);
   g.strokeStyle = "#262b35"; g.fillStyle = "#6b7280"; g.font = "11px system-ui"; g.lineWidth = 1;
@@ -281,13 +296,20 @@ function dibujarGrafica() {
   for (let s = Math.ceil(tIni); s <= tIni + VENTANA; s++) g.fillText(`${s} s`, X(s) - 8, H - 3);
   const linea = (campo, color) => {
     g.strokeStyle = color; g.lineWidth = 2; g.beginPath();
-    vis.forEach((q, i) => (i ? g.lineTo : g.moveTo).call(g, X(q.t), Y(q[campo][a.k]))); g.stroke();
+    let antes = false;
+    for (const q of vis) {
+      const v = q[campo][a.k];
+      if (v == null) { antes = false; continue; }
+      (antes ? g.lineTo : g.moveTo).call(g, X(q.t), Y(v)); antes = true;
+    }
+    g.stroke();
   };
   linea(a.campo, css("--amarillo")); linea(a.campo + "_med", css("--cian"));
-  if (vis.length > 10) {
-    const e = Math.sqrt(vis.reduce((s, q) => s + (q[a.campo][a.k] - q[a.campo + "_med"][a.k]) ** 2, 0) / vis.length);
+  const con = vis.filter((q) => q[a.campo + "_med"][a.k] != null);
+  if (con.length > 10) {
+    const e = Math.sqrt(con.reduce((s, q) => s + (q[a.campo][a.k] - q[a.campo + "_med"][a.k]) ** 2, 0) / con.length);
     $("rmse").textContent = `${e.toFixed(2)}°`;
-  } else $("rmse").textContent = "—";
+  } else $("rmse").textContent = vis.length > 10 ? "sin sensor" : "—";
 }
 $("articulacion").onchange = dibujarGrafica;
 addEventListener("resize", dibujarGrafica);
@@ -295,13 +317,26 @@ addEventListener("resize", dibujarGrafica);
 // ---------- Estado y eventos del servidor ----------
 function aplicarEstado(e) {
   const antes = activo; activo = e.activo;
+  arduino = e.arduino;
+  $("pastilla").classList.toggle("ok", arduino);
+  const puerto = e.serie.split("/").pop();
+  $("pastilla-txt").textContent = arduino ? `Arduino conectado · ${puerto}` : "Arduino no conectado";
+  const btnRobot = document.querySelector('#destino button[data-destino="robot"]');
+  btnRobot.disabled = activo || !arduino;
+  if (!arduino && destino === "robot" && !activo) elegirDestino("simulado");
+  $("destino-ayuda").textContent = arduino ? "" : `Conecta el Uno (${puerto}) para usar el robot`;
+  const enRobot = (activo ? e.destino : destino) === "robot";
+  $("medido-txt").textContent = enRobot ? "Medido (sensores del robot)" : "Medido (simulado: orden retrasada 87 ms con ruido)";
+  $("salida").classList.toggle("visible", e.salida.length > 0);
+  const txt = e.salida.join("\n");
+  if ($("salida-txt").textContent !== txt) { $("salida-txt").textContent = txt; $("salida-txt").scrollTop = 1e6; }
+  $("registro").textContent = e.registro ? `· registro: ${e.registro.split("/").slice(-2).join("/")}` : "";
   $("mensaje").textContent = e.mensaje;
   $("caminar").disabled = activo;
   document.querySelectorAll(".tarjeta").forEach((t) => (t.disabled = activo && t.dataset.id !== (elegida && elegida.id)));
-  document.querySelectorAll("#modo button").forEach((b) => (b.disabled = activo));
+  document.querySelectorAll("#modo button, #destino button[data-destino=simulado]").forEach((b) => (b.disabled = activo));
   $("duracion").disabled = activo;
   if (activo) {
-    duracionActiva = e.duracion_s;
     const tw = Math.max(0, e.t - 1);   // el primer segundo es la rampa desde la postura de pie
     $("tiempo").textContent = `${tw.toFixed(1)} / ${e.duracion_s} s`;
     $("progreso").style.width = `${Math.min(100, tw / e.duracion_s * 100)}%`;
@@ -328,10 +363,23 @@ document.querySelectorAll("#modo button").forEach((b) => b.onclick = () => {
   document.querySelectorAll("#modo button").forEach((x) => x.setAttribute("aria-pressed", x === b));
   actualizarComando();
 });
+function elegirDestino(d) {
+  destino = d;
+  document.querySelectorAll("#destino button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.destino === d));
+  $("caminar").textContent = d === "robot" ? "▶ CAMINAR EN EL ROBOT" : "▶ CAMINAR (SIMULADO)";
+  $("caminar").classList.toggle("robot", d === "robot");
+}
+document.querySelectorAll("#destino button").forEach((b) => b.onclick = () => elegirDestino(b.dataset.destino));
+elegirDestino("simulado");
 $("duracion").oninput = () => { $("duracion-v").textContent = `${$("duracion").value} s`; actualizarComando(); };
 $("caminar").onclick = () => {
-  $("confirmar-txt").textContent = `${elegida.nombre} · ${modo === "ppo" ? "PPO" : "nominal"} · ${$("duracion").value} s. ` +
-    "En esta etapa la caminata es simulada, pero el paso de seguridad es el mismo que tendrá el robot real.";
+  const resumen = `${elegida.nombre} · ${modo === "ppo" ? "PPO" : "nominal"} · ${$("duracion").value} s. `;
+  $("confirmar-txt").textContent = resumen + (destino === "robot"
+    ? "El robot se va a mover. El Uno se reinicia y lleva los servos a la base uno por uno (unos 5 s); luego camina " +
+      "y, al terminar o con PARAR, sostiene las coxas y suelta fémures y tibias."
+    : "La caminata es simulada; el robot no se mueve.");
+  $("confirmar").querySelector("h3").textContent = destino === "robot" ? "¿Mover el robot?" : "¿Listo para caminar?";
+  $("aceptar").textContent = destino === "robot" ? "▶ Mover el robot" : "▶ Caminar";
   $("suspendido").checked = false; $("aceptar").disabled = true; $("confirmar").showModal();
 };
 $("suspendido").onchange = () => ($("aceptar").disabled = !$("suspendido").checked);
@@ -340,7 +388,7 @@ $("aceptar").onclick = async () => {
   $("confirmar").close();
   cuadros = []; dibujarGrafica();
   const r = await fetch("/api/caminar", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ marcha: elegida.id, modo, duracion_s: +$("duracion").value, confirmado: true }) });
+    body: JSON.stringify({ marcha: elegida.id, modo, destino, duracion_s: +$("duracion").value, confirmado: true }) });
   const d = await r.json();
   if (!r.ok) $("mensaje").textContent = d.mensaje || d.error;
   else $("comando").textContent = d.comando;

@@ -236,7 +236,8 @@ def main():
     estimaciones = {}
 
     salida = a.salida or HERE / f"robot_{'ppo' if modelo else 'nominal'}_{time.strftime('%Y%m%d_%H%M%S')}.csv"
-    f = salida.open("w", newline="")
+    # 30-nov: línea a línea, para que el panel web (Panel/servidor_panel.py) lea la caminata en vivo.
+    f = salida.open("w", newline="", buffering=1)
     w = csv.writer(f)
     w.writerow(["t", "paso", "fase", *[f"orden_{i}" for i in range(12)], *[f"nominal_{i}" for i in range(12)],
                 *SENSORES, *[f"residual_{j}" for j in JOINTS]])

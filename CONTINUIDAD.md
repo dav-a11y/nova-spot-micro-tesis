@@ -2998,4 +2998,9 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
   `ejecutar_politica_robot.py`.
 - Todavía no abre el puerto del Arduino: la caminata se simula con `generar_marcha`, y el «medido» es la
   orden retrasada con ruido.
-- Siguiente paso (etapa 2): ejecutar ese comando en el robot y hacer que PARAR deje las coxas sostenidas.
+- Etapa 2 (mismo día): **Destino → Robot real** lanza `ejecutar_politica_robot.py` (vigilancia activa) y
+  muestra en vivo su CSV y su salida. PARAR envía SIGINT; el programa sale por su `finally` (X) y el
+  firmware sostiene las coxas. Corregido: con el panel en segundo plano el hijo heredaba SIGINT ignorado
+  (ahora `preexec_fn` lo restaura). Probado con un Uno simulado (pty), **todavía no con el robot**.
+  Único cambio en el ejecutor: el CSV se escribe línea a línea.
+- Siguiente: primera prueba en el robot suspendido, con una marcha probada (paso o gateo) y 10 s.
