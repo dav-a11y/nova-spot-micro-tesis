@@ -41,10 +41,13 @@ def crear_manejador(caminata, catalogo, camaras, secciones):
     indice_codigo = codigo.indice(secciones)
 
     class Manejador(BaseHTTPRequestHandler):
+        """Atiende cada petición del navegador (un hilo por petición: ThreadingHTTPServer)."""
+
         def log_message(self, *a):
-            pass
+            pass                          # sin una línea en la terminal por cada petición
 
         def _enviar(self, cuerpo, tipo, codigo_http=200):
+            """Respuesta completa con su tipo; sin caché para ver siempre lo último."""
             self.send_response(codigo_http)
             self.send_header("Content-Type", tipo)
             self.send_header("Content-Length", str(len(cuerpo)))
@@ -53,13 +56,16 @@ def crear_manejador(caminata, catalogo, camaras, secciones):
             self.wfile.write(cuerpo)
 
         def _json(self, datos, codigo_http=200):
+            """Respuesta JSON (con tildes tal cual, sin escapar)."""
             self._enviar(json.dumps(datos, ensure_ascii=False).encode(), "application/json; charset=utf-8",
                          codigo_http)
 
         def _local(self):
+            """¿La petición viene del propio PC? (abrir el editor solo se permite desde aquí)."""
             return self.client_address[0] in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
 
         def do_GET(self):
+            """Página, datos y flujos: cada ruta GET de la sección «Rutas del servidor web»."""
             ruta = unquote(urlparse(self.path).path)
             if ruta in ("/", "/index.html"):
                 self._enviar((ESTATICO / "index.html").read_bytes(), "text/html; charset=utf-8")
@@ -109,6 +115,7 @@ def crear_manejador(caminata, catalogo, camaras, secciones):
             empezado = []
 
             def escribir(jpeg):
+                # Cada imagen va como una parte del multipart, separada por «--cuadro».
                 if not empezado:
                     self.send_response(200)
                     self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=cuadro")
@@ -123,6 +130,7 @@ def crear_manejador(caminata, catalogo, camaras, secciones):
                 self._enviar(error.encode(), "text/plain; charset=utf-8", 409)
 
         def do_POST(self):
+            """Acciones: caminar, parar y abrir una sección en el editor."""
             largo = int(self.headers.get("Content-Length", 0) or 0)
             try:
                 datos = json.loads(self.rfile.read(largo) or b"{}")
@@ -163,6 +171,7 @@ def crear_manejador(caminata, catalogo, camaras, secciones):
 
 
 def ip_local():
+    """IP de este PC en la red local, para abrir el panel desde el celular (no envía nada)."""
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
             s.connect(("10.255.255.255", 1))

@@ -85,6 +85,24 @@ La página tiene cuatro pestañas: **Caminar**, **Sensores**, **Cámaras** y **C
     (árbol sintáctico idéntico).
   - Del firmware se extraen funciones completas por su nombre, sin tocar el `.ino`.
 
+### Código comentado para la sustentación
+
+La pestaña **Código** sigue el orden en que se explica una caminata:
+1. la marcha;
+2. el entrenamiento PPO: entorno, observación, recompensa término por término, paso de simulación,
+   aleatorización, evaluación y entrenamiento;
+3. del PC al Arduino;
+4. el firmware;
+5. el panel.
+
+Lo que se comentó:
+- **`entrenar_ppo_real.py` y `ejecutar_politica_robot.py`:** solo se añadieron comentarios (árbol
+  sintáctico idéntico al de antes).
+- **Firmware del repositorio (`Arduino/movimiento_suspendido_11_servos/`):** comentarios en las funciones
+  que muestra el panel. Al quitar los comentarios el código es idéntico, así que el programa compilado no
+  cambia. La copia de `~/CODIGO`, fuera del repositorio, no se tocó.
+- **Panel:** cada función de Python y de JavaScript tiene su explicación.
+
 Archivos del panel: `servidor_panel.py` (rutas web), `comun.py` (marchas y orden para el robot),
 `caminata.py` (simulada y en el robot), `sensores.py` (sensores y estimación), `camaras.py`, `codigo.py` y
 `static/index.html`.

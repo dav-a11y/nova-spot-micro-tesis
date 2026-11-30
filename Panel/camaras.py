@@ -18,12 +18,15 @@ EN_VIVO_S = 3.0          # una imagen más nueva que esto = la grabación está 
 
 
 class Camaras:
+    """Lista las cámaras y entrega sus imágenes; recuerda qué cámaras directas se están mostrando."""
+
     def __init__(self, vivo: Path):
-        self.vivo = vivo
+        self.vivo = vivo                  # carpeta vivo/ de grabar_caminata.py
         self.lock = threading.Lock()
-        self.ocupadas = set()
+        self.ocupadas = set()             # cámaras directas abiertas ahora (una sola vez cada una)
 
     def lista(self):
+        """Cámaras de vivo/ con la antigüedad de su última imagen, si se está grabando y las cámaras USB."""
         vivo = []
         for archivo, titulo in CAMARAS_VIVO:
             f = self.vivo / archivo
@@ -48,6 +51,7 @@ class Camaras:
         return salida
 
     def imagen_vivo(self, archivo):
+        """Bytes de la última imagen de una cámara de vivo/ (solo nombres conocidos, nunca rutas libres)."""
         if archivo not in {a for a, _ in CAMARAS_VIVO}:
             return None
         f = self.vivo / archivo

@@ -21,6 +21,7 @@ class Caminata:
     """Lleva la caminata en curso y guarda los cuadros que la página va pidiendo."""
 
     def __init__(self, ciclos, serie):
+        """ciclos: ciclo nominal de cada marcha (comun.trayectoria); serie: puerto del Arduino."""
         self.ciclos, self.serie = ciclos, serie
         self.cal = json.loads(R.CALIBRACION.read_text())
         self.lock = threading.Lock()
@@ -35,6 +36,7 @@ class Caminata:
                        "t": 0.0, "mensaje": "Listo. Elige una marcha.", "registro": None}
 
     def arduino(self):
+        """¿Está conectado el Uno? (existe el dispositivo del puerto serie)."""
         return Path(self.serie).exists()
 
     # ══ SECCIÓN panel-iniciar · Iniciar y parar ══
@@ -62,6 +64,7 @@ class Caminata:
             return True, "ok"
 
     def parar(self):
+        """Pide parar; en el robot envía Ctrl+C al programa (ver _robot: a los 4 s se fuerza el cierre)."""
         if not self.parar_ev.is_set():
             self.t_parar = time.time()
         self.parar_ev.set()
@@ -71,6 +74,7 @@ class Caminata:
             proceso.send_signal(signal.SIGINT)
 
     def _publicar(self, cuadro):
+        """Guarda un cuadro numerado; la página pide los que tengan número mayor al último que recibió."""
         with self.lock:
             self.indice += 1
             self.cuadros.append((self.indice, cuadro))
@@ -163,6 +167,7 @@ class Caminata:
             self.estado.update(activo=False, mensaje=motivo)
 
     def _leer_salida(self, proceso):
+        """Guarda lo que imprime ejecutar_politica_robot.py; los AVISO se muestran como mensaje de estado."""
         for linea in proceso.stdout:
             linea = linea.rstrip()
             if not linea:
@@ -173,6 +178,7 @@ class Caminata:
                     self.estado["mensaje"] = linea
 
     def desde(self, ultimo):
+        """Cuadros posteriores a `ultimo`, el número del más reciente y el estado para la página."""
         with self.lock:
             estado = dict(self.estado, arduino=self.arduino(), serie=self.serie, salida=list(self.salida))
             return [c for j, c in self.cuadros if j > ultimo], self.indice, estado
@@ -189,11 +195,14 @@ def sigint_normal():
 # El CSV se escribe línea a línea; aquí se leen las filas nuevas (la última puede estar a medias) y cada
 # una pasa por el mismo Procesador que la simulación. Las referencias de los sensores salen del .config.json.
 class LectorRegistro:
+    """Lee el CSV de la caminata a medida que se escribe y lo convierte en cuadros."""
+
     def __init__(self, ruta, dt, cal):
         self.ruta, self.dt, self.cal = ruta, dt, cal
         self.f, self.cab, self.proc, self.resto = None, None, None, ""
 
     def nuevos(self):
+        """Cuadros de las filas completas que llegaron desde la última llamada."""
         if self.f is None:
             if not self.ruta.exists():
                 return []

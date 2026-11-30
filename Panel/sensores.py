@@ -80,6 +80,7 @@ class Procesador:
     """
 
     def __init__(self, ref, dt, cal):
+        """ref: lecturas de los sensores con los servos en BASE; dt: periodo de control; cal: sensores_robot.json."""
         self.ref, self.dt, self.cal = ref, dt, cal
         self.rampa = round(1.0 / dt)
         n = max(10, round(VENTANA_S / dt))
@@ -141,6 +142,7 @@ class Procesador:
         return r, float(np.std(m[ok]) / np.std(o[ok]))
 
     def cuadro(self, t, paso, fase, orden, nominal, valores):
+        """Un paso de control: orden S enviada (12 grados de servo), marcha nominal sin PPO y respuesta R."""
         femur, tibia, coxa = self._ordenados(orden)
         tibia_nom = self._ordenados(nominal)[1]
         ordenado = femur + tibia

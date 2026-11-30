@@ -282,6 +282,10 @@ def generar_marcha(control_dt):
 
 
 # ══ FIN DE SECCIÓN ══
+# ══ SECCIÓN ppo-entorno · El entorno de simulación donde aprende la PPO ══
+# La PPO no inventa la marcha: aprende una corrección pequeña (residual) que se suma a la marcha nominal.
+# El robot es el modelo MuJoCo con la geometría medida (nova_sm3_real.xml) y servos con el retardo y la
+# ganancia identificados en el robot real. Un episodio es 1 s de rampa más episode_cycles ciclos de marcha.
 # 3-nov: con --registrar-perdidas, terminos.csv guarda por episodio cada término de la recompensa.
 RUTA_TERMINOS = None
 TERMINOS = ("vivo", "avance", "actitud", "altura", "base", "correccion", "lateral", "giro", "suavidad", "coxas",
@@ -294,12 +298,14 @@ class NovaRealEnv(NovaMujocoResidualEnv):
         super().__init__(MODEL, gait="crawl", episode_cycles=episode_cycles,
                          control_dt=control_dt, seed=seed,
                          domain_randomization=domain_randomization)
+        # Ciclo nominal de la marcha elegida (una fila de 12 ángulos por paso) y largo del episodio en pasos.
         self.nominal = generar_marcha(self.control_dt)
         self.samples = len(self.nominal)
         self.steps_per_sample = 1
         self.cycle_steps = self.samples
         self.max_steps = self.ramp_steps + self.episode_cycles * self.cycle_steps
         self.sensor_noise = np.deg2rad(sensor_noise_deg)
+        # Modelo del servo real (actuadores_*.json): retardo en pasos de control y ganancia de cada articulación.
         self.retardo_pasos = max(0, round(actuador["retardo_s"] / self.control_dt))
         g = actuador["ganancia"]
         self.ganancia = np.full(12, g)
@@ -308,6 +314,7 @@ class NovaRealEnv(NovaMujocoResidualEnv):
             # pero el sensor es bueno (tibia 4 casi no se mueve en la caminata).
             if datos["fiable"] or nombre == "rear_left_tibia_joint":
                 self.ganancia[JOINTS.index(nombre)] = datos["ganancia"]
+        # mascara: 1 en las articulaciones que la PPO puede corregir; 0 en las coxas y la tibia 1 (sin servo útil).
         self.mascara = np.array([0.0 if j in SIN_RESIDUAL else 1.0 for j in JOINTS])
         self.zona_muerta = np.deg2rad(float(actuador.get("zona_muerta_grados", 0.0)))
         if actuador.get("retardo_pasos_rango"):
@@ -319,19 +326,32 @@ class NovaRealEnv(NovaMujocoResidualEnv):
             act = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_ACTUATOR, "front_right_tibia_act")
             self.model.actuator_gainprm[act, 0] = 0.0
             self.model.actuator_biasprm[act, 1] = 0.0
+        # Tamaño de la observación: ángulos con sensor + seno y coseno de la fase + las 12 correcciones anteriores.
         obs_dim = len(SENSADAS) + 2 + 12
         self.observation_space = spaces.Box(-np.inf, np.inf, (obs_dim,), np.float32)
         self.cola = deque()
 
+    # ══ SECCIÓN ppo-observacion · Lo que ve la política ══
+    # Solo lo que el Uno puede medir en el robot, para que la misma red funcione en la simulación y en el robot:
+    # los ángulos de las articulaciones con sensor (con ruido de 1° y, con --aleatorizar, un desfase), la fase como
+    # seno y coseno, y la corrección del paso anterior.
     def _observation(self):
+        # Ángulos simulados de las articulaciones con sensor, con ruido (y desfase con --aleatorizar).
         q = self.data.qpos[self.qpos_ids][self.idx_sensadas]
         q = q + self.rng.normal(0.0, self.sensor_noise, size=q.shape)
         q = q + getattr(self, "sesgo_sensor", 0.0)
+        # Fase del ciclo (0 a 1); como seno y coseno no salta al pasar de 1 a 0.
         fase = (max(0, self.step_count - self.ramp_steps) % self.cycle_steps) / self.cycle_steps
+        # Observación = [ángulos − postura de pie, sin(fase), cos(fase), corrección anterior / 0,08].
         return np.asarray(np.r_[q - np.asarray(STAND * 4)[self.idx_sensadas],
                                 np.sin(2 * np.pi * fase), np.cos(2 * np.pi * fase),
                                 self.previous_residual / 0.08], dtype=np.float32)
 
+    # ══ SECCIÓN ppo-recompensa · La recompensa: qué premia y qué castiga ══
+    # La PPO aprende a maximizar la suma de esta recompensa por paso. Premia avanzar sin caer; castiga inclinar el
+    # cuerpo, cambiar su altura, alejarse de la marcha nominal y hacer correcciones grandes. Los pesos de avance,
+    # actitud, lateral y giro se eligen en cada campaña (--w-…) y quedan en el metadata.json de la política.
+    # Inclinación (roll, pitch en rad) y altura (m) del cuerpo simulado; el robot real no las mide sin IMU.
     def _cuerpo(self):
         roll, pitch = _quat_roll_pitch(self.data.xquat[self.base_body])
         return roll, pitch, float(self.data.xpos[self.base_body, 2])
@@ -341,6 +361,14 @@ class NovaRealEnv(NovaMujocoResidualEnv):
         dx = float(self.data.xpos[self.base_body, 0] - before_x)
         q_err = (self.data.qpos[self.qpos_ids] - self.current_nominal) * self.mascara
         w = getattr(self, "pesos", {})
+        # Recompensa por paso (valores por defecto):
+        #   +1                         por seguir en pie («vivo»)
+        #   +18 · dx                   avance hacia adelante en este paso (m)
+        #   −8 · (roll² + pitch²)      inclinación del cuerpo (rad²)
+        #   −25 · (h − 0,235)²         altura del cuerpo distinta de la de pie, 0,235 m
+        #   −0,25 · |q − q_nominal|²   alejarse de la marcha nominal (rad²)
+        #   −0,04 · |residual|²        corrección grande (rad²)
+        # Con --w-lateral y --w-giro también se castigan la deriva lateral (m²) y el giro del rumbo (rad²).
         rec = (1.0 + w.get("avance", 18.0) * dx - w.get("actitud", 8.0) * (roll ** 2 + pitch ** 2)
                - 25.0 * (h - 0.235) ** 2 - 0.25 * q_err @ q_err - 0.04 * residual @ residual)
         if w.get("lateral") or w.get("giro"):
@@ -360,6 +388,10 @@ class NovaRealEnv(NovaMujocoResidualEnv):
                 self._t["giro"] = -w.get("giro", 0.0) * yaw ** 2
         return float(rec)
 
+    # ══ SECCIÓN ppo-reinicio · Inicio de cada episodio y aleatorización ══
+    # Con --aleatorizar, cada episodio cambia un poco el retardo (rango medido en el robot), la ganancia de cada
+    # servo (±5 %) y el desfase de los sensores (±1°). Así la política no depende de un robot exacto y aguanta
+    # las diferencias entre la simulación y el robot real.
     def reset(self, *, seed=None, options=None):
         obs, info = super().reset(seed=seed, options=options)
         if ALEATORIZAR:
@@ -377,6 +409,8 @@ class NovaRealEnv(NovaMujocoResidualEnv):
         self.yaw_ciclo = None
         return self._observation(), info
 
+    # ══ SECCIÓN ppo-terminos · Registro de cada término de la recompensa ══
+    # Solo para las gráficas de la tesis (--registrar-perdidas): no cambia la recompensa.
     def _registrar_terminos(self, reward, terminated, truncated):
         """3-nov: suma por episodio cada premio y castigo y escribe una fila en terminos.csv."""
         if not hasattr(self, "_acum"):
@@ -397,12 +431,17 @@ class NovaRealEnv(NovaMujocoResidualEnv):
             self._acum = dict.fromkeys(TERMINOS, 0.0)
             self._pasos_ep, self._total_ep = 0, 0.0
 
+    # ══ SECCIÓN ppo-paso · Un paso de simulación (lo mismo que hará el robot) ══
+    # Acción de la red → corrección limitada → orden = marcha nominal + corrección → límite de 3° por paso
+    # del firmware → modelo del servo (ganancia, zona muerta, retardo) → física de MuJoCo → recompensa → ¿cayó?
     def step(self, action):
+        # 1) Acción de la red (−1 a 1) → corrección de hasta ±0,08 rad (4,6°), con cambios de 0,02 rad por paso.
         action = np.asarray(action, dtype=float) * self.mascara
         target = np.clip(action, -1.0, 1.0) * 0.08
         delta = np.clip(target - self.previous_residual, -0.02, 0.02)
         residual = (self.previous_residual + delta) * self.mascara
         self.previous_residual = residual
+        # 2) Marcha nominal de este instante: rampa de 1 s desde la postura inicial y luego el ciclo.
         ramp = self.step_count < self.ramp_steps
         if ramp:
             f = (self.step_count + 1) / self.ramp_steps
@@ -410,6 +449,7 @@ class NovaRealEnv(NovaMujocoResidualEnv):
         else:
             nominal = self.nominal[(self.step_count - self.ramp_steps) % self.cycle_steps]
         self.current_nominal = nominal
+        # 3) Orden = marcha nominal + corrección (lo mismo que ejecutar_politica_robot.py envía al Uno).
         orden = nominal + residual
         # 19-oct: el firmware limita el cambio de cada orden a 3° por línea.
         previa = getattr(self, "orden_previa", None)
@@ -417,6 +457,7 @@ class NovaRealEnv(NovaMujocoResidualEnv):
             orden = np.clip(orden, previa - LIMITE_CAMBIO_RAD, previa + LIMITE_CAMBIO_RAD)
         self.orden_previa = orden.copy()
         stand = np.tile(STAND, 4)
+        # 4) Modelo del servo real: se mueve ganancia × lo pedido, con zona muerta y con retardo (cola de órdenes).
         efectivo = stand + self.ganancia * (orden - stand)
         if self.zona_muerta > 0:
             # Zona muerta del servo: no se mueve si el cambio pedido es menor.
@@ -426,11 +467,13 @@ class NovaRealEnv(NovaMujocoResidualEnv):
             self.ultimo_efectivo = efectivo.copy()
         self.cola.append(efectivo)
         aplicado = self.cola.popleft() if len(self.cola) > self.retardo_pasos else efectivo
+        # 5) Se aplica la orden y MuJoCo integra la física durante el periodo de control (sim_substeps pasos).
         before_x = float(self.data.xpos[self.base_body, 0])
         self.data.ctrl[:] = np.clip(aplicado, self.model.actuator_ctrlrange[:, 0],
                                     self.model.actuator_ctrlrange[:, 1])
         for _ in range(self.sim_substeps):
             mujoco.mj_step(self.model, self.data)
+        # 6) Recompensa base (ver _reward) más los términos opcionales de suavidad, coxas y giro por ciclo.
         reward = self._reward(residual, before_x)
         # 20-oct (v11): en el robot la PPO del paso daba correcciones bruscas que los servos no
         # siguen y sacudía el cuerpo (coxas desviadas). Se penalizan el cambio del residual
@@ -461,6 +504,7 @@ class NovaRealEnv(NovaMujocoResidualEnv):
         self.step_count += 1
         roll, pitch, h = self._cuerpo()
         obs = self._observation()
+        # 7) Caída: altura fuera de 0,12-0,40 m o roll o pitch mayor que 0,6 rad (34°). Termina el episodio.
         terminated = bool(not np.isfinite(obs).all() or h < 0.12 or h > 0.40
                           or abs(roll) > 0.60 or abs(pitch) > 0.60)
         truncated = self.step_count >= self.max_steps
@@ -473,6 +517,9 @@ class NovaRealEnv(NovaMujocoResidualEnv):
             "residual_norm": float(np.linalg.norm(residual)), "ramp_active": ramp}
 
 
+# ══ SECCIÓN ppo-evaluacion · Evaluación: marcha nominal frente a nominal + PPO ══
+# Con semillas que no se usaron para entrenar, se camina sin corrección (acción 0) y con la PPO, y se mide el
+# retorno, el avance, la deriva lateral, la inclinación máxima y si cayó.
 def evaluar(model, actuador, semillas, deterministic=True, control_dt=0.02):
     filas = []
     for cond in ("nominal", "ppo"):
@@ -498,6 +545,9 @@ def evaluar(model, actuador, semillas, deterministic=True, control_dt=0.02):
     return filas
 
 
+# ══ SECCIÓN ppo-entrenamiento · Entrenamiento con PPO (Stable-Baselines3) ══
+# Lee la marcha y los pesos de la recompensa, crea el entorno, entrena la red y guarda policy.zip, copias
+# intermedias, evaluacion.csv y metadata.json (con la marcha y el periodo con que se entrenó: el robot los usa).
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--seed", type=int, default=11)
@@ -566,6 +616,7 @@ def main():
         model.set_random_seed(a.seed)
         model.seed = a.seed
     else:
+        # Red MLP por defecto de Stable-Baselines3 (actor y crítico de 2 capas de 64); 1024 pasos por actualización.
         model = PPO("MlpPolicy", env, seed=a.seed, verbose=0, n_steps=a.n_steps, batch_size=256,
                     learning_rate=a.lr, target_kl=a.target_kl)
     if a.registrar_perdidas:
@@ -574,14 +625,17 @@ def main():
         model.set_logger(configure(str(out), ["csv"]))
     from stable_baselines3.common.callbacks import CallbackList, CheckpointCallback
     copias = CheckpointCallback(save_freq=a.guardar_cada, save_path=str(out / "intermedias"), name_prefix="policy")
+    # Entrenamiento: cada guardar_cada pasos se guarda una copia intermedia en intermedias/.
     model.learn(total_timesteps=a.timesteps, reset_num_timesteps=not a.continuar,
                 callback=CallbackList([MetricsCallback(out / "training_trace.csv"), copias]))
     model.save(out / "policy.zip")
     RUTA_TERMINOS = None  # 3-nov: los episodios de evaluación no son entrenamiento
+    # Evaluación en semillas no usadas para entrenar.
     filas = evaluar(model, actuador, a.eval_seeds, control_dt=a.dt)
     with (out / "evaluacion.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(filas[0]))
         w.writeheader(); w.writerows(filas)
+    # metadata.json: todo lo necesario para ejecutar esta política en el robot (marcha, periodo, observación).
     (out / "metadata.json").write_text(json.dumps(dict(
         seed=a.seed, timesteps=int(model.num_timesteps),
         continuado_desde=str(a.continuar) if a.continuar else None, ciclos_episodio=a.ciclos_episodio,
@@ -601,5 +655,6 @@ def main():
               "caidas", sum(f["caida"] for f in sub))
 
 
+# ══ FIN DE SECCIÓN ══
 if __name__ == "__main__":
     main()

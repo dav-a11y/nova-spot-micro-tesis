@@ -139,6 +139,7 @@ def abrir(puerto):
     return fd
 
 
+# Lector: junta los bytes que llegan del Uno y entrega líneas completas (o None si no llega nada a tiempo).
 class Lector:
     def __init__(self, fd):
         self.fd, self.buf = fd, b""
@@ -300,6 +301,8 @@ def main():
                 i = (k - rampa) % len(nominal)
                 q_nom, fase = nominal[i], i / len(nominal)
             residual = np.zeros(12)
+            # Corrección PPO: la red recibe [ángulos medidos, sin y cos de la fase, corrección anterior] y devuelve la
+            # acción; como en la simulación, se limita a ±0,08 rad y a 0,02 rad de cambio por paso.
             if modelo is not None and k >= rampa:
                 obs = np.r_[obs_q, np.sin(2 * np.pi * fase), np.cos(2 * np.pi * fase),
                             residual_prev / 0.08].astype(np.float32)
@@ -310,6 +313,7 @@ def main():
             if a.duracion_s and k >= rampa and (k - rampa) % len(nominal) == 0 and k > rampa \
                     and time.time() - t0 >= a.duracion_s:
                 break                         # ciclo completo y tiempo cumplido
+            # Orden final en grados de servo; se envía S,... y se espera la respuesta R del Uno (máximo 0,3 s).
             grados = a_grados_servo(q_nom + residual)
             grados_nom = a_grados_servo(q_nom)
             os.write(fd, ("S," + ",".join(map(str, grados)) + "\n").encode())

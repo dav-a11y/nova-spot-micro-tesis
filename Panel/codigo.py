@@ -14,6 +14,7 @@ import subprocess
 from comun import EXP, HERE, RAIZ
 
 FIRMWARE = RAIZ / "Arduino/movimiento_suspendido_11_servos/movimiento_suspendido_11_servos.ino"
+# Archivos con secciones; las del panel se listan en este orden.
 PYTHON = [EXP / "entrenar_ppo_real.py", EXP / "ejecutar_politica_robot.py",
           HERE / "comun.py", HERE / "caminata.py", HERE / "sensores.py", HERE / "camaras.py", HERE / "codigo.py",
           HERE / "servidor_panel.py"]
@@ -37,8 +38,13 @@ FUNCIONES_FIRMWARE = [
 # Qué secciones se muestran para cada marcha, además de las comunes.
 SECCION_MARCHA = {"gateo": "marcha-gateo", "paso": "marcha-paso", "trote": "marcha-trote",
                   "carrera": "marcha-ciclica", "galope": "marcha-ciclica", "pace": "marcha-pace"}
+# Orden pensado para explicar una caminata de principio a fin: la marcha, cómo aprendió la PPO, cómo el PC
+# habla con el Arduino, qué hace el firmware y cómo lo muestra el panel.
 GRUPOS = [
     ("La marcha", ["ajustes-marcha", "selector-marcha"]),
+    ("Entrenamiento PPO (simulación)",
+     ["ppo-entorno", "ppo-observacion", "ppo-recompensa", "ppo-paso", "ppo-reinicio", "ppo-evaluacion",
+      "ppo-entrenamiento", "ppo-terminos"]),
     ("Del PC al Arduino (ejecutar_politica_robot.py)",
      ["mapa-robot", "modelo-a-servo", "argumentos", "puerto-serie", "arranque", "bucle", "sensor-a-angulo",
       "vigilancia", "registro", "fin"]),
@@ -107,6 +113,7 @@ def _funcion_firmware(nombre):
 
 
 def cargar():
+    """Todas las secciones: las de los archivos de Python y las funciones del firmware."""
     secciones = {}
     for ruta in PYTHON:
         if ruta.exists():
@@ -123,6 +130,7 @@ def cargar():
 def indice(secciones):
     """Lista para la página: grupos con sus secciones (sin el código, que se pide aparte)."""
     def meta(s):
+        # Datos de una sección para la lista (el código se pide aparte, al abrirla).
         return {"id": s["id"], "titulo": s["titulo"], "explicacion": s["explicacion"],
                 "archivo": str(s["archivo"].relative_to(RAIZ)), "linea": s["tramos"][0]["linea"]}
     grupos = [{"grupo": "marcha", "titulo": "Esta marcha",

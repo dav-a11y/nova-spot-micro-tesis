@@ -3010,4 +3010,12 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
   - **Código:** secciones `# ══ SECCIÓN … ══` (solo comentarios en `entrenar_ppo_real.py` y
     `ejecutar_politica_robot.py`) y funciones del firmware; se pueden abrir en VS Code.
   - El servidor quedó dividido en módulos (`Panel/*.py`).
+- Código comentado para la sustentación (mismo día):
+  - Secciones nuevas `ppo-*` en `entrenar_ppo_real.py`: entorno, observación, recompensa término por
+    término, paso de simulación, aleatorización, evaluación y entrenamiento.
+  - Comentarios en el bucle de `ejecutar_politica_robot.py`. En los dos archivos, el árbol sintáctico es
+    idéntico al de antes.
+  - Firmware del repositorio comentado en las 5 funciones que muestra el panel (sin comentarios es
+    idéntico; `~/CODIGO` no se tocó).
+  - Explicación en cada función del panel. La pestaña Código tiene el grupo «Entrenamiento PPO».
 - Siguiente: primera prueba en el robot suspendido, con una marcha probada (paso o gateo) y 10 s.

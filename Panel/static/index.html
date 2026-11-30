@@ -304,6 +304,7 @@ const PATAS = [  // mismo orden que el servidor: FL, FR, RL, RR
 const CAMPOS_R = ["C5", "C6", "C9", "C1", "C3", "C2", "C10", "C11", "ENC_T2", "C0", "C8", "ENC_T1", "ENC_F1", "ENC_F4",
   "IMU_H", "IMU_R", "IMU_P", "IMU_AX", "IMU_AY", "IMU_AZ", "IMU_CAL"];
 const $ = (id) => document.getElementById(id);
+// Utilidades: color de una variable CSS, guardar/leer preferencias del navegador y escapar texto para HTML.
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const leer = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -353,6 +354,7 @@ async function cargar() {
   requestAnimationFrame(animarTarjetas);
 }
 
+// Marca la marcha elegida (no durante una caminata), la recuerda y actualiza la orden para el robot.
 function elegir(id) {
   if (activo) return;
   elegida = marchas.find((m) => m.id === id);
@@ -362,12 +364,14 @@ function elegir(id) {
   if (vistaActual === "codigo") pintarListaCodigo();
 }
 
+// Orden de ejecutar_politica_robot.py para la marcha, el modo y la duración elegidos.
 function actualizarComando() {
   if (!elegida) return;
   $("comando").textContent = (modo === "ppo" ? elegida.comando_ppo : elegida.comando_nominal)
     .replace("--duracion-s 20", `--duracion-s ${$("duracion").value}`);
 }
 
+// Diagrama de apoyos de una tarjeta: una fila por pata, amarillo mientras está en el aire, y un cursor en la fase.
 function dibujarPatron(m, fase) {
   const c = m.canvas, dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
   if (!W) return;
@@ -386,6 +390,7 @@ function dibujarPatron(m, fase) {
 }
 
 const t0 = performance.now();
+// Cada cuadro de pantalla: mueve el cursor de las tarjetas y, sin caminata, la vista previa del robot.
 function animarTarjetas(ahora) {
   if (vistaActual === "caminar") for (const m of marchas) {
     // A la mitad de la velocidad real, para que se aprecie el orden de las patas.
@@ -405,6 +410,7 @@ function animarTarjetas(ahora) {
 // =====================================================================
 const svg = $("robot"), NS = "http://www.w3.org/2000/svg";
 const ANCLAS = [[110, 70], [190, 70], [110, 190], [190, 190]];   // hombros FL, FR, RL, RR
+// Crea un elemento SVG con sus atributos.
 function el(tag, at, padre) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (padre) padre.append(e); return e; }
 el("rect", { x: 100, y: 50, width: 100, height: 160, rx: 22, fill: "#23272f", stroke: "#3a404c", "stroke-width": 2 }, svg);
 el("path", { d: "M135 62 L150 44 L165 62", fill: "none", stroke: css("--amarillo"), "stroke-width": 3, "stroke-linecap": "round" }, svg);
@@ -418,6 +424,7 @@ const patas = PATAS.map((p, k) => {
   et.textContent = `${p.num} · ${p.cod}`;
   return { ax, ay, linea, halo, pie, et, lado: k % 2 === 0 ? -1 : 1 };
 });
+// Mueve cada pata según el fémur (adelante/atrás) y la coxa (afuera); la pata en el aire se ilumina.
 function dibujarRobot(c, previa) {
   $("vista").textContent = previa ? "Vista previa de la marcha" : "En vivo";
   patas.forEach((p, k) => {
@@ -439,6 +446,7 @@ PATAS.forEach((p, k) => ARTIC.push({ et: `Fémur ${p.num} (${p.nombre})`, campo:
 PATAS.forEach((p, k) => ARTIC.push({ et: `Tibia ${p.num} (${p.nombre})`, campo: "tibia", k }));
 ARTIC.forEach((a, i) => $("articulacion").append(new Option(a.et, i)));
 const VENTANA = 6;
+// Últimos 6 s de la articulación elegida: ordenado (amarillo), medido (cian) y estimado (violeta); error medio.
 function dibujarGrafica() {
   if (vistaActual !== "caminar") return;
   const c = $("grafica"), dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
@@ -479,6 +487,7 @@ addEventListener("resize", dibujarGrafica);
 // =====================================================================
 // 6. Sensores y comunicación con el Arduino
 // =====================================================================
+// Diagrama fijo de la cadena de comunicación (cajas y flechas en SVG), dibujado una sola vez.
 (function diagrama() {
   const d = $("diagrama");
   const caja = (x, y, w, h, t1, t2, color) => {
@@ -510,6 +519,7 @@ addEventListener("resize", dibujarGrafica);
 })();
 
 let tCuadros = [];
+// Pinta las líneas S y R del último paso (campos que faltan en violeta) y la tabla de sensores.
 function pintarSensores(q) {
   $("linea-s").textContent = q.s_linea;
   $("linea-r").textContent = q.r_linea;
@@ -528,6 +538,7 @@ function pintarSensores(q) {
       <td><span class="chip ${clase}">${esc(txt)}</span></td></tr>`;
   }).join("");
 }
+// Líneas por segundo y nota de qué se está viendo: robot, simulación o la última caminata.
 function notaComunicacion(e) {
   const hz = tCuadros.length > 5 ? (tCuadros.length - 1) / ((tCuadros[tCuadros.length - 1] - tCuadros[0]) || 1) : 0;
   $("frecuencia").textContent = activo && hz ? `· ${hz.toFixed(0)} líneas por segundo` : "";
@@ -550,8 +561,10 @@ document.querySelectorAll("#fuente-cam button").forEach((b) => {
   b.onclick = () => { fuenteCam = b.dataset.fuente; guardar("fuenteCam", fuenteCam);
     document.querySelectorAll("#fuente-cam button").forEach((x) => x.setAttribute("aria-pressed", x === b)); pintarCamaras(true); };
 });
+// Antigüedad legible de la última imagen de una cámara.
 const hace = (s) => s < 120 ? `${Math.round(s)} s` : s < 7200 ? `${Math.round(s / 60)} min` : s < 172800 ? `${Math.round(s / 3600)} h` : `${Math.round(s / 86400)} días`;
 const edadTxt = (s) => s == null ? "sin imagen todavía" : s < 3 ? "EN VIVO" : `sin caminata (hace ${hace(s)})`;
+// Pestaña Cámaras: mosaico de vivo/ (se refresca cada 0,5 s) o lista de cámaras USB directas.
 async function pintarCamaras(rehacer) {
   const gen = ++genCam; clearTimeout(temporizadorCam);
   const datos = await (await fetch("/api/camaras")).json();
@@ -591,6 +604,7 @@ async function pintarCamaras(rehacer) {
   clearTimeout(temporizadorCam);
   if (vistaActual === "camaras" && fuenteCam === "vivo") temporizadorCam = setTimeout(() => pintarCamaras(false), 500);
 }
+// Abre o cierra una cámara directa; si el servidor la rechaza, muestra el motivo.
 function verDirecta(d) {
   const marco = d.querySelector(".marco"), boton = d.querySelector(".ver"), id = d.dataset.cam.split(":")[1];
   if (boton.textContent === "Detener") { marco.innerHTML = "Detenida"; boton.textContent = "Ver"; return; }
@@ -602,11 +616,13 @@ function verDirecta(d) {
   };
   img.src = `/api/camara/directa/${id}?t=${Date.now()}`;
 }
+// Cierra las cámaras directas de la pestaña Cámaras (libera la cámara).
 function detenerDirectas() {
   document.querySelectorAll('#mosaico .cam[data-cam^="directa"]').forEach((d) => {
     d.querySelector(".marco").innerHTML = "Detenida"; d.querySelector(".ver").textContent = "Ver";
   });
 }
+// Fija (o quita) la cámara que se muestra en la pestaña Caminar.
 function elegirCam(id) {
   if (id.startsWith("directa")) detenerDirectas();     // la misma cámara no se puede abrir dos veces
   camElegida = camElegida === id ? "" : id; guardar("camElegida", camElegida);
@@ -614,6 +630,7 @@ function elegirCam(id) {
   pintarCamMini(true);
 }
 let temporizadorMini = null;
+// Cámara pequeña de la pestaña Caminar.
 async function pintarCamMini(rehacer) {
   const marco = $("cam-mini"); clearTimeout(temporizadorMini);
   const gen = ++genMini;
@@ -640,6 +657,7 @@ async function pintarCamMini(rehacer) {
 // 8. Código por secciones
 // =====================================================================
 let codigo = null, seccionActual = leer("seccion") || "";
+// Lista de secciones: primero la de la marcha elegida, luego las demás por grupo.
 async function pintarListaCodigo() {
   if (!codigo) codigo = await (await fetch("/api/codigo")).json();
   const lista = $("lista-codigo");
@@ -655,6 +673,7 @@ async function pintarListaCodigo() {
   if (!seccionActual || !lista.querySelector(`[data-id="${seccionActual}"]`)) verSeccion(marchaId);
   else if (!$("visor").dataset.id) verSeccion(seccionActual);
 }
+// Muestra una sección: título, explicación, archivo y línea, y su código con números de línea.
 async function verSeccion(id) {
   if (!id) return;
   seccionActual = id; guardar("seccion", id);
@@ -682,6 +701,7 @@ const PALABRAS = {
   py: "def class return if elif else for while in not and or import from as with try except finally raise break continue pass None True False lambda global yield is del assert",
   cpp: "void int byte bool long unsigned const char for while if else return true false static float double break continue sizeof struct",
 };
+// Colorea el código con una sola expresión regular y antepone el número de línea.
 function resaltar(texto, lenguaje, linea0) {
   const pal = new Set(PALABRAS[lenguaje].split(" "));
   const com = lenguaje === "py" ? "#.*" : "\\/\\/.*";
@@ -731,6 +751,7 @@ function aplicarEstado(e) {
   notaComunicacion(e);
 }
 let ultimaTabla = 0;
+// Flujo en vivo del servidor (server-sent events): cuadros nuevos cada 50 ms y estado de la caminata.
 function conectar() {
   const es = new EventSource("/api/eventos");
   es.onmessage = (ev) => {
@@ -757,6 +778,7 @@ document.querySelectorAll("#modo button").forEach((b) => b.onclick = () => {
   document.querySelectorAll("#modo button").forEach((x) => x.setAttribute("aria-pressed", x === b));
   actualizarComando();
 });
+// Simulado o robot real: cambia el botón de caminar (rojo si mueve el robot).
 function elegirDestino(d) {
   destino = d;
   document.querySelectorAll("#destino button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.destino === d));
