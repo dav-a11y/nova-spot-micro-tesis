@@ -69,7 +69,8 @@ def figura_curvas():
         eje.set_xlabel("Pasos de entrenamiento (millones)")
         eje.grid(True, color=REJILLA, lw=0.6); eje.set_axisbelow(True)
         eje.legend(title="Semilla", fontsize=7, title_fontsize=7, frameon=False, loc="lower right")
-    ejes[0].set_ylabel("Recompensa media por episodio")
+    for eje in ejes:
+        eje.set_ylabel("Recompensa media por episodio")
     fig.tight_layout()
     fig.savefig(SALIDA / "ppo_curvas_semillas.png", dpi=200)
     plt.close(fig)

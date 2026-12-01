@@ -1,0 +1,31 @@
+\chapter{Proyección futura de la plataforma}
+\label{cap:trabajo-futuro}
+
+La tesis deja una plataforma de simulación, un generador de marchas, una arquitectura ROS~2 y un
+robot instrumentado sobre los que se pueden construir desarrollos posteriores. La
+Tabla~\ref{tab:trabajo-futuro} resume las líneas propuestas, ordenadas de la más inmediata a la
+más lejana.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Líneas de trabajo futuro.]{Líneas de trabajo futuro. Fuente: elaboración propia a partir de las conclusiones.}
+\label{tab:trabajo-futuro}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.3\textwidth}}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Línea & \bfseries Qué hacer & \bfseries Para qué \\
+\midrule
+Protección y alimentación & Incorporar supervisión eléctrica y caracterizar el consumo de los servos con distintas marchas. & Ampliar las condiciones de operación y estimar los requerimientos de potencia. \\
+Instrumentación & Un sensor por articulación, con soportes rígidos y conectores con traba; IMU para la orientación del cuerpo y sensores de contacto en los pies. & Medir la orientación y el apoyo y completar la realimentación. \\
+Nuevos escenarios de locomoción & Explorar las marchas sobre distintas superficies y configuraciones de carga, con medición de orientación y contacto. & Caracterizar el desempeño dinámico bajo condiciones de operación adicionales. \\
+Computador embebido & Migrar el bucle de control a un computador a bordo con entradas analógicas y una fuente adecuada. & Que el robot funcione sin el PC externo. \\
+Aprendizaje & Ampliar las campañas con más repeticiones y observaciones de orientación y contacto; actualizar el modelo del actuador con nuevos registros. & Estudiar la adaptación de las políticas a condiciones variadas. \\
+Energía y autonomía & Batería, gestión de potencia y consumo por marcha. & Convertir el montaje de laboratorio en un robot móvil autónomo. \\
+Control y navegación & Transiciones entre marchas, giros, cambio de velocidad y, más adelante, percepción del entorno y planificación de rutas. & Ampliar el uso del robot como banco de investigación. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cualquier extensión debería conservar los límites articulares, la velocidad acotada, la
+supervisión independiente y los criterios de parada, para que más movilidad no comprometa la
+seguridad de la plataforma.

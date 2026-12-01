@@ -27,6 +27,9 @@ sys.path.insert(0, str(HERE))
 import entrenar_ppo_real as E  # noqa: E402
 from entrenar_ppo_real import STAND, JOINTS  # noqa: E402
 
+# ══ SECCIÓN mapa-robot · Mapa del robot: canales, signos, sensores y calibración ══
+# Cada servo tiene un índice del firmware (0-3 coxas, 4-7 fémures, 8-11 tibias), un ángulo base (BASE) y un
+# signo; SENSORES es el orden de los campos de la respuesta R del Uno.
 # Índices del firmware: 0-3 coxas (patas 1..4), 4-7 fémures, 8-11 tibias.
 # Patas: 1=FR, 2=FL, 3=RR, 4=RL. Base y signos de la caminata `b` del firmware.
 BASE = [159, 42, 64, 82, 110, 100, 100, 100, 100, 166, 100, 144]  # 19-oct: equilibrio nuevo de coxas; 28-oct: coxa 2 48 -> 42
@@ -57,6 +60,9 @@ NUM_PATA = {v: k for k, v in PATA.items()}
 DT = 0.02  # se reemplaza por control_dt del metadata.json de la política
 
 
+# ══ SECCIÓN modelo-a-servo · Del ángulo del modelo a grados de servo ══
+# La marcha y la política trabajan en radianes del modelo (MuJoCo); el Uno recibe grados de servo.
+# a_grados_servo aplica base, signo y calibración de cada articulación y recorta a los topes del firmware.
 # 21-oct: topes del firmware (movimiento_suspendido_11_servos.ino, TOPE_MIN/TOPE_MAX por canal PCA),
 # en el orden de índices del firmware (0-3 coxas, 4-7 fémures, 8-11 tibias: CH8, CH9, CH10, CH14).
 # El firmware recorta igual; aquí se recorta para que el registro refleje la orden que se aplica.
@@ -84,6 +90,9 @@ def a_grados_servo(q):
     return [int(min(max(v, lo), hi)) for v, lo, hi in zip(out, TOPE_MIN, TOPE_MAX)]
 
 
+# ══ SECCIÓN sensor-a-angulo · De la lectura del sensor al ángulo de la articulación ══
+# Potenciómetros (cuentas del ADC) y encoders AS5600 (0-4095) se pasan a grados con k de sensores_robot.json,
+# respecto a la referencia tomada con los servos en BASE. Si falla el sensor principal se usa el de respaldo.
 def delta_modelo(nombre, valores, ref, cal):
     """Cambio del ángulo del modelo (grados) de una articulación según su sensor.
 
@@ -116,6 +125,8 @@ def lectura_valida(campo, v):
     return v >= 0 if campo.startswith("ENC") else 30 <= v <= 950
 
 
+# ══ SECCIÓN puerto-serie · Puerto serie con el Arduino ══
+# USB a 115200 baudios. Abrir el puerto reinicia el Uno. Lector junta los bytes hasta formar líneas.
 def abrir(puerto):
     fd = os.open(puerto, os.O_RDWR | os.O_NOCTTY)
     a = termios.tcgetattr(fd)
@@ -128,6 +139,7 @@ def abrir(puerto):
     return fd
 
 
+# Lector: junta los bytes que llegan del Uno y entrega líneas completas (o None si no llega nada a tiempo).
 class Lector:
     def __init__(self, fd):
         self.fd, self.buf = fd, b""
@@ -142,6 +154,9 @@ class Lector:
         return None
 
 
+# ══ SECCIÓN argumentos · Argumentos y política PPO ══
+# Lee la marcha y la política. Con --politica, los parámetros de la marcha salen de su metadata.json, que
+# guarda con qué marcha se entrenó.
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--puerto", default="/dev/ttyACM0")
@@ -205,6 +220,9 @@ def main():
     import json
     cal = json.loads(CALIBRACION.read_text())
 
+    # ══ SECCIÓN arranque · Arranque: modo streaming y referencias de los sensores ══
+    # '@' (o '+' si las coxas se mueven) pone al Uno en modo streaming: lleva los 12 servos a BASE uno por uno y
+    # responde STREAM_LISTO. La primera lectura en BASE es la referencia de cada sensor.
     fd = abrir(a.puerto)
     lec = Lector(fd)
     time.sleep(2.0)                      # reinicio del Uno al abrir el puerto
@@ -235,8 +253,12 @@ def main():
     historial_ordenes = []
     estimaciones = {}
 
+    # ══ SECCIÓN registro · Registro de la caminata ══
+    # CSV con una fila por paso (órdenes, marcha nominal, sensores, corrección PPO), .inicio.txt con la hora real
+    # (para sincronizar con las cámaras) y .config.json con todo lo necesario para repetirla.
     salida = a.salida or HERE / f"robot_{'ppo' if modelo else 'nominal'}_{time.strftime('%Y%m%d_%H%M%S')}.csv"
-    f = salida.open("w", newline="")
+    # 30-nov: línea a línea, para que el panel web (Panel/servidor_panel.py) lea la caminata en vivo.
+    f = salida.open("w", newline="", buffering=1)
     w = csv.writer(f)
     w.writerow(["t", "paso", "fase", *[f"orden_{i}" for i in range(12)], *[f"nominal_{i}" for i in range(12)],
                 *SENSORES, *[f"residual_{j}" for j in JOINTS]])
@@ -267,6 +289,9 @@ def main():
         base_servos=BASE, referencias_sensores=ref, calibracion_sensores=cal,
         firmware_sha1=hashlib.sha1(firmware.read_bytes()).hexdigest() if firmware.exists() else None),
         indent=2, ensure_ascii=False))
+    # ══ SECCIÓN bucle · Bucle de control: una orden S y una respuesta R cada periodo ══
+    # 1 s de rampa desde la postura de pie; luego la marcha nominal más la corrección de la política PPO
+    # (residual, máximo 0,08 rad y 0,02 rad por paso). Se envía S,a0,...,a11 y el Uno responde R,ms,sensores.
     try:
         for k in range(total):
             if k < rampa:
@@ -276,6 +301,8 @@ def main():
                 i = (k - rampa) % len(nominal)
                 q_nom, fase = nominal[i], i / len(nominal)
             residual = np.zeros(12)
+            # Corrección PPO: la red recibe [ángulos medidos, sin y cos de la fase, corrección anterior] y devuelve la
+            # acción; como en la simulación, se limita a ±0,08 rad y a 0,02 rad de cambio por paso.
             if modelo is not None and k >= rampa:
                 obs = np.r_[obs_q, np.sin(2 * np.pi * fase), np.cos(2 * np.pi * fase),
                             residual_prev / 0.08].astype(np.float32)
@@ -286,6 +313,7 @@ def main():
             if a.duracion_s and k >= rampa and (k - rampa) % len(nominal) == 0 and k > rampa \
                     and time.time() - t0 >= a.duracion_s:
                 break                         # ciclo completo y tiempo cumplido
+            # Orden final en grados de servo; se envía S,... y se espera la respuesta R del Uno (máximo 0,3 s).
             grados = a_grados_servo(q_nom + residual)
             grados_nom = a_grados_servo(q_nom)
             os.write(fd, ("S," + ",".join(map(str, grados)) + "\n").encode())
@@ -318,6 +346,9 @@ def main():
             obs_q = np.deg2rad(medidas)
             w.writerow([round(time.time() - t0, 3), k, round(fase, 4), *grados, *grados_nom, *v,
                         *np.round(residual, 4)])
+            # ══ SECCIÓN vigilancia · Vigilancia de movimiento ══
+            # Si la orden cambia pero casi ningún potenciómetro se mueve durante 2 s, los servos no obedecen (sin
+            # potencia o sin I2C) y la caminata se detiene.
             vent_potes.append([valores.get(n, -1) for n in potes]); vent_orden.append(grados)
             if len(vent_potes) == vent_potes.maxlen and k >= rampa:
                 vp = np.array(vent_potes, float); vp[vp < 0] = np.nan
@@ -332,6 +363,9 @@ def main():
             espera = t0 + (k + 1) * DT - time.time()
             if espera > 0:
                 time.sleep(espera)
+    # ══ SECCIÓN fin · Fin de la caminata: X al Uno ══
+    # Siempre (fin normal, Ctrl+C o error) se envía X: el firmware sostiene las coxas en equilibrio y suelta
+    # fémures y tibias. Si el PC deja de enviar, el firmware hace lo mismo a los 300 ms.
     finally:
         os.write(fd, b"X\n")
         time.sleep(0.2)
@@ -345,5 +379,6 @@ def main():
         sys.exit(3)
 
 
+# ══ FIN DE SECCIÓN ══
 if __name__ == "__main__":
     main()

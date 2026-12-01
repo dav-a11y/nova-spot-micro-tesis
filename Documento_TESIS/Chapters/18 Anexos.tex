@@ -1,0 +1,209 @@
+\chapter{Anexos de trazabilidad y reproducibilidad}
+\label{cap:anexos}
+\begingroup
+\sloppy
+
+\section{Matriz objetivo--evidencia}
+
+La Tabla~\ref{tab:matriz-objetivos-anexo} resume la evidencia de cumplimiento de cada objetivo
+y señala posibles ampliaciones posteriores del sistema.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}}
+\caption[Evidencia y posibles ampliaciones por objetivo.]{Resultados alcanzados y posibles ampliaciones del proyecto. Fuente: resultados y conclusiones.}\label{tab:matriz-objetivos-anexo}\\
+\toprule
+\rowcolor{cabeceratabla} \bfseries Objetivo & \bfseries Evidencia de cumplimiento & \bfseries Posible ampliación \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{cabeceratabla} \bfseries Objetivo & \bfseries Evidencia de cumplimiento & \bfseries Posible ampliación \\
+\midrule
+\endhead
+OE1 & Las doce articulaciones se ejecutaron mediante PC y Arduino Uno; se aplicaron topes y vigilancia, con sensores en nueve articulaciones (capítulo~\ref{cap:plataforma-fisica}). & Explorar instrumentación adicional y gestión eléctrica de la plataforma. \\
+OE2 & Modelos cinemático y dinámico implementados; la cinemática se comprobó en el robot y la dinámica se evaluó en simulación (capítulo~\ref{cap:modelo}). & Refinar parámetros físicos con nuevas campañas de medición. \\
+OE3 & Políticas PPO para seis marchas; ejecución suspendida y reducción del error de seguimiento en gateo, paso y trote; viabilidad evaluada en simulación (Tablas~\ref{tab:seguimiento-robot} y~\ref{tab:viabilidad}). & Explorar la respuesta de las marchas bajo otras condiciones de contacto. \\
+OE4 & Seguimiento y repetibilidad evaluados en el robot suspendido y en simulación; margen de estabilidad medido en simulación (Tablas~\ref{tab:seguimiento-robot} y~\ref{tab:parecido}). & Ampliar las pruebas de estabilidad con instrumentación corporal adicional. \\
+\bottomrule
+\end{longtable}
+}
+
+La versión completa de la matriz, con el criterio de cierre y la ruta de cada archivo, se conserva en
+\path{Documento_TESIS/MATRIZ_OBJETIVO_EVIDENCIA.md}.
+
+Los protocolos de ensayo, los comandos de reproducción y las reglas de integridad de los datos
+están en \path{Documento_TESIS/README.md}.
+
+\clearpage
+\section{Lista de materiales}
+\label{sec:lista-materiales}
+
+Estados: «en uso», empleado en los ensayos; «inventario», disponible pero no integrado;
+«adquirir», compra propuesta para seguridad o pruebas apoyadas; «propuesta», elemento del esquema
+futuro de la Figura~\ref{fig:esquema-propuesto}.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.28\textwidth}>{\centering\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\centering\arraybackslash}p{0.14\textwidth}}
+\caption[Inventario de componentes de la plataforma.]{Inventario de componentes. Fuente: inventario del laboratorio y fichas técnicas.}\label{tab:lista-materiales}\\
+\toprule
+\rowcolor{cabeceratabla} \bfseries Componente & \bfseries Cant. & \bfseries Para qué sirve & \bfseries Estado \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{cabeceratabla} \bfseries Componente & \bfseries Cant. & \bfseries Para qué sirve & \bfseries Estado \\
+\midrule
+\endhead
+\rowcolor{cabeceratabla!50}\multicolumn{4}{l}{\textit{Control}} \\
+PC con Ubuntu & 1 & Ejecuta el control, PPO y registro & en uso \\
+Arduino Uno & 1 & Interfaz USB para servos y sensores & en uso \\
+Controlador PWM PCA9685 & 1 & Genera PWM para los 12 servos & en uso \\
+Raspberry~Pi~4 & 1 & Controlador embebido & propuesta \\
+\rowcolor{cabeceratabla!50}\multicolumn{4}{l}{\textit{Motores}} \\
+Servomotor MG996R & 12 & Acciona una articulación (11~kgf$\cdot$cm, 6~V; posición, $180^\circ$) & en uso \\
+\rowcolor{cabeceratabla!50}\multicolumn{4}{l}{\textit{Sensores}} \\
+Potenciómetro & 12 & Mide el ángulo articular & en uso \\
+Encoder magnético AS5600 & 12 & Mide el ángulo de algunas articulaciones & en uso \\
+Multiplexores (analógico e I$^2$C) & 3 & Comparten pines para leer sensores & en uso \\
+Convertidor ADS1115 & 1 & Lee potenciómetros desde la Raspberry~Pi & propuesta \\
+IMU BNO055 & 1 & Mide la inclinación del cuerpo & adquirir \\
+Monitor de corriente INA228 & 1 & Mide corriente y energía de los servos & adquirir \\
+\rowcolor{cabeceratabla!50}\multicolumn{4}{l}{\textit{Alimentación y seguridad}} \\
+Fuente de los servos & 1 & 6~V regulados & en uso \\
+Fuente de la Raspberry~Pi & 1 & 5,1~V; 3~A & propuesta \\
+Regulador LM2596 & 1 & 5~V para electrónica auxiliar & inventario \\
+Fusible y parada de emergencia & 1 + 1 & Interrumpen la alimentación de servos & adquirir \\
+Bornera de masa común y conectores con traba & --- & Fijan la masa común y las conexiones & adquirir \\
+\rowcolor{cabeceratabla!50}\multicolumn{4}{l}{\textit{Ensayos}} \\
+Cámaras & 5 & Graban caminatas sincronizadas con sensores & en uso \\
+Marcadores y arnés & --- & Miden la pose y sostienen el robot en pruebas apoyadas & adquirir \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\section{Esquema eléctrico propuesto para una etapa futura}
+
+La plataforma ensayada, con el PC y el Arduino Uno, corresponde a la
+Figura~\ref{fig:arquitectura-fisica}. La Figura~\ref{fig:esquema-propuesto} es una
+propuesta futura, con un computador embebido (una Raspberry~Pi) como único
+controlador. Recoge las lecciones de los ensayos: la
+electrónica y los servos tienen fuentes separadas y una masa común en un solo
+punto; la línea de los servos lleva fusible, parada de emergencia y medición de
+corriente; los potenciómetros se alimentan a 3,3~V para quedar dentro del rango
+del ADS1115; y todos los dispositivos I$^2$C tienen direcciones distintas (el
+INA228 debe configurarse fuera de 0x40, que es la del PCA9685). Los GPIO
+indicados son una propuesta que debe confirmarse al cablear.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+node distance=0.8cm and 1.1cm,
+bl/.style={rectangle,draw,rounded corners,fill=blue!10,text width=3.1cm,minimum height=1.0cm,align=center,font=\footnotesize},
+se/.style={rectangle,draw,rounded corners,fill=green!12,text width=3.1cm,minimum height=1.0cm,align=center,font=\footnotesize},
+pw/.style={rectangle,draw,rounded corners,fill=orange!15,text width=3.1cm,minimum height=1.0cm,align=center,font=\footnotesize},
+nu/.style={rectangle,draw,dashed,rounded corners,fill=gray!8,text width=3.1cm,minimum height=1.0cm,align=center,font=\footnotesize},
+bus/.style={-,thick,blue!60!black},
+pwr/.style={-latex,thick,orange!80!black},
+sig/.style={-latex,semithick}]
+\node[bl] (rpi) {Raspberry~Pi~4\\I$^2$C1: GPIO2 (SDA), GPIO3 (SCL)};
+\node[bl,right=2.2cm of rpi] (pca) {PCA9685 (0x40)\\OE $\leftarrow$ GPIO4};
+\node[bl,right=of pca] (servo) {12 servos MG996R};
+\node[se,below=of pca] (tca) {TCA9548A 0x70 y 0x71};
+\node[se,right=of tca] (as) {12 encoders AS5600 (0x36)};
+\node[nu,below=of tca] (ads) {ADS1115 (0x48) \textit{(propuesta)}};
+\node[se,right=of ads] (mux) {CD74HC4067\\S0--S3 $\leftarrow$ GPIO17, 27, 22, 23};
+\node[se,right=of mux] (pot) {10 potenciómetros (3,3~V)};
+\node[nu,below=of ads] (imu) {IMU BNO055 (0x28) \textit{(adquirir)}};
+\node[nu,right=of imu] (ina) {INA228 \textit{(adquirir)}, dirección $\neq$ 0x40};
+\node[pw,above=of servo] (fs) {Fuente servos 6~V};
+\node[pw,above=of pca] (fus) {Fusible + parada de emergencia};
+\node[pw,above=of rpi] (frpi) {Fuente 5,1~V / 3~A};
+\node[pw,below=of rpi] (gnd) {Masa común (punto único: electrónica y servos)};
+\draw[bus] (rpi.east) -- node[above,font=\scriptsize]{bus I$^2$C 3,3~V} (pca.west);
+\draw[bus] ([xshift=1.1cm]rpi.east) |- (tca.west);
+\draw[bus] ([xshift=1.1cm]rpi.east) |- (ads.west);
+\draw[bus] ([xshift=1.1cm]rpi.east) |- (imu.west);
+\draw[bus] (imu.east) -- (ina.west);
+\draw[sig] (pca) -- node[above,font=\scriptsize]{PWM} (servo);
+\draw[sig] (as) -- (tca);
+\draw[sig] (pot) -- (mux);
+\draw[sig] (mux) -- node[below,font=\scriptsize]{SIG$\rightarrow$A0} (ads);
+\draw[pwr] (fs) -- (fus);
+\draw[pwr] (fus.south) -- node[right,font=\scriptsize]{V+ (a través del INA228)} (fus.south |- pca.north);
+\draw[pwr] (frpi) -- (rpi);
+\draw[-,dashed] (gnd) -- (rpi);
+\end{tikzpicture}}
+\caption[Esquema eléctrico de la plataforma futura.]{Esquema eléctrico de la plataforma futura. Fuente: elaboración propia.}
+\label{fig:esquema-propuesto}
+\end{figure}
+
+\section{Gráficas de entrenamiento de la sustentación}
+\label{sec:anexo-graficas-sustentacion}
+
+La Figura~\ref{fig:sust-pace} reúne las gráficas de
+entrenamiento que se mostraron en la sustentación. Cada una tiene cuatro paneles: la recompensa por episodio frente a los
+pasos, los episodios y las épocas, y el castigo frente a los pasos; la línea discontinua marca el
+punto de convergencia.
+
+Difieren de las de la sección~\ref{sec:convergencia-marchas} en tres aspectos:
+\begin{itemize}
+    \item \textbf{Campaña.} El gateo, el trote y el galope proceden de la campaña v33,
+    entrenada desde cero con el modelo de servos ajustado a cada marcha (semilla 9900),
+    y no de la v31.
+    \item \textbf{Criterio de convergencia.} En esas tres marchas la banda es de
+    $\pm3$~\% del recorrido, en lugar de $\pm2$~\%.
+    \item \textbf{Líneas del pace.} En el pace (semilla 9517, que continúa el trote v32)
+    las líneas se situaron a mano sobre la curva en 1,10~M de pasos, que corresponden al episodio 2\,511 y a la época 5\,360, y en 1,25~M de pasos para el castigo. Su punto calculado con el criterio
+    del capítulo~\ref{cap:ppo-fisico} es de unos 0,96~M de pasos de pace.
+\end{itemize}
+Por eso sus puntos de convergencia no se comparan con los de la
+Tabla~\ref{tab:convergencia-marchas}, que es la referencia de este documento. Las
+gráficas se generan con \path{graficas_presentacion_pace_v34.py} y están en
+\path{Curso_y_seguimiento/ProyectoII_Clases/Sustentacion_20261106/graficas/}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{Resultados/sustentacion_resumen.png}
+\caption[Recompensa de las políticas PPO.]{Recompensa de las políticas PPO. Fuente: \texttt{graficas\_presentacion\_pace\_v34.py}.}
+\label{fig:sust-pace}
+\end{figure}
+\endgroup
+
+\section{Esquemáticos eléctricos de la plataforma ensayada}
+\label{sec:esquematicos}
+
+Las Figuras~\ref{fig:esq-control}, \ref{fig:esq-encoders} y~\ref{fig:esq-potenciometros} son los
+esquemáticos de la electrónica con la que se hicieron todos los ensayos (PC y Arduino Uno),
+dibujados en KiCad~8 con los pines y canales del firmware \path{movimiento_suspendido_11_servos}.
+Las tres hojas se conectan por etiquetas globales: el bus I$^2$C (SDA y SCL, pines A4 y A5), la
+selección del multiplexor analógico (MUX\_S0 a MUX\_S3, pines D4 a D7) y su salida (MUX\_SIG, pin
+A0). La revisión eléctrica de KiCad no encontró errores. El proyecto, que permite editarlos y
+regenerarlos, está en \path{Electronica/kicad_nova/}.
+
+\begin{paginahorizontal}
+\captionsetup{skip=2pt}
+\begin{center}
+\thispagestyle{empty}\vspace*{-1.9cm}
+\makebox[\linewidth][c]{\includegraphics[page=1,trim=8mm 8mm 8mm 8mm,clip,width=258mm,height=160mm,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}}
+\captionof{figure}[Esquemático, hoja 1/3.]{Esquemático de la plataforma ensayada, hoja 1/3. Control y actuadores: Arduino Uno, controlador PWM PCA9685 (0x40), 12 servomotores MG996R y fuente de 6~V. Fuente: elaboración propia en KiCad~8.}
+\label{fig:esq-control}
+\end{center}
+\clearpage
+
+\begin{center}
+\thispagestyle{empty}\vspace*{-1.9cm}
+\makebox[\linewidth][c]{\includegraphics[page=2,trim=8mm 8mm 8mm 8mm,clip,width=258mm,height=160mm,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}}
+\captionof{figure}[Esquemático, hoja 2/3.]{Esquemático de la plataforma ensayada, hoja 2/3. Encoders magnéticos: multiplexores I$^2$C TCA9548A (0x70 y 0x71) y 12 encoders AS5600. Fuente: elaboración propia en KiCad~8.}
+\label{fig:esq-encoders}
+\end{center}
+\clearpage
+
+\begin{center}
+\thispagestyle{empty}\vspace*{-1.9cm}
+\makebox[\linewidth][c]{\includegraphics[page=3,trim=8mm 8mm 8mm 8mm,clip,width=258mm,height=160mm,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}}
+\captionof{figure}[Esquemático, hoja 3/3.]{Esquemático de la plataforma ensayada, hoja 3/3. Potenciómetros: multiplexor analógico CD74HC4067, 12 seguidores de tensión (LM324) y 12 potenciómetros de 10~k$\Omega$. Fuente: elaboración propia en KiCad~8.}
+\label{fig:esq-potenciometros}
+\end{center}
+\end{paginahorizontal}

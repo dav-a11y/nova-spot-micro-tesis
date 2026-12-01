@@ -1,0 +1,310 @@
+\chapter{Plataforma física, instrumentación y adquisición}
+\label{cap:plataforma-fisica}
+
+Este capítulo describe el robot real tal como se operó entre el 15 de octubre y el
+11 de noviembre de 2026: su electrónica, el firmware, la instrumentación articular, el
+sistema de cámaras y el protocolo de ensayos. Es la base sobre la que se
+ejecutaron las marchas nominales y las políticas PPO de los capítulos
+siguientes. En todos los ensayos el robot estuvo suspendido de una barra, con
+las patas sin apoyo, para poder probar marchas y políticas sin riesgo de caída.
+El proceso de impresión de las piezas estructurales y la comparación cualitativa
+observada durante su uso se documentan en la sección~\ref{sec:resultado-impresion}.
+
+\section{Arquitectura física}
+
+Todos los ensayos de esta tesis se hicieron con la arquitectura de la
+Figura~\ref{fig:arquitectura-fisica}. Un PC con Ubuntu~22.04 ejecuta el bucle de
+control: la marcha nominal, la política PPO, las saturaciones y el registro. Envía
+las órdenes por USB serie (115\,200 baudios) a un Arduino Uno (ATmega328P, firmware
+\path{movimiento_suspendido_11_servos}), que hace de interfaz de entrada y salida. El nombre del
+firmware es el de su primera versión, que movía once servos; la versión usada en los ensayos
+gobierna los doce.
+El Arduino gobierna los doce servomotores MG996R a través de un controlador PWM PCA9685
+por I$^2$C y lee la realimentación articular: potenciómetros, a través de un
+multiplexor analógico, y encoders magnéticos AS5600, a través de dos multiplexores
+I$^2$C. Los servomotores se alimentan con una fuente externa cuya masa es común con la
+de la electrónica de control. Los esquemáticos eléctricos completos están en el anexo
+(sección~\ref{sec:esquematicos}).
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+node distance=1.0cm and 1.5cm,
+block/.style={rectangle,draw,rounded corners,fill=blue!12,
+text width=3.0cm,minimum height=1.0cm,align=center,font=\small},
+sens/.style={rectangle,draw,rounded corners,fill=green!12,
+text width=3.0cm,minimum height=1.0cm,align=center,font=\small},
+arrow/.style={-latex,semithick}]
+\node[block] (pc) {Controlador: PC con Ubuntu (bucle de 30~ms, PPO, registro)};
+\node[block,right=of pc] (io) {Interfaz de E/S: Arduino Uno (topes, telemetría)};
+\node[block,right=of io] (pca) {PCA9685 (0x40, 50~Hz)};
+\node[block,right=of pca] (servo) {12 servos MG996R};
+\node[sens,below=of io] (mux) {MUX analógico CD74HC4067};
+\node[sens,below=of pca] (tca) {TCA9548A 0x70 y 0x71};
+\node[sens,below=of servo] (enc) {Encoders AS5600};
+\node[sens,below=of enc] (pot) {Potenciómetros};
+\node[sens,below=of pc] (cam) {4 o 5 cámaras sincronizadas};
+\draw[arrow] (pc) -- node[above,font=\scriptsize]{USB} (io);
+\draw[arrow] (io) -- node[above,font=\scriptsize]{I$^2$C} (pca);
+\draw[arrow] (pca) -- node[above,font=\scriptsize]{PWM} (servo);
+\draw[arrow] (enc) -- node[above,font=\scriptsize]{I$^2$C} (tca);
+\draw[arrow] (tca) -- node[right,font=\scriptsize]{I$^2$C} (io);
+\draw[arrow] (pot) -| node[pos=0.25,below,font=\scriptsize]{analógico} (mux);
+\draw[arrow] (mux) -- (io);
+\draw[arrow] (cam) -- (pc);
+\end{tikzpicture}}
+\caption[Arquitectura física del robot.]{Arquitectura física del robot. Fuente: elaboración propia.}
+\label{fig:arquitectura-fisica}
+\end{figure}
+
+En simulación, la misma lógica de control se ejecuta como nodos de ROS~2. La
+Figura~\ref{fig:grafo-ros} es su grafo de nodos y tópicos, en el formato de \texttt{rqt\_graph},
+obtenido con el sistema en marcha en Gazebo: el generador de marchas publica la trayectoria
+nominal, el nodo PPO le suma la corrección a partir de las articulaciones, la IMU y los contactos,
+y el supervisor de seguridad vigila la estabilidad y puede detener la marcha.
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/Desarrollo/grafo_ros2.tex}
+\caption[Grafo de nodos y tópicos de ROS~2 (rqt\_graph).]{Grafo de nodos (recuadros redondeados, coloreados por función) y tópicos (rectángulos) de ROS~2 con la política PPO residual en Gazebo; los cuatro tópicos de contacto se muestran juntos. Se omiten los tópicos internos (\texttt{/rosout}, \texttt{/parameter\_events}, \texttt{/clock}), como en \texttt{rqt\_graph}. Fuente: \texttt{ros2 node info} sobre \texttt{ppo\_gazebo.launch.py} (17 de noviembre de 2026) y \texttt{generar\_grafo\_ros.py}.}
+\label{fig:grafo-ros}
+\end{figure}
+
+\subsection{Configuración de los ensayos}
+\label{sec:config-ensayos}
+
+Durante toda la campaña experimental, de octubre a noviembre, el bucle de control se
+ejecutó en el PC y las entradas y salidas se canalizaron mediante el Arduino Uno
+conectado por USB serie. Todos los datos de los capítulos siguientes se obtuvieron con
+esa configuración.
+
+\section{Mapa de articulaciones}
+
+Cada pata tiene tres articulaciones: la coxa, que abre la pata hacia el lado; el fémur, que la
+mueve en la cadera, y la tibia, que la dobla en la rodilla. La Figura~\ref{fig:robot-articulaciones}
+las señala en el robot, y la Figura~\ref{fig:plano-acotado} da sus medidas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{Resultados/robot_articulaciones.png}
+\caption[Articulaciones de una pata del robot.]{Articulaciones de la pata 2 en el robot. Se ve el lado izquierdo (patas 2 y 4); las patas 1 y 3 son simétricas, al otro lado. Fuente: fotografía del laboratorio, 7 de septiembre de 2026.}
+\label{fig:robot-articulaciones}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{Resultados/plano_acotado_robot.png}
+\caption[Plano acotado del robot.]{Plano acotado del robot (mm): vista lateral y superior. Fuente: medición directa en el robot (Tabla~\ref{tab:geometria-real}) y \texttt{generar\_plano\_robot.py}.}
+\label{fig:plano-acotado}
+\end{figure}
+
+El PCA9685 trabaja a 50~Hz y convierte el ángulo de cada servo (0 a $180^\circ$)
+en un ancho de pulso lineal. La Tabla~\ref{tab:mapa-articulaciones} recoge el
+canal, la posición base de la marcha y los topes de seguridad de cada
+articulación, medidos manualmente con $10^\circ$ de margen respecto al límite
+mecánico. Los topes se aplican en el firmware a cualquier orden y, desde el 21
+de octubre, también en el programa de control.
+
+\begin{table}[H]
+\centering
+\caption[Canales, posición base y topes de cada articulación (grados de servo), 5 de noviembre de 2026.]{Canales, posición base y topes de cada articulación (grados de servo), 5 de noviembre de 2026. Fuente: firmware \texttt{movimiento\_suspendido\_11\_servos.ino} y \texttt{ejecutar\_politica\_robot.py}.}
+\label{tab:mapa-articulaciones}
+\small
+\begin{tabular}{llrrr}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Articulación & \bfseries Canal PCA & \bfseries Base & \bfseries Tope mínimo & \bfseries Tope máximo \\
+\midrule
+Coxa 1 (delantera derecha) & CH0 & 159 & 105 & 170 \\
+Coxa 2 (delantera izquierda) & CH1 & 42 & 10 & 85 \\
+Coxa 3 (trasera derecha) & CH2 & 64 & 25 & 90 \\
+Coxa 4 (trasera izquierda) & CH3 & 82 & 60 & 105 \\
+Fémur 1 & CH4 & 110 & 30 & 140 \\
+Fémur 2 & CH5 & 100 & 45 & 135 \\
+Fémur 3 & CH6 & 100 & 40 & 160 \\
+Fémur 4 & CH7 & 100 & 25 & 135 \\
+Tibia 1 & CH12 & 100 & 12 & 160 \\
+Tibia 2 & CH9 & 166 & 155 & 180 \\
+Tibia 3 & CH10 & 100 & 11 & 160 \\
+Tibia 4 & CH14 & 144 & 130 & 175 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los cambios respecto a la postura del 21 de octubre son del 26 al 28 de octubre: la
+tibia 1 pasó de CH8 a CH12 porque su servo actuaba de forma intermitente; las bases
+de las tibias 2 y 4 son las de la postura de trabajo del 27 de octubre, y las bases de
+las coxas 2 y 3 se ajustaron por inspección visual, porque se veían caídas o subidas. La tibia
+1 y la tibia 3 se apoyan a $40^\circ$ y $82^\circ$ mediante desviaciones sobre su base. El
+5 de noviembre el tope mínimo de la tibia 1 bajó de $18^\circ$ a $12^\circ$, tras verificar
+visualmente que la pata no chocaba, para darle más recorrido al levantarla.
+
+Las coxas permanecen fijas en su posición de equilibrio durante las
+marchas, salvo las traseras en el galope y las cuatro en el pace (modo \texttt{+} del
+firmware), y nunca se dejan sin señal al terminar, porque la coxa 2 cede por su
+propio peso. La equivalencia entre los ángulos del modelo y los grados de servo
+usa un signo por articulación: los fémures y las tibias de cada lado están
+montados en espejo. El signo de las tibias izquierdas se corrigió el 21 de
+octubre (capítulo~\ref{cap:ppo-fisico}).
+
+\section{Firmware de la interfaz de E/S}
+
+El firmware del Arduino Uno (\path{movimiento_suspendido_11_servos.ino}) recibe órdenes de una
+letra desde el PC (Tabla~\ref{tab:modos-firmware}). Como protecciones, recorta cada orden a los
+topes de su canal, limita el cambio de cada articulación a $3^\circ$ por orden, apaga todas las
+salidas con la orden \texttt{x} y no queda bloqueado si el bus I$^2$C deja de responder. Además,
+el PC envía \texttt{x} al apagarse, para no dejar servos activos.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Modos de operación del firmware de la interfaz de E/S.]{Modos de operación del firmware de la interfaz de E/S. Fuente: \texttt{movimiento\_suspendido\_11\_servos.ino}.}
+\label{tab:modos-firmware}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.1\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.53\textwidth}}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Orden & \bfseries Modo & \bfseries Uso \\
+\midrule
+--- & Reposo con telemetría & Arranca con las salidas apagadas y envía cada 100~ms el estado de los servos y de las 16 entradas analógicas. \\
+\texttt{b} & Caminata en lazo abierto & Gateo nominal ejecutado por el propio Arduino; fue la primera marcha física y sirvió para identificar el actuador. \\
+\texttt{@} & Transmisión continua & El PC envía los doce ángulos en cada paso y el Arduino responde con todas las lecturas; es el modo de las marchas y de las políticas PPO. \\
+\texttt{+} & Transmisión con coxas & Igual, pero las coxas también siguen órdenes; se usa en el galope y el pace. \\
+\texttt{\$}, \texttt{\^{}} & Revisión de sensores & Envía todos los canales analógicos y los encoders, y explora el bus I$^2$C. \\
+\texttt{x} & Apagado & Apaga las salidas de los doce servos. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Bucle de control}
+\label{sec:bucle-control}
+
+El programa de control (\path{ejecutar_politica_robot.py}) corre en el PC y repite cada 30~ms
+los pasos de la Figura~\ref{fig:bucle-control}; el periodo medido es de 33~ms. Cada caminata
+guarda un archivo CSV con todas las órdenes, lecturas y correcciones, y su configuración
+completa, para poder reproducirla.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  b/.style={rectangle,draw,rounded corners,fill=blue!10,text width=2.6cm,minimum height=1.3cm,align=center,font=\small},
+  r/.style={rectangle,draw,rounded corners,fill=orange!18,text width=2.6cm,minimum height=1.3cm,align=center,font=\small},
+  s/.style={rectangle,draw,rounded corners,fill=green!12,text width=2.6cm,minimum height=1.3cm,align=center,font=\small},
+  a/.style={-latex,semithick}]
+\node[b] (f1) at (0,0) {1. Calcular la fase y la marcha nominal};
+\node[b] (f2) at (3.4,0) {2. Leer los sensores (respuesta del paso anterior)};
+\node[r] (f3) at (6.8,0) {3. Armar la observación y evaluar la política};
+\node[b] (f4) at (10.2,0) {4. Recortar la corrección y aplicar los topes};
+\node[b] (f5) at (10.2,-2.4) {5. Convertir a grados de servo y enviar al Arduino};
+\node[s] (f6) at (6.8,-2.4) {6. El Arduino mueve los servos y responde con los sensores};
+\node[b] (f7) at (3.4,-2.4) {7. Registrar la línea en el CSV};
+\node[b] (f8) at (0,-2.4) {8. ¿Se mueve el robot? Si no, detener};
+\draw[a] (f1) -- (f2); \draw[a] (f2) -- (f3); \draw[a] (f3) -- (f4); \draw[a] (f4) -- (f5);
+\draw[a] (f5) -- (f6); \draw[a] (f6) -- (f7); \draw[a] (f7) -- (f8);
+\draw[a] (f8.west) -- ++(-0.5,0) |- node[pos=0.25,left,font=\scriptsize,align=right]{esperar al\\siguiente paso\\(30~ms)} (f1.west);
+\end{tikzpicture}}
+\caption[Bucle de control del robot.]{Bucle de control del robot. Fuente: elaboración propia a partir de \texttt{ejecutar\_politica\_robot.py}.}
+\label{fig:bucle-control}
+\end{figure}
+
+La temporización resultó crítica. Con el PC cargado por el análisis de video y los
+entrenamientos, una caminata llegó a tener 714 pasos con más de 40~ms de retraso. Desde el 21 de
+octubre el bucle corre en dos núcleos reservados del procesador, con lo que el número de pasos
+retrasados quedó en cero aun con el PC entrenando a la vez.
+
+\section{Instrumentación articular}
+
+La Tabla~\ref{tab:sensores-tipos} resume los dos tipos de sensor añadidos; qué sensor mide cada
+articulación está en la Tabla~\ref{tab:sensores-articulaciones}. La escala de cada sensor
+(cuentas por grado) y su retardo se identifican con las propias caminatas, ajustando la relación
+entre la orden y la lectura (\path{identificar_sensores_v6.py}). Una articulación sin una lectura
+que siga su movimiento se trata como no instrumentada, y su posición se estima con la orden
+retrasada. Durante la campaña se revisó el cableado del bus I$^2$C y se reforzó la masa común
+entre los servos y la electrónica (el desplazamiento común de las entradas analógicas bajó de 478
+a 18--40 cuentas).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Sensores articulares añadidos al robot.]{Sensores articulares añadidos al robot. Fuente: identificación con las caminatas (\texttt{identificar\_sensores\_v6.py}).}
+\label{tab:sensores-tipos}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Sensor & \bfseries Conexión & \bfseries Uso y precisión \\
+\midrule
+Potenciómetro & Al Arduino, a través de un multiplexor analógico & Error de 0,4 a $1{,}1^\circ$; mide las coxas y la mayoría de fémures y tibias. \\
+Encoder magnético & Al Arduino, a través de dos multiplexores I$^2$C & Respaldo o sensor principal en algunos fémures y tibias. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Identificación del actuador}
+\label{sec:identificacion-actuador}
+
+El modelo del actuador que usa la simulación se identificó con el robot en cuatro etapas
+(Tabla~\ref{tab:identificacion-actuador}). La cámara confirmó la ganancia: el fémur mejor visible
+recorrió 1,08 veces el ángulo ordenado.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Etapas de la identificación del actuador en el robot.]{Etapas de la identificación del actuador en el robot. Fuente: \texttt{actuadores\_reales\_*.json} y \texttt{actualizar\_modelo\_real.py}.}
+\label{tab:identificacion-actuador}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.3\textwidth}>{\raggedright\arraybackslash}p{0.6\textwidth}}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Prueba & \bfseries Qué se midió \\
+\midrule
+Caminatas normales (16 oct.) & Retraso de unos 100~ms. \\
+Escalones y ondas & No reacciona a cambios menores de 0,5 a $1^\circ$; sigue bien movimientos de hasta 1~Hz. \\
+Barrido de $\pm40^\circ$ & Respuesta lineal; las saturaciones medidas fijaron los topes de cada servo. \\
+Ciclo de mejora (21 oct.) & Retraso de 99~ms en todas las articulaciones medidas. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Sistema de cámaras}
+
+Las cámaras dan una medida independiente de los sensores articulares. Se usaron para confirmar el
+movimiento de cada articulación, medir la ganancia real del actuador y comparar la postura del
+robot con la de la simulación. La Tabla~\ref{tab:camaras} resume las dos configuraciones usadas;
+cada fotograma se marca con la hora del equipo que lo captura y, en las cámaras de otros equipos,
+se corrige la diferencia de reloj medida por la red, de modo que cámaras y sensores comparten la
+misma escala de tiempo. Tras cada caminata se analiza el movimiento de cada pata y se identifican
+sus piezas por el color de su cinta (fémur rojo, tibia verde, pie amarillo;
+Figura~\ref{fig:camaras-patas}), y los videos se comprimen en H.264.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Configuraciones del sistema de cámaras.]{Configuraciones del sistema de cámaras. Fuente: \texttt{Experimentos/camaras/README.md}.}
+\label{tab:camaras}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Periodo & \bfseries Cámaras \\
+\midrule
+Octubre y 5 de noviembre & Cinco: la integrada del PC (frontal), una Logitech C170 (derecha), una webcam USB (izquierda), la de un portátil con Linux (trasera) y la de un PC con Windows bajo el robot, estas dos por Ethernet. \\
+Desde el 11 de noviembre & Cuatro, todas por USB al PC de control, grabadas juntas en un solo video en mosaico. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{Resultados/camaras_identificacion_patas.jpg}
+\caption[Identificación visual de las piezas de las patas.]{Identificación visual de las piezas de las patas. Fuente: grabaciones del sistema de cámaras, \texttt{Experimentos/camaras/}.}
+\label{fig:camaras-patas}
+\end{figure}
+
+\section{Protocolo de ensayos físicos}
+\label{sec:protocolo-fisico}
+
+Los ensayos siguen el programa \path{protocolo_repetibilidad.py}:
+\begin{enumerate}
+    \item cada condición (marcha nominal o política) se repite varias veces, 3~min cada vez, en
+    orden alternado entre rondas y con pausas de 2~min para que los servos se enfríen;
+    \item cada caminata se graba con sus sensores y todas las cámaras;
+    \item tras cada caminata se calcula su diagnóstico y se aplica una comprobación de salud: si
+    la caminata se cortó o algún fémur no siguió su orden ($r<0{,}90$ en gateo y $r<0{,}80$ en
+    trote), se marca como inválida y el protocolo se detiene.
+\end{enumerate}
+Todas las caminatas se catalogan con su fecha, condición, diagnóstico y estado. Los videos se
+conservan en un disco externo, y los datos y análisis, en el PC y en el repositorio.

@@ -42,6 +42,7 @@ def plot_contact_episodes():
                  label='Debounce de pérdida: 0,12 s')
     axis.set_xticks(x, [leg.upper() for leg in legs])
     axis.set_ylabel('Duración del episodio crudo sin contacto (s)')
+    axis.set_xlabel('Pata (FL: delantera izq., FR: delantera der., RL: trasera izq., RR: trasera der.)')
     axis.set_title('Persistencia de las pérdidas crudas de contacto')
     axis.grid(True, axis='y', alpha=0.3)
     axis.legend()

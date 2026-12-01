@@ -449,7 +449,7 @@
 }
 \renewcommand\listoffigures{
 \btypeout{List of Figures}
-\addtotoc{List of Figures}
+\addtotoc{\listfigurename}
 \begin{spacing}{1}{
     \setlength{\parskip}{1pt}
     \if@twocolumn
@@ -467,7 +467,7 @@
 }
 \renewcommand\listoftables{
 \btypeout{List of Tables}
-\addtotoc{List of Tables}
+\addtotoc{\listtablename}
 \begin{spacing}{1}{
     \setlength{\parskip}{1pt}
     \if@twocolumn

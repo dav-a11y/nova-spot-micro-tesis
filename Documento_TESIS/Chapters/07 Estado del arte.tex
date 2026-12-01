@@ -1,0 +1,235 @@
+\chapter{Estado del arte}
+\label{cap:estado-arte}
+
+Este capítulo resume cómo se controlan hoy los robots cuadrúpedos y en qué se diferencia de
+ellos el Nova Spot Micro. Robots de investigación como MIT Cheetah~3 y ANYmal coordinan sus
+doce articulaciones y se mantienen estables incluso corriendo o al recibir empujones~\cite{bledt2018cheetah3,hutter2016anymal}.
+Estos trabajos enseñan algo importante para esta tesis: que un robot avance no basta para decir
+que camina bien; también tiene que moverse de forma continua, resistir perturbaciones y mostrar
+señales medibles de estabilidad.
+
+\section{Control basado en modelos y optimización}
+
+Una primera familia de controladores calcula el movimiento resolviendo, muchas veces por
+segundo, un problema de optimización: buscar las fuerzas y posiciones que mejor cumplen el
+objetivo sin violar los límites del robot. Bellicoso \textit{et al.} y Neunert \textit{et al.}
+incluyen en ese problema la dinámica del robot, sus contactos con el suelo, los límites de las
+articulaciones y la fuerza que pueden hacer los motores~\cite{bellicoso2018dynamic,neunert2018wholebody}.
+El controlador predictivo del MIT Cheetah~3 simplifica el modelo para poder resolverlo en tiempo
+real y así corre y responde a empujones~\cite{dicarlo2018mpc}.
+
+La Figura~\ref{fig:control-modelos} resume cómo funciona este tipo de control y por qué no se
+puede aplicar tal cual al robot de esta tesis.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  b/.style={rectangle,draw,rounded corners,fill=blue!10,text width=2.6cm,minimum height=1.25cm,align=center,font=\small},
+  g/.style={rectangle,draw,rounded corners,fill=black!8,text width=2.6cm,minimum height=1.25cm,align=center,font=\small},
+  s/.style={rectangle,draw,rounded corners,fill=green!12,text width=2.6cm,minimum height=1.25cm,align=center,font=\small},
+  nv/.style={rectangle,draw,rounded corners,fill=orange!18,text width=2.6cm,minimum height=1.25cm,align=center,font=\small},
+  a/.style={-latex,semithick}]
+\node[font=\small\bfseries,anchor=west] at (-1.4,1.3) {a) Control basado en modelos (MPC), cada pocos milisegundos};
+\node[b] (est) at (0,0) {Estado medido del robot};
+\node[b] (opt) at (3.4,0) {Optimizador: dinámica, contactos y límites};
+\node[b] (par) at (6.8,0) {Fuerza (par) para cada motor};
+\node[b] (mot) at (10.2,0) {Motores con control de par};
+\node[s] (rob) at (13.6,0) {Robot};
+\draw[a] (est) -- (opt); \draw[a] (opt) -- (par); \draw[a] (par) -- (mot); \draw[a] (mot) -- (rob);
+\draw[a] (rob.south) -- (13.6,-1.2) -- node[below,font=\scriptsize]{sensores rápidos de fuerza, posición e inclinación} (0,-1.2) -- (est.south);
+\node[font=\small\bfseries,anchor=west] at (-1.4,-2.5) {b) Requisitos frente al Nova Spot Micro};
+\node[g] (r1) at (0,-3.8) {Requiere motores de par};
+\node[g] (r2) at (3.4,-3.8) {Requiere sensores rápidos};
+\node[g] (r3) at (6.8,-3.8) {Requiere computador potente a bordo};
+\node[nv] (nova) at (10.2,-3.8) {Nova: servos de posición; no cumple los requisitos};
+\node[s] (idea) at (13.6,-3.8) {Se adopta: marcha base + capa de corrección};
+\draw[a] (r1) -- (r2); \draw[a] (r2) -- (r3); \draw[a] (r3) -- (nova); \draw[a] (nova) -- (idea);
+\end{tikzpicture}}
+\caption[Control basado en modelos y su relación con el Nova Spot Micro.]{Control basado en modelos: a) ciclo de optimización del controlador; b) por qué no se aplica tal cual al Nova Spot Micro y qué idea se toma de él. Fuente: elaboración propia a partir de~\cite{bellicoso2018dynamic,dicarlo2018mpc}.}
+\label{fig:control-modelos}
+\end{figure}
+
+De estos trabajos se extraen dos lecciones:
+\begin{itemize}
+    \item \textbf{El control depende del hardware.} Estos métodos necesitan motores que
+    controlen la fuerza (par), sensores rápidos y un computador potente a bordo. El Nova Spot
+    Micro tiene servos de posición de bajo costo, que no miden ni controlan la fuerza, de modo
+    que estos métodos no se pueden aplicar tal cual.
+    \item \textbf{Separar la marcha base de las correcciones es útil.} Una referencia de marcha
+    puede generar el movimiento principal y otra capa encargarse de corregirlo. Esta idea es la
+    que adopta la tesis.
+\end{itemize}
+
+\section{Marchas nominales}
+
+La forma clásica de hacer caminar un robot es diseñar a mano la marcha: decidir qué pata se
+levanta, cuándo, hasta dónde y en qué orden, y convertir esas trayectorias de los pies en
+ángulos de las articulaciones con el modelo cinemático~\cite{zamani2011dynamics}. A esta marcha
+diseñada se le llama \emph{marcha nominal}. Una máquina de estados la organiza en fases: en cada
+fase se sabe qué pata está en el aire y cuáles están apoyadas.
+
+En un robot de bajo costo, la marcha nominal tiene tres ventajas: se entiende qué hace el robot
+en cada instante, se puede comprobar antes de mover los motores y sirve como punto de
+comparación. Por eso, en esta tesis no se presenta como una técnica superada, sino como la base
+sobre la que se mide si el aprendizaje mejora algo.
+
+\section{Aprendizaje por refuerzo en locomoción}
+
+El aprendizaje por refuerzo enseña a un robot a moverse por prueba y error en simulación, a
+partir de una recompensa (sección~\ref{sec:rl-teoria}). Con objetivos sencillos, como avanzar
+gastando poca energía, las políticas aprendidas llegan a producir por sí solas marchas
+coordinadas, parecidas a las de los animales~\cite{heess2017emergence,fu2021energy}. En robots
+cuadrúpedos reales, los trabajos recientes han logrado:
+\begin{itemize}
+    \item caminar por terreno irregular con políticas entrenadas solo en
+    simulación~\cite{lee2020challenging};
+    \item adaptarse en segundos a cambios del robot o del suelo~\cite{kumar2021rma};
+    \item entrenar en minutos con miles de robots simulados a la vez~\cite{rudin2022minutes}.
+\end{itemize}
+En todos estos casos, pasar del simulador al robot real exige cuidar qué ve la política, qué
+puede ordenar, los retardos y la fuerza de los motores, y qué protecciones tiene el robot.
+
+\subsection{Cómo se usa el aprendizaje en esta tesis}
+
+Hay dos formas de usar una política aprendida (Figura~\ref{fig:dos-enfoques}). En la primera,
+la red neuronal decide directamente la posición de todos los motores. En la segunda, que es la
+de esta tesis, la red \emph{no} mueve los motores por sí sola: la marcha nominal sigue
+produciendo el movimiento principal y la red solo le suma pequeñas correcciones, de como máximo
+unos $4{,}6^\circ$ por articulación. Antes de llegar a los servos, la orden pasa por límites de
+seguridad. Así se consiguen tres cosas:
+\begin{itemize}
+    \item si la red se equivoca, el robot sigue haciendo, en lo esencial, la marcha base;
+    \item siempre se sabe qué parte del movimiento viene de la marcha y qué parte de la red;
+    \item se pueden comparar la marcha sola y la marcha con corrección con las mismas medidas.
+\end{itemize}
+El funcionamiento detallado de esta capa se explica en la sección~\ref{sec:rl-residual}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  b/.style={rectangle,draw,rounded corners,fill=blue!10,text width=2.4cm,minimum height=1.15cm,align=center,font=\small},
+  r/.style={rectangle,draw,rounded corners,fill=orange!18,text width=2.4cm,minimum height=1.15cm,align=center,font=\small},
+  s/.style={rectangle,draw,rounded corners,fill=green!12,text width=2.4cm,minimum height=1.15cm,align=center,font=\small},
+  o/.style={circle,draw,inner sep=1.5pt,font=\small},
+  a/.style={-latex,semithick}]
+% a) la red controla todo
+\node[font=\small\bfseries,anchor=west] at (-1.3,1.3) {a) La red controla todo};
+\node[r] (ra) at (0,0) {Red neuronal (política)};
+\node[b] (ma) at (6.2,0) {Motores};
+\node[s] (r1) at (12.4,0) {Robot};
+\draw[a] (ra) -- node[above,font=\scriptsize]{posición de cada motor} (ma);
+\draw[a] (ma) -- (r1);
+\draw[a] (r1.south) -- (12.4,-1.2) -- node[below,font=\scriptsize]{sensores} (0,-1.2) -- (ra.south);
+% b) esta tesis
+\node[font=\small\bfseries,anchor=west] at (-1.3,-2.5) {b) Esta tesis: la red solo corrige la marcha};
+\node[b] (nom) at (0,-3.8) {Marcha nominal (diseñada)};
+\node[o] (suma) at (3.6,-3.8) {$+$};
+\node[b] (lim) at (6.2,-3.8) {Límites de seguridad};
+\node[b] (mot) at (9.3,-3.8) {Motores};
+\node[s] (r2) at (12.4,-3.8) {Robot};
+\node[r] (red) at (3.6,-5.9) {Red neuronal: corrección pequeña};
+\draw[a] (nom) -- (suma);
+\draw[a] (red) -- node[right,font=\scriptsize]{$\pm4{,}6^\circ$ como máximo} (suma);
+\draw[a] (suma) -- (lim);
+\draw[a] (lim) -- (mot);
+\draw[a] (mot) -- (r2);
+\draw[a] (r2.south) -- (12.4,-5.9) -- node[below,font=\scriptsize]{sensores} (red.east);
+\end{tikzpicture}}
+\caption[Control directo y control residual con aprendizaje por refuerzo.]{Control directo y control residual con aprendizaje por refuerzo. Fuente: elaboración propia a partir de~\cite{johannink2019residual}.}
+\label{fig:dos-enfoques}
+\end{figure}
+
+\section{Del simulador al robot real}
+
+Entrenar en simulación permite repetir miles de ensayos sin arriesgar el robot. MuJoCo es un
+simulador físico pensado para robots articulados y control basado en
+modelos~\cite{todorov2012mujoco,tassa2018controlsuite}, y en esta tesis se combina con ROS~2
+para organizar la comunicación entre programas.
+
+La Figura~\ref{fig:sim-a-robot} resume las tres condiciones que debe cumplir el paso del
+simulador al robot. Pero el simulador nunca es igual al robot. Una política entrenada con datos perfectos puede
+depender de información que el robot no tiene, o no haber visto nunca la holgura de los
+engranajes, la fricción, el retardo de los servos o las caídas de tensión. Por eso:
+\begin{itemize}
+    \item la política solo debe usar información que el robot real también puede medir;
+    \item el simulador debe imitar los defectos del robot, empezando por los de sus motores;
+    \item las unidades, la frecuencia de control y los límites deben ser iguales en ambos.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  b/.style={rectangle,draw,rounded corners,fill=blue!10,text width=2.8cm,minimum height=1.2cm,align=center,font=\small},
+  p/.style={rectangle,draw,rounded corners,fill=orange!18,text width=4.6cm,minimum height=1.0cm,align=center,font=\small},
+  s/.style={rectangle,draw,rounded corners,fill=green!12,text width=2.8cm,minimum height=1.2cm,align=center,font=\small},
+  a/.style={-latex,semithick}]
+\node[b,minimum height=4.2cm] (sim) at (0,0) {Simulador (MuJoCo) y entrenamiento PPO};
+\node[s,minimum height=4.2cm] (rob) at (11,0) {Robot real};
+\node[p] (c1) at (5.5,1.4) {1. La política usa solo lo que el robot puede medir};
+\node[p] (c2) at (5.5,0) {2. El simulador imita los motores: retardo, zona muerta y variaciones al azar};
+\node[p] (c3) at (5.5,-1.4) {3. Mismas unidades, 30~ms por paso y mismos topes};
+\foreach \c in {c1,c2,c3} {\draw[a] (sim.east |- \c) -- (\c); \draw[a] (\c) -- (rob.west |- \c);}
+\draw[a,dashed] (rob.south) -- (11,-2.8) -- node[below,font=\scriptsize]{lo medido en el robot (sensores y cámaras) corrige el modelo del simulador} (0,-2.8) -- (sim.south);
+\end{tikzpicture}}
+\caption[Condiciones para pasar del simulador al robot.]{Condiciones para pasar una política del simulador al robot real y ciclo de corrección del modelo. Fuente: elaboración propia a partir de~\cite{tobin2017domain,hwangbo2019anymal}.}
+\label{fig:sim-a-robot}
+\end{figure}
+
+\section{Comparación con el Nova Spot Micro}
+
+La Tabla~\ref{tab:comparacion-robots} compara el robot de esta tesis con los de referencia. La
+diferencia de recursos explica las decisiones del trabajo: como los servos no controlan la
+fuerza ni la miden, no se puede copiar el control de esos robots; se parte de una marcha diseñada
+y se mide si una corrección aprendida la mejora. Por eso, la comparación que importa no es contra
+esos robots, sino entre dos condiciones del mismo robot: la marcha nominal sola y la marcha con
+corrección aprendida.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Comparación entre los robots de referencia y el Nova Spot Micro.]{Comparación entre los robots de referencia y el Nova Spot Micro. Fuente: elaboración propia a partir de~\cite{bledt2018cheetah3,hutter2016anymal} y del capítulo~\ref{cap:plataforma-fisica}.}
+\label{tab:comparacion-robots}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Aspecto & \bfseries MIT Cheetah~3 y ANYmal & \bfseries Nova Spot Micro (esta tesis) \\
+\midrule
+Motores & Diseñados para el robot, con control de fuerza (par) & Servos de posición de bajo costo (MG996R), sin medición de fuerza \\
+Sensores & Sensores articulares, IMU y estimación del estado del cuerpo & Potenciómetros y encoders magnéticos añadidos; cámaras externas \\
+Cómputo & Computador a bordo & PC externo con un Arduino Uno como interfaz \\
+Control & Optimización y control predictivo con el modelo dinámico & Marcha nominal más corrección aprendida (PPO) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Vacío identificado y aporte}
+
+Los trabajos revisados muestran resultados avanzados, pero en robots diseñados desde el
+principio para caminar de forma dinámica. Falta saber qué parte de esas ideas funciona en un
+robot educativo de bajo costo, con servos de posición, pocos sensores y cómputo modesto. La
+tesis no propone un algoritmo de aprendizaje nuevo. Su aporte es construir y documentar un
+sistema completo y comprobable en ese tipo de robot:
+\begin{itemize}
+    \item una marcha nominal de paso y gateo como base, ampliada después a seis marchas;
+    \item una capa de aprendizaje por refuerzo que solo corrige esa marcha, dentro de límites;
+    \item una evaluación con tres pruebas: margen de estabilidad estática, seguimiento de
+    posición articular y repetibilidad del patrón de marcha.
+\end{itemize}
+Estas pruebas permiten discutir no solo si el robot se desplaza, sino si lo hace de forma
+estable, continua y repetible.
+
+\section{Relación con los objetivos de la tesis}
+
+Cada objetivo responde a una conclusión de esta revisión:
+\begin{itemize}
+    \item \textbf{OE1:} los controladores avanzados dependen del hardware, así que primero hay
+    que dotar al robot de un hardware y un software que permitan moverlo y medirlo.
+    \item \textbf{OE2:} todos los enfoques se apoyan en un modelo del robot, así que hay que
+    construir su modelo cinemático y dinámico.
+    \item \textbf{OE3:} el aprendizaje por refuerzo es prometedor, pero en este robot conviene
+    usarlo como una corrección acotada de la marcha y no como control total.
+    \item \textbf{OE4:} como la simulación no es igual al robot, la evaluación debe hacerse con
+    pruebas medibles y no con una simple demostración visual de que el robot camina.
+\end{itemize}

@@ -3,8 +3,57 @@
 \usepackage{tikz}
 \usetikzlibrary{shapes,arrows,positioning,decorations.pathreplacing,babel}
 \usepackage{float}
+\usepackage{lscape}
+% Páginas horizontales: lscape gira el contenido y /Rotate gira la página en el visor de PDF.
+\newenvironment{paginahorizontal}%
+  {\clearpage\global\pdfpageattr\expandafter{\the\pdfpageattr/Rotate 90}\begin{landscape}}%
+  {\end{landscape}\clearpage\global\pdfpageattr{}}
+\usepackage[section]{placeins}
 \usepackage{graphicx}
+\usepackage{etoolbox}
+\usepackage{enumitem}
+% 13-nov-2026: listas, títulos de capítulo y párrafos más compactos.
+\setlist{itemsep=0.4ex,parsep=0pt,topsep=0.8ex}
+% Las figuras pueden compartir página con el texto en lugar de quedar solas.
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+% Títulos de sección, pies de figura y separación de flotantes más compactos.
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.4ex \@plus -.6ex \@minus -.2ex}{1.2ex \@plus .2ex}{\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.0ex \@plus -.5ex \@minus -.2ex}{0.9ex \@plus .2ex}{\normalfont\large\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-1.8ex \@plus -.5ex \@minus -.2ex}{0.7ex \@plus .2ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+\captionsetup{margin=15pt,skip=5pt}
+% 17-nov-2026: tablas ordenadas: encabezado gris en negrita, filas alternadas y más aire.
+\definecolor{filatabla}{gray}{0.94}
+\definecolor{cabeceratabla}{gray}{0.82}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+\AtBeginEnvironment{tabular}{\rowcolors{2}{filatabla}{white}}
+\AtBeginEnvironment{longtable}{\rowcolors{2}{filatabla}{white}}
+\setlength{\textfloatsep}{12pt plus 2pt minus 4pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\makeatletter
+\patchcmd{\@makechapterhead}{\vspace*{50\p@}}{\vspace*{10\p@}}{}{}
+\patchcmd{\@makechapterhead}{\vskip 40\p@}{\vskip 20\p@}{}{}
+\patchcmd{\@makeschapterhead}{\vspace*{50\p@}}{\vspace*{10\p@}}{}{}
+\patchcmd{\@makeschapterhead}{\vskip 40\p@}{\vskip 20\p@}{}{}
+\makeatother
 
+% Uniformidad: el texto dice «Tabla», así que los títulos y el índice también.
+\addto\captionsspanish{\renewcommand{\tablename}{Tabla}\renewcommand{\listtablename}{Índice de tablas}}
+% Ancho del número en el índice: evita que 14.10.10 se monte sobre el título.
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{1.5em}{2.8em}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{4.3em}{4.1em}}
+\makeatother
+\input{Chapters/datos/inventario_resultados}
 \begin{document}
 
 \frontmatter
@@ -13,24 +62,25 @@
 \title{Diseño de un sistema de control para la locomoción y estabilización de
 un robot cuadrúpedo basado en aprendizaje por refuerzo}
 \group{GED}
-\authors{
+\authors{%
 \texorpdfstring{\href{mailto:david.diazc@usantotomas.edu.co}
-{DAVID ESTEBAN DÍAZ CASTRO}}{David Esteban Díaz Castro}
-\\[0.5cm]
+{DAVID ESTEBAN DÍAZ CASTRO}}{David Esteban Díaz Castro}%
+\texorpdfstring{\\[0.5cm]}{, }%
 \texorpdfstring{\href{mailto:davidfdiaz@usantotomas.edu.co}
-{DAVID FELIPE DÍAZ SUESCA}}{David Felipe Díaz Suesca}
+{DAVID FELIPE DÍAZ SUESCA}}{David Felipe Díaz Suesca}%
 }
-\director{MsC. Armando Mateus Rojas}
-\codirector{PhD. Billy Vladimir Toro Tovar\\[0.5cm]
-MsC. Carlos Javier Mojica Casallas}
+\director{M.Sc. Armando Mateus Rojas}
+\codirector{Ph.D. Billy Vladimir Toro Tovar\\[0.5cm]
+M.Sc. Carlos Javier Mojica Casallas}
 \addresses{\groupname\\\deptname\\\univname}
 \date{2026}
-\subject{Proyecto de grado II -- documento final en construcción}
+\subject{Proyecto de grado II -- Ingeniería Electrónica, Universidad Santo Tomás}
 \keywords{robot cuadrúpedo, locomoción, ROS 2, Gazebo, MuJoCo,
 aprendizaje por refuerzo, estabilidad}
 
 \maketitle
-\setstretch{1.3}
+\setstretch{1.15}
+\setlength{\parskip}{1.0ex plus0.3ex minus0.2ex}
 \fancyhead{}
 \rhead{\thepage}
 \lhead{}
@@ -40,8 +90,10 @@ aprendizaje por refuerzo, estabilidad}
 \input{Chapters/00 Resumen}
 
 \tableofcontents
-\listoffigures
-\listoftables
+% El índice de tablas sigue en la misma página que el de figuras.
+{\let\cleardoublepage\relax\listoffigures}
+{\let\clearpage\relax\let\cleardoublepage\relax\vspace{1.5em}\listoftables}
+\clearpage
 
 \mainmatter
 \pagestyle{fancy}
@@ -52,25 +104,28 @@ aprendizaje por refuerzo, estabilidad}
 \input{Chapters/04 Justificación}
 \input{Chapters/05 Alcance final}
 \input{Chapters/06 Marco teorico}
-\input{Chapters/07 Marco conceptual}
-\input{Chapters/08 Estado del arte}
-\input{Chapters/09 Modelo matematico implementado}
-\input{Chapters/10 Metodologia ejecutada}
-\input{Chapters/11 Desarrollo}
-\input{Chapters/12 Plataforma fisica}
-\input{Chapters/13 Politicas PPO}
-\input{Chapters/14 Resultados}
-\input{Chapters/15 Discusion}
-\input{Chapters/16 Conclusiones}
-\input{Chapters/17 Trabajo futuro}
-\input{Chapters/18 Cronograma y presupuesto}
+\input{Chapters/07 Estado del arte}
+\input{Chapters/08 Modelo matematico implementado}
+\input{Chapters/09 Metodologia ejecutada}
+\input{Chapters/10 Desarrollo}
+\input{Chapters/11 Plataforma fisica}
+\input{Chapters/12 Politicas PPO}
+\input{Chapters/13 Resultados}
+\input{Chapters/14 Discusion}
+\input{Chapters/15 Conclusiones}
+\input{Chapters/16 Trabajo futuro}
+\input{Chapters/17 Cronograma y presupuesto}
 \appendix
-\input{Chapters/19 Anexos}
+\input{Chapters/18 Anexos}
 
 \addtocontents{toc}{\vspace{2em}}
 \backmatter
 
+\setcounter{biburllcpenalty}{7000}
+\setcounter{biburlucpenalty}{8000}
+\setcounter{biburlnumpenalty}{9000}
 \begin{otherlanguage}{english}
+\sloppy
 \printbibliography[title=Referencias,heading=bibintoc]
 \end{otherlanguage}
 

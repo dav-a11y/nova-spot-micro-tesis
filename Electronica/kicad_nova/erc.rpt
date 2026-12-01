@@ -1,0 +1,54 @@
+Informe de ERC (2026-11-17T15:49:41-0500, codificación UTF8)
+
+***** Hoja /
+
+***** Hoja /Encoders AS5600/
+
+***** Hoja /Potenciómetros/
+[lib_symbol_issues]: El símbolo 'LM324' se ha modificado en la biblioteca 'Amplifier_Operational'
+    ; warning
+    @(30,4800 mm, 160,0200 mm): Símbolo U17 [LM324]
+[lib_symbol_issues]: El símbolo 'LM324' se ha modificado en la biblioteca 'Amplifier_Operational'
+    ; warning
+    @(71,1200 mm, 160,0200 mm): Símbolo U19 [LM324]
+[lib_symbol_issues]: El símbolo 'LM324' se ha modificado en la biblioteca 'Amplifier_Operational'
+    ; warning
+    @(50,8000 mm, 160,0200 mm): Símbolo U18 [LM324]
+[lib_symbol_issues]: El símbolo 'LM324' se ha modificado en la biblioteca 'Amplifier_Operational'
+    ; warning
+    @(132,0800 mm, 81,2800 mm): Símbolo U17 [LM324]
+[lib_symbol_issues]: El símbolo 'LM324' se ha modificado en la biblioteca 'Amplifier_Operational'
+    ; warning
+    @(132,0800 mm, 106,6800 mm): Símbolo U17 [LM324]
+[lib_symbol_issues]: El símbolo 'LM324' se ha modificado en la biblioteca 'Amplifier_Operational'
+    ; warning
+    @(132,0800 mm, 30,4800 mm): Símbolo U17 [LM324]
+[lib_symbol_issues]: El símbolo 'LM324' se ha modificado en la biblioteca 'Amplifier_Operational'
+    ; warning
+    @(132,0800 mm, 55,8800 mm): Símbolo U17 [LM324]
+[lib_symbol_issues]: El símbolo 'LM324' se ha modificado en la biblioteca 'Amplifier_Operational'
+    ; warning
+    @(132,0800 mm, 132,0800 mm): Símbolo U18 [LM324]
+[lib_symbol_issues]: El símbolo 'LM324' se ha modificado en la biblioteca 'Amplifier_Operational'
+    ; warning
+    @(132,0800 mm, 157,4800 mm): Símbolo U18 [LM324]
+[lib_symbol_issues]: El símbolo 'LM324' se ha modificado en la biblioteca 'Amplifier_Operational'
+    ; warning
+    @(228,6000 mm, 30,4800 mm): Símbolo U18 [LM324]
+[lib_symbol_issues]: El símbolo 'LM324' se ha modificado en la biblioteca 'Amplifier_Operational'
+    ; warning
+    @(228,6000 mm, 55,8800 mm): Símbolo U18 [LM324]
+[lib_symbol_issues]: El símbolo 'LM324' se ha modificado en la biblioteca 'Amplifier_Operational'
+    ; warning
+    @(228,6000 mm, 132,0800 mm): Símbolo U19 [LM324]
+[lib_symbol_issues]: El símbolo 'LM324' se ha modificado en la biblioteca 'Amplifier_Operational'
+    ; warning
+    @(228,6000 mm, 157,4800 mm): Símbolo U19 [LM324]
+[lib_symbol_issues]: El símbolo 'LM324' se ha modificado en la biblioteca 'Amplifier_Operational'
+    ; warning
+    @(228,6000 mm, 81,2800 mm): Símbolo U19 [LM324]
+[lib_symbol_issues]: El símbolo 'LM324' se ha modificado en la biblioteca 'Amplifier_Operational'
+    ; warning
+    @(228,6000 mm, 106,6800 mm): Símbolo U19 [LM324]
+
+**Mensajes ERC: 15. Errores0, Avisos 15

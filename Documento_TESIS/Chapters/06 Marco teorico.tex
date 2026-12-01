@@ -1,52 +1,180 @@
-\chapter{Marco teórico}
+\chapter{Marco teórico y conceptual}
+\label{cap:marco-teorico}
 
 \section{Locomoción cuadrúpeda}
 
 Un robot cuadrúpedo alterna fases de apoyo y oscilación para desplazar el cuerpo sin perder estabilidad. La secuencia temporal de estas fases define la marcha. En una marcha estática, el movimiento se ejecuta con suficiente lentitud para que el equilibrio pueda analizarse principalmente mediante la proyección del centro de masa y el polígono formado por los pies en contacto. En una marcha dinámica también deben considerarse la velocidad, la aceleración, las fuerzas de reacción y los efectos inerciales~\cite{zamani2011dynamics}.
 
-Las plataformas cuadrúpedas modernas utilizan doce articulaciones actuadas, normalmente tres por extremidad. Esta configuración permite posicionar cada pie en tres dimensiones y controlar simultáneamente la postura del tronco~\cite{bledt2018cheetah3,hutter2016anymal}.
+Las plataformas cuadrúpedas modernas suelen utilizar doce articulaciones actuadas, normalmente tres por extremidad. Esta configuración permite posicionar cada pie en tres dimensiones y controlar simultáneamente la postura del tronco~\cite{bledt2018cheetah3,hutter2016anymal}.
+Una pata necesita al menos dos grados de libertad para avanzar, uno para levantarla y otro
+para llevarla hacia adelante; con tres puede además colocar el pie en cualquier punto de su
+alcance, y por eso es la configuración más habitual~\cite{siegwart2011amr,siegwart2021locomotion}.
 
-\section{Teorías y modelos que sustentan el análisis}
+\subsection{Marcha, ciclo y fases}
 
-El fenómeno estudiado en esta tesis es la locomoción coordinada de un robot
-cuadrúpedo con actuadores de posición y recursos limitados. Para explicarlo y
-analizarlo se emplean cinco fundamentos principales: teoría de locomoción
-cuadrúpeda, modelado cinemático, modelado dinámico y de contacto, control
-discreto de marcha, y aprendizaje por refuerzo.
+Caminar es repetir un mismo movimiento. Cada pata pasa una parte del tiempo apoyada en el
+suelo, empujando el cuerpo hacia adelante (\emph{fase de apoyo}), y otra parte en el aire,
+volviendo a su posición inicial (\emph{fase de vuelo} u \emph{oscilación}). El intervalo que
+tarda una pata en repetir su movimiento es el \emph{ciclo de marcha}. Una \emph{marcha} es la
+manera en que las cuatro patas se coordinan dentro de ese ciclo: el orden en que se levantan y
+se apoyan~\cite{siegwart2011amr}. El número de secuencias posibles crece muy rápido con el
+número de patas: para $k$ patas hay $(2k-1)!$ secuencias de eventos de levantar y apoyar, es
+decir, $7!=5040$ en un cuadrúpedo~\cite{siegwart2021locomotion}. En la práctica, los animales
+usan unas pocas, que se describen con dos números~\cite{hildebrand1965gaits,alexander1984gaits}:
+\begin{itemize}
+    \item el \emph{factor de apoyo} $\beta$, la fracción del ciclo que cada pata pasa en el
+    suelo. Si $\beta>0{,}5$, cada pata está más tiempo apoyada que en el aire y, en las marchas
+    simétricas, siempre hay al menos dos patas en el suelo, como al caminar; si $\beta<0{,}5$, hay instantes en que el
+    cuerpo queda con pocas patas apoyadas o en el aire, como al correr;
+    \item el \emph{desfase} de cada pata, la fracción del ciclo en que comienza su movimiento
+    respecto de una pata de referencia. Dos patas con el mismo desfase se mueven a la vez.
+\end{itemize}
 
-La teoría de locomoción cuadrúpeda permite describir la marcha como una
-secuencia temporal de apoyos y oscilaciones. A partir de esta teoría se definen
-los modos de paso y gateo, el ciclo de marcha, las fases de contacto y el
-criterio de estabilidad estática basado en la relación entre el centro de masa y
-el polígono de soporte. Este fundamento sustenta la Prueba de Margen de
-Estabilidad Estática y la interpretación de contactos durante la marcha.
+La Figura~\ref{fig:muybridge-perro} muestra las cuatro marchas principales en un perro real,
+fotografiadas por Muybridge en 1887 con una batería de cámaras disparadas en
+secuencia~\cite{muybridge1887}: el gateo y el paso, que son similares porque mueven las patas en
+el mismo orden y solo difieren en el tiempo de apoyo, y el trote y el galope. Las marchas de un robot se representan de dos maneras
+complementarias. El \emph{diagrama de apoyos} (Figura~\ref{fig:diagrama-apoyos}) dibuja, para
+cada pata, una barra en los instantes del ciclo en que está apoyada, de modo que los huecos son
+los tramos en el aire. La \emph{vista superior con desfases}
+(Figura~\ref{fig:desfases-marchas}) indica junto a cada pata su desfase, de modo que se ve de un
+vistazo qué patas se mueven juntas. Ambas figuras usan los valores de las seis marchas que
+ejecuta el robot de esta tesis (capítulo~\ref{cap:ppo-fisico}). Muestran el patrón que se le
+ordena al robot: como en los ensayos estuvo suspendido, sus patas no tocaron el suelo, y los
+apoyos reales sobre el suelo se estudiaron en simulación.
 
-El modelo cinemático explica la relación entre las posiciones articulares y la
-posición cartesiana de cada pie. Este modelo permite transformar trayectorias de
-los pies en referencias para las doce articulaciones, verificar si una postura
-es alcanzable y analizar continuidad entre muestras. Por ello, sustenta el
-diseño de las marchas nominales y la Prueba de Seguimiento de Posición
-Articular.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{MarcoTeorico/secuencias_perro_muybridge.png}
+\caption[Gateo y paso, trote y galope del perro (Muybridge, 1887).]{Gateo y paso, trote y galope del perro (Muybridge, 1887)~\cite{muybridge1887}. En el animal, el gateo y el paso comparten la secuencia de patas y se distinguen por el factor de apoyo $\beta$. Fuente: láminas 704, 705 y 707 de Muybridge, dominio público (Wikimedia Commons).}
+\label{fig:muybridge-perro}
+\end{figure}
 
-El modelo dinámico y de contacto permite interpretar la interacción entre el
-cuerpo del robot, los actuadores y el suelo. Aunque el proyecto utiliza un
-modelo nominal no identificado físicamente, este fundamento es necesario para
-simular masas, inercias, gravedad, fricción, fuerzas de contacto y perturbaciones
-en Gazebo y MuJoCo. También permite explicar por qué una validación en
-simulación debe contrastarse posteriormente con mediciones físicas.
+\subsection{Tipos de marcha}
 
-El control discreto mediante una máquina de estados finitos permite organizar la
-marcha en fases repetibles. Cada estado define qué pata está en oscilación, qué
-patas deben permanecer en apoyo y qué referencia debe enviarse al controlador.
-Este modelo sustenta la generación de patrones de paso y gateo, además de la
-Prueba de Repetibilidad del Patrón de Marcha.
+Las marchas usadas en esta tesis son las siguientes:
+\begin{itemize}
+    \item \textbf{Gateo} (\emph{crawl}): una sola pata en el aire cada vez, con una pausa con las
+    cuatro apoyadas entre un paso y el siguiente ($\beta\approx0{,}81$). Es la marcha más lenta y
+    la más conservadora, porque siempre mantiene al menos tres patas en el suelo.
+    \item \textbf{Paso} (\emph{walk}): el mismo orden que el gateo, pero continuo y sin pausas
+    ($\beta=0{,}75$). Las patas se levantan en la secuencia trasera izquierda, delantera
+    izquierda, trasera derecha y delantera derecha, la llamada secuencia lateral, que es la
+    habitual en perros y caballos~\cite{hildebrand1965gaits}.
+    \item \textbf{Trote} (\emph{trot}): las patas diagonales se mueven juntas (delantera
+    izquierda con trasera derecha, y luego las otras dos), con dos patas apoyadas en cada
+    instante ($\beta=0{,}5$).
+    \item \textbf{Carrera} (\emph{running trot}): un trote más rápido en el que cada pata pasa
+    menos de la mitad del ciclo apoyada ($\beta=0{,}45$), de modo que en el patrón ordenado,
+    entre el apoyo de un par diagonal y el del otro, hay un breve instante con las cuatro patas
+    en el aire.
+    \item \textbf{Galope transverso} (\emph{transverse gallop}): las dos patas traseras se
+    mueven casi juntas (la derecha, y una décima de ciclo después la izquierda) y medio ciclo
+    más tarde lo hacen las dos delanteras, en el mismo orden cruzado: primero la izquierda y
+    luego la derecha ($\beta=0{,}40$). Es la
+    marcha rápida de perros y caballos; en ellos incluye una fase con las cuatro patas en el
+    aire~\cite{hildebrand1965gaits}.
+    \item \textbf{Pace o ambladura}: las dos patas de un mismo lado se mueven juntas
+    ($\beta=0{,}5$). La usan, por ejemplo, los camellos y algunos caballos; obliga a llevar el
+    peso del cuerpo hacia el lado apoyado.
+\end{itemize}
 
-El aprendizaje por refuerzo sustenta la capa correctiva propuesta. En este
-enfoque, una política aprende a seleccionar acciones a partir de observaciones y
-recompensas. En la tesis, estas acciones se delimitan como correcciones pequeñas
-sobre referencias nominales, no como comandos directos de PWM. Este fundamento
-permite analizar la comparación entre marcha nominal y marcha nominal con
-corrección aprendida, manteniendo límites y supervisión de seguridad.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{MarcoTeorico/diagrama_apoyos_marchas.png}
+\caption[Diagrama de apoyos de las seis marchas.]{Diagrama de apoyos de las seis marchas, en la convención de Hildebrand~\cite{hildebrand1965gaits}: en negro, el intervalo del ciclo en que la pata está en el suelo, y rayado, el intervalo en que está en el aire. Fuente: elaboración propia a partir del generador de marchas del entrenamiento.}
+\label{fig:diagrama-apoyos}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{MarcoTeorico/desfases_marchas.png}
+\caption[Desfase de las patas en las seis marchas.]{Desfase de las patas en las seis marchas. Fuente: elaboración propia con \texttt{generar\_figuras\_marco\_teorico.py}, a partir del generador de marchas del entrenamiento.}
+\label{fig:desfases-marchas}
+\end{figure}
+
+Cada marcha es más conveniente en un intervalo de velocidades: los animales cambian de paso a
+trote y de trote a galope al acelerar porque cada una gasta menos energía en su propio intervalo
+de velocidad~\cite{hoyt1981energetics,siegwart2021locomotion}.
+
+\subsection{Marcha estática y marcha dinámica}
+
+Una marcha es \emph{estáticamente estable} si el cuerpo está sostenido en todo momento por al
+menos tres patas y la proyección vertical de su centro de masa cae dentro del polígono que
+forman los pies apoyados: aunque todas las articulaciones se detuvieran de golpe, el robot no se
+caería. Es una forma de caminar segura, pero lenta. En una marcha \emph{dinámica}, en cambio, hay
+instantes con menos de tres patas en el suelo, y el robot solo se mantiene en pie porque sigue
+moviéndose: es más rápida y eficiente, pero exige más de los actuadores y del
+control~\cite{siegwart2011amr,siegwart2021locomotion}. La Figura~\ref{fig:estabilidad} compara
+ambos casos. La distancia entre el centro de masa y el borde más cercano del polígono de apoyo es
+el \emph{margen de estabilidad estática}, la magnitud que mide la Prueba de Margen de Estabilidad
+Estática de esta tesis (sección~\ref{sec:metodologia-pruebas}). Por su patrón de apoyo, el gateo y el
+paso son marchas estáticas, con al menos tres patas siempre apoyadas; el trote y el pace tienen
+dos, el galope llega a tener una sola y la carrera tiene instantes con ninguna, de modo que son
+dinámicas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{MarcoTeorico/estabilidad_estatica_dinamica.png}
+\caption[Marchas estática y dinámica.]{Marchas estática y dinámica. Fuente: elaboración propia con \texttt{generar\_figuras\_marco\_teorico.py}.}
+\label{fig:estabilidad}
+\end{figure}
+
+\section{Conceptos del trabajo y cómo se relacionan}
+\label{sec:conceptos}
+
+Este trabajo se apoya en cinco conceptos, que se encadenan como muestra la
+Figura~\ref{fig:mapa-conceptos}: el robot real impone las condiciones; el modelo describe
+matemáticamente cómo se mueve; el control decide qué movimiento hacer; el aprendizaje corrige ese
+movimiento, y la evaluación comprueba si el resultado es bueno. Cada concepto corresponde a un
+objetivo específico.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.6cm,
+  c/.style={rectangle,draw,rounded corners,fill=blue!10,text width=2.55cm,minimum height=1.55cm,align=center,font=\small},
+  e/.style={rectangle,draw,rounded corners,fill=green!12,text width=2.55cm,minimum height=1.55cm,align=center,font=\small},
+  oe/.style={font=\scriptsize\itshape,text=black!70},
+  a/.style={-latex,semithick}]
+\node[c] (pla) {\textbf{Plataforma}\\el robot real y sus límites};
+\node[c,right=of pla] (mod) {\textbf{Modelo}\\cinemático y dinámico};
+\node[c,right=of mod] (con) {\textbf{Control}\\marcha nominal};
+\node[c,right=of con] (apr) {\textbf{Aprendizaje}\\corrección PPO};
+\node[e,right=of apr] (eva) {\textbf{Evaluación}\\tres pruebas};
+\draw[a] (pla) -- (mod); \draw[a] (mod) -- (con); \draw[a] (con) -- (apr); \draw[a] (apr) -- (eva);
+\draw[a,dashed] (eva.south) -- ++(0,-0.5) -| node[pos=0.25,below,font=\scriptsize]{lo que se aprende de las pruebas mejora el modelo y el control} (mod.south);
+\node[oe,above=0.1cm of pla] {OE1};
+\node[oe,above=0.1cm of mod] {OE2};
+\node[oe,above=0.1cm of con] {OE3};
+\node[oe,above=0.1cm of apr] {OE3};
+\node[oe,above=0.1cm of eva] {OE4};
+\end{tikzpicture}}
+\caption[Relación entre conceptos y objetivos.]{Relación entre conceptos y objetivos. Fuente: elaboración propia.}
+\label{fig:mapa-conceptos}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Plataforma cuadrúpeda.} Es el Nova Spot Micro del laboratorio. Sus servos,
+    sensores y electrónica fijan lo que se puede hacer: cualquier estrategia debe funcionar con
+    ese robot y no solo en simulación.
+    \item \textbf{Modelo cinemático y dinámico.} La cinemática relaciona los ángulos de las
+    articulaciones con la posición de cada pie; la dinámica añade masas, gravedad, fricción y
+    contactos. El modelo se usa en la simulación y en el entrenamiento; como sus masas e inercias
+    no se midieron en el robot, se trata como un modelo nominal y no como un gemelo digital.
+    \item \textbf{Control de locomoción.} Es la marcha nominal: una secuencia diseñada de
+    posiciones de las patas, organizada en fases, que dice en cada instante qué pata está en el
+    aire y a dónde debe ir cada articulación.
+    \item \textbf{Aprendizaje por refuerzo correctivo.} Una red neuronal entrenada con PPO suma
+    pequeñas correcciones a la marcha nominal, sin reemplazarla
+    (sección~\ref{sec:rl-residual}).
+    \item \textbf{Evaluación de la caminata.} Tres pruebas dicen si la marcha es buena: el
+    margen de estabilidad estática, el seguimiento de la posición articular y la repetibilidad
+    del patrón de marcha.
+\end{itemize}
+
+
 
 \section{Modelado cinemático}
 
@@ -68,10 +196,15 @@ La relación diferencial entre velocidad articular y velocidad cartesiana se obt
 
 Estas relaciones permiten generar trayectorias de los pies y transformarlas en referencias articulares para el controlador de posición.
 
-\section{Dinámica y contacto}
+La orientación del cuerpo se describe con tres ángulos: el \emph{alabeo}, giro alrededor del
+eje longitudinal (de delante a atrás); el \emph{cabeceo}, giro alrededor del eje transversal, y la
+\emph{guiñada}, giro alrededor del eje vertical, que determina el rumbo. Como los programas, los
+registros y las gráficas usan los nombres en inglés, en este documento alabeo y \emph{roll},
+cabeceo y \emph{pitch}, y guiñada y \emph{yaw} se usan como equivalentes.
 
-El modelo dinámico de un cuadrúpedo con base flotante puede escribirse como
+\section{Dinámica y control discreto de marcha}
 
+El modelo dinámico de un cuadrúpedo con base flotante es
 \begin{equation}
     \mathbf{M}(\mathbf{q})\ddot{\mathbf{q}}+
     \mathbf{h}(\mathbf{q},\dot{\mathbf{q}})=
@@ -79,61 +212,131 @@ El modelo dinámico de un cuadrúpedo con base flotante puede escribirse como
     \mathbf{J}_{c}^{\mathsf{T}}\boldsymbol{\lambda},
     \label{eq:dinamica}
 \end{equation}
-
-donde $\mathbf{M}$ es la matriz de inercia, $\mathbf{h}$ agrupa los términos de Coriolis, centrífugos y gravitacionales, $\boldsymbol{\tau}$ contiene los esfuerzos actuados y $\boldsymbol{\lambda}$ representa las fuerzas de contacto. Los controladores de cuerpo completo y predictivos incorporan esta dinámica junto con restricciones de fricción, contacto y saturación~\cite{bellicoso2018dynamic,dicarlo2018mpc,neunert2018wholebody}.
-
-\section{Control discreto de marcha}
-
-Una máquina de estados finitos describe una marcha mediante posturas y transiciones. Cada estado identifica las extremidades en apoyo y oscilación, además de las referencias articulares o cartesianas. Para el gateo se mueve una extremidad a la vez con el propósito de conservar un triángulo de apoyo. Este enfoque proporciona una referencia nominal interpretable y permite incorporar límites antes de operar el hardware.
+donde $\mathbf{M}$ es la matriz de inercia, $\mathbf{h}$ agrupa los términos de Coriolis,
+centrífugos y gravitacionales, $\boldsymbol{\tau}$ son los pares de los motores y
+$\boldsymbol{\lambda}$ las fuerzas de contacto con el suelo~\cite{bellicoso2018dynamic,dicarlo2018mpc,neunert2018wholebody}.
+Para generar la marcha nominal se usa una máquina de estados finitos: cada estado indica qué
+patas están apoyadas, cuál está en el aire y qué referencia se envía a las articulaciones.
 
 \section{Aprendizaje por refuerzo}
+\label{sec:rl-teoria}
 
-En aprendizaje por refuerzo, el agente observa el estado del sistema, ejecuta una acción y recibe una recompensa. El objetivo es aprender una política $\pi(\mathbf{a}\mid\mathbf{s})$ que maximice el retorno esperado. En locomoción, las observaciones pueden incluir orientación, velocidades, estado articular, contactos y fase de marcha; las acciones pueden corresponder a correcciones sobre referencias nominales.
+El aprendizaje por refuerzo es aprender por prueba y error. Un \emph{agente} (aquí, una red
+neuronal) observa el estado del sistema, ejecuta una acción y recibe una \emph{recompensa}, un
+número que dice qué tan buena fue. Repitiendo este ciclo miles de veces
+(Figura~\ref{fig:ciclo-rl}), el agente aprende una \emph{política} $\pi(\mathbf{a}\mid\mathbf{s})$,
+la regla que elige la acción en cada estado, que obtiene la mayor recompensa acumulada.
 
-Los resultados publicados muestran que la elección de la recompensa puede inducir patrones de locomoción coordinados y favorecer comportamientos energéticamente eficientes~\cite{heess2017emergence,fu2021energy}. En este proyecto la política no comandará directamente las señales PWM: generará correcciones acotadas que serán verificadas por el supervisor de seguridad.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  b/.style={rectangle,draw,rounded corners,text width=3.6cm,minimum height=1.4cm,align=center,font=\small},
+  a/.style={-latex,semithick}]
+\node[b,fill=orange!18] (ag) at (0,0) {\textbf{Agente}\\política (red neuronal)};
+\node[b,fill=green!12] (en) at (8.5,0) {\textbf{Entorno}\\robot simulado\\en MuJoCo};
+\draw[a] (ag.north) -- ++(0,0.9) -| (en.north);
+\node[font=\small,fill=white] at (4.25,1.6) {acción $\mathbf{a}_t$: corrección de las articulaciones};
+\draw[a] (en.west) -- (ag.east);
+\node[font=\small,fill=white] at (4.25,0.3) {recompensa $r_t$};
+\draw[a] (en.south) -- ++(0,-0.9) -| (ag.south);
+\node[font=\small,fill=white] at (4.25,-1.6) {estado $\mathbf{s}_{t+1}$: ángulos y fase de la marcha};
+\end{tikzpicture}
+\caption[Ciclo del aprendizaje por refuerzo.]{Ciclo del aprendizaje por refuerzo. Fuente: elaboración propia a partir de~\cite{sutton2018rl}.}
+\label{fig:ciclo-rl}
+\end{figure}
 
-\subsection{Proceso de decisión de Markov y retorno}
+En este proyecto la política no mueve directamente los servos: genera correcciones acotadas que
+se suman a la marcha nominal (sección~\ref{sec:rl-residual}).
 
-El problema se formaliza como un proceso de decisión de Markov (MDP) $(\mathcal{S},\mathcal{A},P,r,\gamma)$~\cite{sutton2018rl}. En cada paso de control $t$ el agente recibe una observación $\mathbf{s}_t\in\mathcal{S}$, elige una acción $\mathbf{a}_t\in\mathcal{A}$ según la política estocástica $\pi_\theta(\mathbf{a}_t\mid\mathbf{s}_t)$, de parámetros $\theta$, y el entorno responde con un nuevo estado $\mathbf{s}_{t+1}\sim P(\cdot\mid\mathbf{s}_t,\mathbf{a}_t)$ y una recompensa escalar $r_t$. El objetivo es maximizar el retorno descontado esperado
+\subsection{Formulación}
+
+El problema se formaliza como un proceso de decisión de Markov~\cite{sutton2018rl}. En cada paso
+$t$ el agente observa $\mathbf{s}_t$, elige $\mathbf{a}_t$ con la política $\pi_\theta$ de
+parámetros $\theta$ y recibe $r_t$. El objetivo es maximizar el retorno descontado esperado
 \begin{equation}
-    J(\theta)=\mathbb{E}_{\tau\sim\pi_\theta}\left[\sum_{t=0}^{T-1}\gamma^{t}r_t\right],
+    J(\theta)=\mathbb{E}_{\pi_\theta}\left[\sum_{t=0}^{T-1}\gamma^{t}r_t\right],
     \label{eq:retorno}
 \end{equation}
-donde $\tau=(\mathbf{s}_0,\mathbf{a}_0,r_0,\ldots)$ es una trayectoria y $\gamma\in[0,1)$ es el factor de descuento, que fija cuánto pesan las recompensas futuras. Con $\gamma=0{,}99$, usado en este trabajo, el horizonte efectivo es del orden de $1/(1-\gamma)=100$ pasos, es decir, unos 3~s con el periodo de control de 30~ms: algo más que un ciclo completo de gateo.
-
-Dos funciones auxiliares describen la calidad de un estado y de una acción: la función de valor $V^{\pi}(\mathbf{s})=\mathbb{E}_\pi[\sum_{k\ge0}\gamma^k r_{t+k}\mid\mathbf{s}_t=\mathbf{s}]$ y la función acción-valor $Q^{\pi}(\mathbf{s},\mathbf{a})$, que fija además la primera acción. Su diferencia es la \emph{ventaja}
-\begin{equation}
-    A^{\pi}(\mathbf{s},\mathbf{a})=Q^{\pi}(\mathbf{s},\mathbf{a})-V^{\pi}(\mathbf{s}),
-\end{equation}
-que indica si una acción es mejor ($A>0$) o peor ($A<0$) que el comportamiento medio de la política en ese estado.
-
-\subsection{Gradiente de la política y arquitectura actor-crítico}
-
-Los métodos de gradiente de la política ajustan $\theta$ en la dirección que aumenta $J(\theta)$. El teorema del gradiente de la política permite estimarla a partir de trayectorias muestreadas~\cite{sutton2018rl}:
+donde el factor de descuento $\gamma=0{,}99$ fija cuánto pesan las recompensas futuras: el agente
+mira unos 100 pasos hacia adelante, unos 3~s de marcha. La \emph{ventaja}
+$A(\mathbf{s},\mathbf{a})$ dice si una acción fue mejor ($A>0$) o peor ($A<0$) que lo que la
+política hace en promedio en ese estado. La política se mejora moviendo $\theta$ en la dirección
+del gradiente~\cite{sutton2018rl}
 \begin{equation}
     \nabla_\theta J(\theta)=\mathbb{E}_{t}\left[\nabla_\theta\log\pi_\theta(\mathbf{a}_t\mid\mathbf{s}_t)\,\hat{A}_t\right],
     \label{eq:gradiente-politica}
 \end{equation}
-donde $\hat{A}_t$ es una estimación de la ventaja. En la arquitectura actor-crítico se entrenan simultáneamente dos redes: el \emph{actor}, que representa $\pi_\theta$, y el \emph{crítico}, que aproxima $V_\phi(\mathbf{s})$ y sirve para calcular $\hat{A}_t$ con menor varianza que el retorno observado.
-
-Para acciones continuas, como las correcciones articulares de este proyecto, el actor produce la media $\boldsymbol{\mu}_\theta(\mathbf{s})$ de una distribución gaussiana diagonal, $\pi_\theta(\mathbf{a}\mid\mathbf{s})=\mathcal{N}(\boldsymbol{\mu}_\theta(\mathbf{s}),\operatorname{diag}(\boldsymbol{\sigma}^2))$, con desviaciones $\boldsymbol{\sigma}$ que también se aprenden. Durante el entrenamiento la acción se muestrea de esa distribución, lo que produce la exploración; en la evaluación y en el robot se usa directamente la media (política determinista).
-
-\subsection{Estimación generalizada de la ventaja}
-
-La ventaja se estima con GAE (\emph{Generalized Advantage Estimation})~\cite{schulman2016gae}, que combina el error temporal de un paso
+que hace más probables las acciones con ventaja positiva. Se entrenan dos redes: el \emph{actor},
+que es la política, y el \emph{crítico}, que estima el valor de cada estado $V_\phi(\mathbf{s})$
+para calcular la ventaja. El actor da la media de una distribución gaussiana: durante el
+entrenamiento la acción se sortea alrededor de esa media, lo que produce la exploración, y en el
+robot se usa la media directamente. La ventaja se estima con GAE~\cite{schulman2016gae}, que
+combina los errores de un paso $\delta_t=r_t+\gamma V_\phi(\mathbf{s}_{t+1})-V_\phi(\mathbf{s}_t)$:
 \begin{equation}
-    \delta_t=r_t+\gamma V_\phi(\mathbf{s}_{t+1})-V_\phi(\mathbf{s}_t)
-\end{equation}
-en una suma ponderada exponencialmente:
-\begin{equation}
-    \hat{A}_t=\sum_{l=0}^{T-t-1}(\gamma\lambda)^{l}\,\delta_{t+l}.
+    \hat{A}_t=\sum_{l=0}^{T-t-1}(\gamma\lambda)^{l}\,\delta_{t+l},
     \label{eq:gae}
 \end{equation}
-El parámetro $\lambda\in[0,1]$ regula el compromiso entre sesgo y varianza: con $\lambda=0$ solo se usa el error de un paso (poca varianza, más sesgo del crítico) y con $\lambda=1$ se usa el retorno completo (sin sesgo, mucha varianza). En este trabajo se emplea $\lambda=0{,}95$. El objetivo del crítico es el retorno estimado $\hat{R}_t=\hat{A}_t+V_\phi(\mathbf{s}_t)$.
+con $\lambda=0{,}95$, que equilibra el sesgo y la variación de la estimación.
 
 \subsection{Optimización de política proximal (PPO)}
 
-Aplicar el gradiente~\eqref{eq:gradiente-politica} con pasos grandes puede degradar bruscamente la política, porque los datos fueron recogidos con la política anterior. PPO (\emph{Proximal Policy Optimization})~\cite{schulman2017ppo} limita cuánto puede cambiar la política en cada actualización, con una idea cercana a TRPO~\cite{schulman2015trpo} pero mucho más sencilla de implementar. Se define la razón de probabilidades entre la política nueva y la que recogió los datos,
+La idea de PPO (\emph{Proximal Policy Optimization})~\cite{schulman2017ppo} es reutilizar cada
+lote de experiencia varias veces sin permitir que una sola actualización cambie demasiado la
+política. Para cada acción se compara su probabilidad bajo la política nueva con la que tenía
+cuando se recogieron los datos; su cociente es $\rho_t$. La ventaja $\hat{A}_t$ indica si la
+acción dio un resultado mejor o peor que el esperado. Si fue mejor, PPO favorece que vuelva a
+ocurrir; si fue peor, la desfavorece. El recorte del objetivo limita el beneficio que se atribuye
+a cambios de probabilidad fuera del intervalo $[0{,}8,1{,}2]$. No congela la red ni detiene toda
+la actualización: los demás ejemplos y el crítico siguen contribuyendo al ajuste. La
+Figura~\ref{fig:ppo-flujo} resume la idea.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  b/.style={rectangle,draw,rounded corners,fill=blue!10,text width=3.6cm,minimum height=1.0cm,align=center,font=\small},
+  g/.style={rectangle,draw,rounded corners,fill=green!12,text width=3.3cm,minimum height=1.0cm,align=center,font=\small},
+  tope/.style={rectangle,draw,rounded corners,fill=black!8,text width=3.3cm,minimum height=1.0cm,align=center,font=\small},
+  d/.style={diamond,draw,fill=orange!18,aspect=2.0,inner sep=1pt,align=center,font=\small},
+  a/.style={-latex,semithick},
+  l/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+\node[b] (dat) at (0,0) {Datos recogidos: estado, acción y ventaja $\hat{A}$ de cada paso};
+\node[b] (rho) at (0,-1.7) {Calcular $\rho$ = probabilidad nueva / probabilidad anterior};
+\node[d] (sig) at (0,-3.6) {¿$\hat{A}>0$?\\(¿fue buena?)};
+\node[d] (alt) at (-4.6,-5.6) {¿$\rho>1{,}2$?};
+\node[d] (baj) at (4.6,-5.6) {¿$\rho<0{,}8$?};
+\node[g] (sube) at (-6.6,-7.8) {Hacer la acción más probable};
+\node[tope] (topa) at (-2.6,-7.8) {El objetivo recortado ya no premia subir más};
+\node[g] (baja) at (6.6,-7.8) {Hacer la acción menos probable};
+\node[tope] (topb) at (2.6,-7.8) {El objetivo recortado ya no premia bajar más};
+\node[b] (act) at (0,-9.8) {Actualizar la red con todas las acciones del minilote};
+\node[d] (fin) at (0,-11.8) {¿Quedan épocas\\y KL $<0{,}03$?};
+\node[b] (nue) at (0,-13.9) {Recoger datos nuevos con la política actualizada};
+\draw[a] (dat) -- (rho);
+\draw[a] (rho) -- (sig);
+\draw[a] (sig.west) -| node[l,pos=0.25]{sí} (alt.north);
+\draw[a] (sig.east) -| node[l,pos=0.25]{no} (baj.north);
+\draw[a] (alt.west) -| node[l,pos=0.3]{no} (sube.north);
+\draw[a] (alt.east) -| node[l,pos=0.3]{sí} (topa.north);
+\draw[a] (baj.east) -| node[l,pos=0.3]{no} (baja.north);
+\draw[a] (baj.west) -| node[l,pos=0.3]{sí} (topb.north);
+\draw[a] (sube.south) |- (act.west);
+\draw[a] (topa.south) |- ([yshift=0.2cm]act.west);
+\draw[a] (baja.south) |- (act.east);
+\draw[a] (topb.south) |- ([yshift=0.2cm]act.east);
+\draw[a] (act) -- (fin);
+\draw[a] (fin.east) -- node[l,above,pos=0.35]{sí: otra época} (9.2,-11.8) -- (9.2,-1.7) -- (rho.east);
+\draw[a] (fin) -- node[l,right]{no} (nue);
+\end{tikzpicture}}
+\caption[Actualización de la política PPO.]{Actualización de la política PPO. Fuente: elaboración propia a partir de~\cite{schulman2017ppo}.}
+\label{fig:ppo-flujo}
+\end{figure}
+
+En términos formales, aplicar el gradiente~\eqref{eq:gradiente-politica} con pasos grandes puede
+degradar bruscamente la política, porque los datos fueron recogidos con la política anterior. PPO
+reduce el incentivo para cambios grandes mediante el recorte del objetivo; esto no impone por sí
+solo un límite matemático al cambio total de la política. Se define la razón de
+probabilidades entre la política nueva y la que recogió los datos,
 \begin{equation}
     \rho_t(\theta)=\frac{\pi_\theta(\mathbf{a}_t\mid\mathbf{s}_t)}{\pi_{\theta_{\text{ant}}}(\mathbf{a}_t\mid\mathbf{s}_t)},
 \end{equation}
@@ -142,7 +345,20 @@ y se maximiza el objetivo recortado
     L^{\text{CLIP}}(\theta)=\mathbb{E}_t\Big[\min\big(\rho_t(\theta)\hat{A}_t,\;\operatorname{clip}(\rho_t(\theta),1-\epsilon,1+\epsilon)\,\hat{A}_t\big)\Big].
     \label{eq:ppo-clip}
 \end{equation}
-Si una acción resultó mejor que lo esperado ($\hat{A}_t>0$), el objetivo deja de premiar el aumento de su probabilidad cuando $\rho_t$ supera $1+\epsilon$; si resultó peor ($\hat{A}_t<0$), deja de premiar su reducción por debajo de $1-\epsilon$. Así cada actualización queda dentro de una región de confianza alrededor de la política anterior. Se usa $\epsilon=0{,}2$.
+La Figura~\ref{fig:ppo-recorte} dibuja este objetivo. Si una acción resultó mejor que lo esperado
+($\hat{A}_t>0$), el objetivo deja de aumentar cuando $\rho_t$ supera $1+\epsilon$; si resultó
+peor ($\hat{A}_t<0$), deja de mejorar al reducir $\rho_t$ por debajo de $1-\epsilon$. El recorte
+limita la contribución de cada muestra al objetivo sustituto, pero no garantiza por sí mismo que
+la política completa permanezca dentro de una región de confianza. En este trabajo se usa
+$\epsilon=0{,}2$ y, además, un umbral de divergencia KL para omitir las pasadas restantes cuando
+la política cambia demasiado.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{MarcoTeorico/ppo_objetivo_recortado.png}
+\caption[Función objetivo recortada de PPO.]{Función objetivo recortada de PPO. Fuente: elaboración propia a partir de~\cite{schulman2017ppo}, con \texttt{generar\_figuras\_marco\_teorico.py}.}
+\label{fig:ppo-recorte}
+\end{figure}
 
 La función de pérdida total que se minimiza combina el objetivo recortado, el error del crítico y un término de entropía:
 \begin{equation}
@@ -153,14 +369,37 @@ con $c_1=0{,}5$. El término de entropía $\mathcal{H}$ favorece la exploración
 
 \subsection{Ciclo de entrenamiento de PPO}
 
-El entrenamiento alterna dos fases~\cite{schulman2017ppo,raffin2021sb3}:
-\begin{enumerate}
-    \item \textbf{Recolección (\emph{rollout}).} La política actual interactúa con el simulador durante $N$ pasos ($N=2048$) y guarda observaciones, acciones, recompensas, valores y probabilidades. Cuando un episodio termina, el entorno se reinicia y la recolección continúa.
-    \item \textbf{Optimización.} Con esos $N$ pasos se calculan las ventajas~\eqref{eq:gae} y se recorre el conjunto durante $K$ épocas ($K=10$), en minilotes de $256$ muestras, aplicando descenso por gradiente (Adam) sobre~\eqref{eq:ppo-perdida}. La norma del gradiente se recorta a $0{,}5$. Si la divergencia de Kullback--Leibler estimada entre la política nueva y la anterior supera un umbral ($0{,}03$ en este trabajo), las épocas restantes se omiten: es una salvaguarda adicional para que la política no cambie demasiado con un solo lote de datos.
-\end{enumerate}
-El número total de pasos de entrenamiento ($10^5$ a $5\cdot10^6$ en las campañas de este proyecto) es, por tanto, un múltiplo de $N$, y cada actualización usa únicamente datos recogidos con la política inmediatamente anterior (método \emph{on-policy}).
+El entrenamiento alterna dos fases, que se repiten hasta completar el número de pasos previsto
+(Figura~\ref{fig:ciclo-ppo})~\cite{schulman2017ppo,raffin2021sb3}:
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.9cm,
+  b/.style={rectangle,draw,rounded corners,fill=blue!10,text width=3.3cm,minimum height=1.35cm,align=center,font=\small},
+  a/.style={-latex,semithick}]
+\node[b] (rec) {\textbf{1. Recolectar}\\la política camina 2048 pasos en el simulador};
+\node[b,right=of rec] (ven) {\textbf{2. Evaluar}\\qué acciones fueron mejores de lo esperado (ventaja)};
+\node[b,right=of ven] (opt) {\textbf{3. Actualizar}\\10 pasadas con cambios pequeños de la red};
+\draw[a] (rec) -- (ven); \draw[a] (ven) -- (opt);
+\draw[a] (opt.south) -- ++(0,-0.5) -| node[pos=0.25,below,font=\small]{se repite con la política nueva} (rec.south);
+\end{tikzpicture}
+\caption[Ciclo de entrenamiento PPO.]{Ciclo de entrenamiento PPO. Fuente: elaboración propia a partir de~\cite{schulman2017ppo,raffin2021sb3}.}
+\label{fig:ciclo-ppo}
+\end{figure}
+
+En cada iteración, la política recoge 2048 transiciones en MuJoCo. El crítico estima el retorno
+esperado y, junto con GAE, permite calcular la ventaja de cada acción. Luego se hacen hasta diez
+épocas de optimización: el lote se divide en minilotes de 256 transiciones, por lo que hay ocho
+minilotes por época y hasta 80 actualizaciones de minilote por iteración. Si la divergencia KL
+supera 0,03, se omiten las épocas restantes. Después se recoge un lote nuevo con la política
+actualizada. Las copias intermedias se guardan cada 100\,000 pasos y se comparan en episodios de
+evaluación; la mayor recompensa de entrenamiento no basta para elegir una política, pues también
+se comprueban avance, deriva, inclinación y caídas. Los valores usados están en la
+Tabla~\ref{tab:hiperparametros-ppo}.
 
 \subsection{Aprendizaje por refuerzo residual}
+\label{sec:rl-residual}
 
 En el aprendizaje residual la política no genera la acción completa, sino una corrección que se suma a un controlador conocido~\cite{johannink2019residual}:
 \begin{equation}
@@ -169,14 +408,59 @@ En el aprendizaje residual la política no genera la acción completa, sino una 
 \end{equation}
 donde $\mathbf{q}^{\text{nom}}(\phi_t)$ es la referencia de la marcha nominal en la fase $\phi_t$ y $\operatorname{sat}(\cdot)$ limita la magnitud y la velocidad de la corrección. Esta formulación tiene tres ventajas para un robot real: la marcha nominal ya funciona sin aprendizaje, por lo que la política parte de un comportamiento seguro; la política solo debe aprender cómo mejorarla, un problema mucho más pequeño; y las saturaciones garantizan que, aunque la política se equivoque, la orden nunca se aleje más de unos grados de la referencia.
 
-\subsection{Semillas, variabilidad y reproducibilidad}
+La Figura~\ref{fig:control-residual} muestra cómo se arma la orden en cada paso de control de
+30~ms: la marcha nominal da la posición base de cada articulación; la política, a partir de lo
+que miden los sensores, propone una corrección; la corrección se recorta a $\pm0{,}08$~rad
+($\pm4{,}6^\circ$) y a un cambio de 0,02~rad por paso; se suma a la marcha, y la orden total pasa
+por los topes de cada articulación antes de llegar a los servos. En paralelo, un supervisor de seguridad vigila
+lo que miden los sensores y detiene la marcha si algo sale de los límites: en simulación, la
+inclinación y los contactos; en el robot, que las articulaciones se muevan cuando la orden
+cambia (sección~\ref{sec:control-realimentacion}).
 
-El entrenamiento de PPO es estocástico: la inicialización de las redes, el muestreo de acciones, el orden de los minilotes y las condiciones aleatorias del simulador dependen de un generador de números pseudoaleatorios. La \emph{semilla} es el valor con el que se inicializa ese generador; fijarla hace el entrenamiento reproducible, y cambiarla produce otra ejecución independiente del mismo algoritmo. Distintas semillas pueden dar políticas con resultados muy diferentes, por lo que un resultado obtenido con una sola semilla no es concluyente~\cite{henderson2018matters}. Por ello, en este trabajo cada configuración se entrena con varias semillas (entre cuatro y diez), se informan todas, y las semillas de entrenamiento se mantienen separadas de las semillas de evaluación (801--805 para evaluar al final de cada entrenamiento y 901--902 para la selección en caminatas largas), de modo que una política no se evalúa en las mismas condiciones aleatorias con las que fue entrenada.
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  b/.style={rectangle,draw,rounded corners,fill=blue!10,text width=2.4cm,minimum height=1.25cm,align=center,font=\small},
+  r/.style={rectangle,draw,rounded corners,fill=orange!18,text width=2.4cm,minimum height=1.25cm,align=center,font=\small},
+  s/.style={rectangle,draw,rounded corners,fill=green!12,text width=2.4cm,minimum height=1.25cm,align=center,font=\small},
+  o/.style={circle,draw,inner sep=1.5pt,font=\small},
+  a/.style={-latex,semithick}]
+\node[b] (nom) at (0,0) {Marcha nominal\\$\mathbf{q}^{\text{nom}}(\phi_t)$};
+\node[o] (suma) at (3.6,0) {$+$};
+\node[b] (top) at (6.2,0) {Topes de cada articulación};
+\node[b] (srv) at (9.3,0) {12 servos};
+\node[s] (rob) at (12.4,0) {Robot (o simulador)};
+\node[r] (pol) at (0,-2.4) {Política PPO\\$\pi_\theta(\mathbf{s}_t)$};
+\node[r] (sat) at (3.6,-2.4) {Recorte: $\pm0{,}08$~rad y 0,02~rad por paso};
+\draw[a] (nom) -- node[above,font=\scriptsize]{posición base} (suma);
+\draw[a] (suma) -- node[above,font=\scriptsize]{$\mathbf{q}^{\text{ord}}_t$} (top);
+\draw[a] (top) -- (srv);
+\draw[a] (srv) -- (rob);
+\draw[a] (pol) -- (sat);
+\draw[a] (sat) -- node[right,font=\scriptsize]{corrección $\Delta\mathbf{q}_t$} (suma);
+\node[rectangle,draw,rounded corners,fill=black!8,text width=3.3cm,minimum height=1.25cm,align=center,font=\small] (sup) at (8.4,-2.4) {Supervisor de seguridad};
+\draw[a] (rob.south) -- (12.4,-4.0) -- node[below,font=\scriptsize]{sensores: ángulos de fémures y tibias, y fase de la marcha} (0,-4.0) -- (pol.south);
+\fill (8.4,-4.0) circle (1.6pt);
+\draw[a] (8.4,-4.0) -- (sup.south);
+\draw[a,dashed] (sup.north) -- (8.4,-1.2) -- (7.6,-1.2) -- (7.6,1.3) -- node[above,font=\scriptsize]{detener o reanudar la marcha} (0,1.3) -- (nom.north);
+\end{tikzpicture}}
+\caption[Control residual sobre la marcha nominal, con supervisor de seguridad.]{Control residual sobre la marcha nominal, con supervisor de seguridad. La marcha nominal da la posición base, la política PPO suma una corrección recortada y el supervisor, a partir de los sensores, puede detener la marcha. Fuente: elaboración propia.}
+\label{fig:control-residual}
+\end{figure}
 
-\subsection{Aleatorización del dominio y transferencia al robot}
+\subsection{Semillas y aleatorización del dominio}
 
-Una política entrenada en simulación puede aprovechar detalles del modelo que no existen en el robot real. La aleatorización del dominio varía en cada episodio los parámetros inciertos del simulador, de modo que la política aprende a funcionar en un intervalo de condiciones que incluye, con suerte, la real~\cite{tobin2017domain,tan2018simtoreal}. En robots con actuadores de bajo costo, el modelo del actuador (retardo, ganancia, zona muerta y saturación) suele ser la mayor fuente de diferencia entre simulación y realidad, y se obtiene mejor identificándolo con datos del propio robot~\cite{hwangbo2019anymal}. Este trabajo combina ambas ideas: el modelo del actuador se identifica con las caminatas reales y su retardo y ganancia se aleatorizan alrededor de los valores medidos.
+El entrenamiento es aleatorio: dos ejecuciones con distinta \emph{semilla} (el valor que inicia el
+generador de números aleatorios) pueden dar políticas muy diferentes, así que un resultado con una
+sola semilla no es concluyente~\cite{henderson2018matters}. Por eso cada configuración se entrenó
+con al menos cuatro semillas (una en las campañas que solo medían la convergencia) y las
+políticas se evaluaron con semillas distintas de las de entrenamiento.
 
-\section{Simulación y transferencia}
-
-La simulación permite estudiar contactos, perturbaciones y variaciones de parámetros de manera repetible. MuJoCo proporciona un motor físico orientado a sistemas articulados y control basado en modelos~\cite{todorov2012mujoco}. Para reducir la diferencia entre simulación y hardware se pueden variar masas, fricción, retardos, ruido y ganancias durante el entrenamiento. La transferencia se realizará progresivamente: simulación, ejecución sin actuadores, robot suspendido y pruebas sobre el suelo con soporte de seguridad.
+Además, una política entrenada en simulación puede aprovechar detalles del modelo que el robot no
+tiene. La \emph{aleatorización del dominio} varía en cada episodio los parámetros inciertos del
+simulador, para que la política funcione en un intervalo de condiciones que incluya, previsiblemente,
+las del robot real~\cite{tobin2017domain,tan2018simtoreal}. En robots con servos de bajo costo, la
+mayor diferencia suele estar en el actuador, que se modela mejor midiéndolo en el propio
+robot~\cite{hwangbo2019anymal}. Este trabajo combina ambas ideas: el actuador se identificó con
+las caminatas reales, y su retardo y ganancia se aleatorizan alrededor de los valores medidos.
