@@ -16,19 +16,22 @@ E = R.E
 
 # ══ SECCIÓN panel-marchas · Las seis marchas y su política PPO elegida ══
 # Políticas elegidas (politicas_elegidas_20261105/README.md y politica_pace_20261106/README.md).
-# viabilidad: % de episodios simulados viables; parecido: parecido robot–simulación (%), None si no se midió.
+# 30-nov-2026: gateo y paso pasan a las v32 (9009 y 9109), las mismas que se probaron en el robot ese día.
+# viabilidad: % de episodios simulados viables (None si no se midió para esa política); parecido: parecido
+# robot–simulación (%) de la Tabla «Similitud del movimiento real y simulado» de la tesis (v32, 60 s), None si
+# no se midió.
 MARCHAS = [
-    {"id": "gateo", "nombre": "Gateo", "politica": "ppo_v27_gateo_semilla_7013_4100k", "viabilidad": 100,
-     "parecido": 90, "descripcion": "Una pata a la vez, con pausas: delantera izquierda, trasera derecha, "
+    {"id": "gateo", "nombre": "Gateo", "politica": "ppo_v32_gateo_semilla_9009_4600k", "viabilidad": None,
+     "parecido": 84, "descripcion": "Una pata a la vez, con pausas: delantera izquierda, trasera derecha, "
                                     "delantera derecha, trasera izquierda."},
-    {"id": "paso", "nombre": "Paso", "politica": "ppo_v24_paso_semilla_4109_200k", "viabilidad": 100,
-     "parecido": 85, "descripcion": "Una pata a la vez, en el mismo orden que el gateo, pero sin pausas."},
+    {"id": "paso", "nombre": "Paso", "politica": "ppo_v32_paso_semilla_9109_300k", "viabilidad": None,
+     "parecido": 81, "descripcion": "Una pata a la vez, en el mismo orden que el gateo, pero sin pausas."},
     {"id": "trote", "nombre": "Trote", "politica": "ppo_v32_trote_semilla_9209_650k", "viabilidad": 60,
      "parecido": 80, "descripcion": "Las patas diagonales se mueven juntas: dos en el aire y dos apoyadas."},
     {"id": "carrera", "nombre": "Carrera", "politica": "ppo_v32_carrera_semilla_9301_500k", "viabilidad": 95,
      "parecido": 83, "descripcion": "Trote rápido con un instante en que las cuatro patas van en el aire."},
     {"id": "galope", "nombre": "Galope", "politica": "ppo_v32_galope_semilla_9407_475k", "viabilidad": 60,
-     "parecido": 82, "descripcion": "Primero las traseras y luego las delanteras, casi juntas; las coxas abren "
+     "parecido": 76, "descripcion": "Primero las traseras y luego las delanteras, casi juntas; las coxas abren "
                                      "al levantar la pata."},
     {"id": "pace", "nombre": "Pace", "politica": "ppo_v34_pace_semilla_9517_1600k", "viabilidad": 100,
      "parecido": None, "descripcion": "Las dos patas de un mismo lado a la vez; las coxas llevan el cuerpo "
@@ -36,6 +39,15 @@ MARCHAS = [
 ]
 # Orden de las patas en el panel (vista desde arriba): delanteras arriba.
 PATAS = [("FL", "front_left"), ("FR", "front_right"), ("RL", "rear_left"), ("RR", "rear_right")]
+# El panel puede correr desde un worktree (.worktrees/panel): las grabaciones, los programas de diagnóstico y el
+# sostén de la tibia 1 viven en el árbol principal del repositorio.
+PRINCIPAL = RAIZ.parent.parent if RAIZ.parent.name == ".worktrees" else RAIZ
+CAMARAS = PRINCIPAL / "Experimentos/camaras"
+EXP_PRINCIPAL = PRINCIPAL / "Experimentos/entrenamiento_real_20261016"
+# 30-nov-2026 (pedido del operador): la tibia 1 queda fija y doblada en 40° (equivale al apoyo de 166° de la
+# tibia 2) y la coxa 2 fija en su base (en el galope la variante 4 del firmware le sumaba +12° y se caía).
+# Las caminatas en el robot se lanzan con diagnostico/politica_t1_fija.py dentro de grabar_caminata.py.
+TIBIA1_FIJA_DEG = 40
 REGISTROS = EXP / "registros_panel"   # CSV, .config.json e .inicio.txt de cada caminata en el robot
 UMBRAL_AIRE_DEG = 0.5          # tibia levantada más que esto = pata en el aire
 DURACION_MAX_S = 120
@@ -86,7 +98,29 @@ def argumentos(m, modo, duracion):
                     *ciclo, "--apertura", p["apertura_deg"], "--coxa", p["coxa_deg"]]]
 
 
+def argumentos_robot(m, modo, duracion):
+    """Como argumentos(), pero con la política en ruta absoluta: el ejecutor corre desde diagnostico/."""
+    a = argumentos(m, modo, duracion)
+    if "--politica" in a:
+        i = a.index("--politica") + 1
+        a[i] = str(EXP_PRINCIPAL / a[i])
+    return a
+
+
+def nombre_grabacion(m, modo, duracion):
+    """Carpeta de la grabación en Experimentos/camaras/grabaciones/."""
+    import time
+    version = m["politica"].split("_")[1] if modo == "ppo" else "nominal"
+    return f"panel_{m['id']}_{version}_{duracion:g}s_t1fija{TIBIA1_FIJA_DEG}_{time.strftime('%Y%m%d_%H%M%S')}"
+
+
 def comando(m, modo, duracion):
-    """Orden de ejecutar_politica_robot.py que hace esta caminata en el robot real."""
-    return "python ejecutar_politica_robot.py " + " ".join(argumentos(m, modo, duracion))
+    """Orden que hace esta caminata en el robot real, con las cámaras, la tibia 1 y la coxa 2 fijas (desde
+    Experimentos/camaras)."""
+    a = argumentos(m, modo, duracion)
+    if "--politica" in a:
+        a[a.index("--politica") + 1] = "$PWD/../entrenamiento_real_20261016/" + a[a.index("--politica") + 1]
+    return (f"T1={TIBIA1_FIJA_DEG} C2_FIJA=1 python3 grabar_caminata.py --nombre <nombre> "
+            "--dispositivo /dev/v4l/by-id/usb-Quanta_HP_Wide_Vision_HD_Camera_0001-video-index0 "
+            "--ejecutor $PWD/diagnostico/politica_t1_fija.py -- " + " ".join(a))
 # ══ FIN DE SECCIÓN ══

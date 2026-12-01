@@ -79,9 +79,12 @@ class Procesador:
     del modelo: fémur + = adelante, tibia + = levantar, coxa + = abrir.
     """
 
-    def __init__(self, ref, dt, cal):
-        """ref: lecturas de los sensores con los servos en BASE; dt: periodo de control; cal: sensores_robot.json."""
+    def __init__(self, ref, dt, cal, tibia1_fija=False):
+        """ref: lecturas de los sensores con los servos en BASE; dt: periodo de control; cal: sensores_robot.json;
+        tibia1_fija: en el robot la tibia 1 va fija (30-nov-2026) y en la pantalla se mueve con el fémur 1."""
         self.ref, self.dt, self.cal = ref, dt, cal
+        self.tibia1_fija = tibia1_fija
+        self.femur1_nom_prev = None
         self.rampa = round(1.0 / dt)
         n = max(10, round(VENTANA_S / dt))
         self.hist_orden = deque(maxlen=n + R.RETARDO_PASOS)     # (8,) ordenado de fémures y tibias
@@ -185,6 +188,21 @@ class Procesador:
         filas = self._filas(nombres, valores, ordenado, final, estimado, estado, usados, coxa, orden)
         # Pata en el aire según la orden nominal (sin corrección PPO); +1,5° por el redondeo a grados enteros.
         aire = [x > UMBRAL_AIRE_DEG + 1.5 for x in tibia_nom]
+        # Tibia 1 fija: en la pantalla se mueve con el fémur 1.
+        # 30-nov-2026 (pedido del operador): en el robot la tibia 1 queda fija en 40° y en la pantalla no se
+        # veía moverse. Solo en lo que se muestra (no en el robot ni en el registro), la tibia 1 toma la señal
+        # del fémur 1 (ordenada y medida), marcada como estimada (violeta), y la pata 1 se ilumina «en el aire»
+        # mientras el fémur 1 nominal avanza (fase de vuelo: el pie va hacia adelante).
+        # Las listas van en el orden del panel (FL, FR, RL, RR = patas 2, 1, 4, 3): la pata 1 está en NUM.index(1).
+        tibia = list(tibia)
+        if self.tibia1_fija:
+            k = NUM.index(1)
+            tibia[k] = femur[k]
+            final[4 + k], estimado[4 + k] = final[k], True
+            f1 = self._ordenados(nominal)[0][k]
+            if self.femur1_nom_prev is not None:
+                aire[k] = f1 - self.femur1_nom_prev > 0.05
+            self.femur1_nom_prev = f1
         r_campos = [valores.get(c, -1) for c in R.SENSORES]
         return {"t": round(float(t), 3), "fase": round(float(fase), 4), "rampa": paso < self.rampa,
                 "aire": aire, "femur": [round(x, 1) for x in femur], "tibia": [round(x, 1) for x in tibia],

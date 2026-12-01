@@ -212,8 +212,9 @@
     <button class="caminar" id="caminar">▶ CAMINAR</button>
     <div class="estado"><span id="mensaje">Conectando…</span><span class="t" id="tiempo"></span></div>
     <div class="barra"><div id="progreso"></div></div>
-    <div class="salida" id="salida"><span class="orden">Salida de ejecutar_politica_robot.py <span id="registro"></span></span><pre id="salida-txt"></pre></div>
-    <div class="orden">Orden para el robot (en <code style="display:inline;padding:1px 5px">Experimentos/entrenamiento_real_20261016</code>):
+    <div class="salida" id="salida"><span class="orden">Salida de la grabación y del robot <span id="registro"></span></span><pre id="salida-txt"></pre></div>
+    <div class="orden">En el robot real se graba con las 5 cámaras, la tibia 1 queda fija en 40° y la coxa 2 fija en su base.
+      Orden equivalente (en <code style="display:inline;padding:1px 5px">Experimentos/camaras</code>):
       <code id="comando">—</code>
       <button class="enlace" id="ver-codigo-marcha">Ver el código de esta marcha</button></div>
   </section>
@@ -330,6 +331,9 @@ const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const leer = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 let marchas = [], elegida = null, modo = "ppo", destino = "simulado", activo = false, arduino = false, esLocal = false;
+// 30-nov-2026: con el Uno conectado, la página abre ya en «Robot real» (el operador esperaba que Caminar moviera
+// el robot); solo una vez, para respetar si luego se elige «Simulado».
+let destinoInicialHecho = false;
 let cuadros = [], ultimo = null, vistaActual = "caminar";
 
 // =====================================================================
@@ -361,10 +365,10 @@ async function cargar() {
   for (const m of marchas) {
     const b = document.createElement("button");
     b.className = "tarjeta"; b.dataset.id = m.id; b.setAttribute("aria-pressed", "false");
-    const via = m.viabilidad >= 90 ? "bien" : "medio";
+    const via = m.viabilidad == null ? "" : m.viabilidad >= 90 ? "bien" : "medio";
     b.innerHTML = `<div class="cab"><b>${m.nombre}</b><span class="ciclo">ciclo ${m.ciclo_s.toFixed(2)} s</span></div>
       <canvas></canvas><p>${m.descripcion}</p>
-      <div class="chips"><span class="chip ${via}">Viable ${m.viabilidad} %</span>${
+      <div class="chips"><span class="chip ${via}">${m.viabilidad == null ? "Viable: sin dato" : `Viable ${m.viabilidad} %`}</span>${
         m.parecido != null ? `<span class="chip">Robot≈sim ${m.parecido} %</span>` : `<span class="chip">Sin prueba en robot</span>`}</div>`;
     b.onclick = () => elegir(m.id);
     cont.appendChild(b);
@@ -865,6 +869,8 @@ function aplicarEstado(e) {
   const btnRobot = document.querySelector('#destino button[data-destino="robot"]');
   btnRobot.disabled = activo || !arduino;
   if (!arduino && destino === "robot" && !activo) elegirDestino("simulado");
+  if (arduino && !activo && !destinoInicialHecho) elegirDestino("robot");
+  destinoInicialHecho = true;
   $("destino-ayuda").textContent = arduino ? "" : `Conecta el Uno (${puerto}) para usar el robot`;
   const enRobot = (activo ? e.destino : destino) === "robot";
   $("medido-txt").textContent = enRobot ? "Medido (sensores del robot)" : "Medido (sensores simulados)";

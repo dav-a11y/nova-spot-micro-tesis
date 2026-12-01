@@ -3,9 +3,10 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import signal
 import subprocess
-import sys
+
 import threading
 import time
 from collections import deque
@@ -13,7 +14,8 @@ from pathlib import Path
 
 import numpy as np
 
-from comun import EXP, MARCHAS, RAIZ, REGISTROS, R, argumentos, parametros
+from comun import (CAMARAS, MARCHAS, PRINCIPAL, TIBIA1_FIJA_DEG, R, argumentos_robot, nombre_grabacion,
+                   parametros)
 from sensores import REF_SIM, Procesador, sensores_simulados
 
 
@@ -64,14 +66,19 @@ class Caminata:
             return True, "ok"
 
     def parar(self):
-        """Pide parar; en el robot envía Ctrl+C al programa (ver _robot: a los 4 s se fuerza el cierre)."""
+        """Pide parar; en el robot envía Ctrl+C al ejecutor de la marcha (ver _robot: a los 4 s se fuerza)."""
         if not self.parar_ev.is_set():
             self.t_parar = time.time()
         self.parar_ev.set()
         with self.lock:
             proceso = self.proceso
         if proceso and proceso.poll() is None:
-            proceso.send_signal(signal.SIGINT)
+            hijo = ejecutor_de(proceso.pid)
+            if hijo:
+                try:
+                    os.kill(hijo, signal.SIGINT)
+                except ProcessLookupError:
+                    pass
 
     def _publicar(self, cuadro):
         """Guarda un cuadro numerado; la página pide los que tengan número mayor al último que recibió."""
@@ -119,19 +126,29 @@ class Caminata:
             self.estado.update(activo=False, mensaje=motivo)
 
     # ══ SECCIÓN panel-robot · Caminata en el robot físico ══
-    # Lanza ejecutar_politica_robot.py, que habla con el Arduino por el puerto serie, y lee en vivo el CSV
-    # que escribe (una fila por cada orden S y respuesta R). Su salida de texto se muestra en la página.
+    # 30-nov-2026: la caminata se lanza con grabar_caminata.py (graba las 5 cámaras) y, dentro, el ejecutor
+    # diagnostico/politica_t1_fija.py, que corre ejecutar_politica_robot.py con la tibia 1 fija en 40° y la
+    # coxa 2 fija en su base. Antes se suelta el sostén de la tibia 1 (ocupa el puerto del Arduino) y al terminar
+    # se vuelve a poner, sin pasar por 100°. Se lee en vivo el CSV que escribe el ejecutor (una fila por cada
+    # orden S y respuesta R) y su salida de texto se muestra en la página.
     def _robot(self, mid, modo, duracion):
         m = next(x for x in MARCHAS if x["id"] == mid)
-        REGISTROS.mkdir(exist_ok=True)
-        csv_ruta = REGISTROS / f"panel_{mid}_{modo}_{duracion:g}s_{time.strftime('%Y%m%d_%H%M%S')}.csv"
-        args = argumentos(m, modo, duracion) + ["--puerto", self.serie, "--salida", str(csv_ruta)]
-        proceso = subprocess.Popen([sys.executable, "-u", str(EXP / "ejecutar_politica_robot.py"), *args],
-                                   cwd=EXP, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                                   bufsize=1, preexec_fn=sigint_normal)
+        nombre = nombre_grabacion(m, modo, duracion)
+        csv_ruta = CAMARAS / "grabaciones" / nombre / "caminata.csv"
+        args = argumentos_robot(m, modo, duracion) + ["--puerto", self.serie]
+        with self.lock:
+            self.estado["mensaje"] = "Soltando el sostén de la tibia 1…"
+        soltar_tibia1()
+        entorno = {**os.environ, "T1": str(TIBIA1_FIJA_DEG), "C2_FIJA": "1", "DISPLAY": os.environ.get("DISPLAY", ":1")}
+        proceso = subprocess.Popen(
+            ["python3", "-u", str(CAMARAS / "grabar_caminata.py"), "--nombre", nombre,
+             "--dispositivo", CAMARA_HP, "--ejecutor", str(CAMARAS / "diagnostico/politica_t1_fija.py"), "--", *args],
+            cwd=CAMARAS, env=entorno, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
+            preexec_fn=sigint_normal)
         with self.lock:
             self.proceso = proceso
-            self.estado["registro"] = str(csv_ruta.relative_to(RAIZ))
+            self.estado["registro"] = str(csv_ruta.relative_to(PRINCIPAL))
+            self.estado["mensaje"] = "Arrancando las cámaras y el robot…"
         threading.Thread(target=self._leer_salida, args=(proceso,), daemon=True).start()
         lector = LectorRegistro(csv_ruta, parametros(m)[0], self.cal)
         avisado = forzado = False
@@ -140,28 +157,42 @@ class Caminata:
                 if not avisado and not self.parar_ev.is_set():
                     avisado = True
                     with self.lock:
-                        self.estado["mensaje"] = "Caminando en el robot"
+                        self.estado["mensaje"] = "Caminando en el robot (grabando con las cámaras)"
                 self._publicar(cuadro)
             time.sleep(0.03)
             if self.parar_ev.is_set() and proceso.poll() is None and time.time() - self.t_parar > 4:
-                forzado = True
-                proceso.kill()                  # sin respuesta: el firmware sostiene coxas a los 300 ms
+                # El ejecutor no respondió: se cierra a la fuerza; grabar_caminata.py sigue y cierra las cámaras.
+                hijo = ejecutor_de(proceso.pid)
+                if hijo and not forzado:
+                    forzado = True
+                    try:
+                        os.kill(hijo, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+            if self.parar_ev.is_set() and time.time() - self.t_parar > 60:
+                proceso.kill()                  # grabar_caminata.py colgado al cerrar las cámaras
         for cuadro in lector.nuevos():
             self._publicar(cuadro)
         codigo = proceso.wait()
+        with self.lock:
+            self.estado["mensaje"] = "Volviendo a sostener la tibia 1 en 40°…"
+        sostener_tibia1()
+        salida = list(self.salida)
+        detenida = next((l.split(":", 1)[1].strip() for l in reversed(salida) if l.startswith("CAMINATA DETENIDA")), None)
         if forzado:
             motivo = ("Parada forzada: el programa no respondió a PARAR en 4 s y se cerró. El firmware sostiene las "
                       "coxas al pasar 300 ms sin órdenes; revisa el robot.")
         elif self.parar_ev.is_set():
-            motivo = "Parada con el botón PARAR: el firmware sostiene las coxas y suelta fémures y tibias."
-        elif codigo == 3:
-            motivo = "La vigilancia detuvo la caminata: " + next(
-                (l.split(":", 1)[1].strip() for l in reversed(self.salida) if l.startswith("CAMINATA DETENIDA")),
-                "los servos no se mueven.")
+            motivo = "Parada con el botón PARAR."
+        elif detenida:
+            motivo = "La vigilancia detuvo la caminata: " + detenida
+        elif codigo == 0 and "(caminata terminó con código 0)" in " ".join(salida[-3:]):
+            motivo = "Caminata terminada y grabada."
         elif codigo == 0:
-            motivo = "Caminata terminada: el firmware sostiene las coxas y suelta fémures y tibias."
+            motivo = "Grabación terminada: " + (salida[-1] if salida else "")
         else:
-            motivo = f"El programa terminó con error ({codigo}): " + (self.salida[-1] if self.salida else "")
+            motivo = f"El programa terminó con error ({codigo}): " + (salida[-1] if salida else "")
+        motivo += f" Tibia 1 sostenida en {TIBIA1_FIJA_DEG}°. Video en {csv_ruta.parent.relative_to(PRINCIPAL)}."
         with self.lock:
             self.proceso = None
             self.estado.update(activo=False, mensaje=motivo)
@@ -183,6 +214,38 @@ class Caminata:
             estado = dict(self.estado, arduino=self.arduino(), serie=self.serie, salida=list(self.salida))
             return [c for j, c in self.cuadros if j > ultimo], self.indice, estado
     # ══ FIN DE SECCIÓN ══
+
+
+CAMARA_HP = "/dev/v4l/by-id/usb-Quanta_HP_Wide_Vision_HD_Camera_0001-video-index0"
+CTRL_TIBIA1 = Path("/tmp/tibia1_ctrl")
+SOSTEN = CAMARAS / "diagnostico/tibia1_control.py"
+PATRON_SOSTEN = r"^\S*python\S* (-\S+ )*\S*tibia1_control\.py"
+
+
+def ejecutor_de(pid):
+    """PID del ejecutor de la marcha (el programa que habla con el Arduino) lanzado por grabar_caminata.py."""
+    r = subprocess.run(["pgrep", "-P", str(pid), "-f", "politica_t1_fija.py"], capture_output=True, text=True)
+    return int(r.stdout.split()[0]) if r.stdout.split() else None
+
+
+def soltar_tibia1(espera=10.0):
+    """Termina el sostén de la tibia 1 (tibia1_control.py) sin moverla: «fin» hace que salga sin volver a 100°."""
+    if subprocess.run(["pgrep", "-f", PATRON_SOSTEN], capture_output=True).returncode != 0:
+        return
+    CTRL_TIBIA1.write_text("fin\n")
+    fin = time.time() + espera
+    while time.time() < fin and subprocess.run(["pgrep", "-f", PATRON_SOSTEN], capture_output=True).returncode == 0:
+        time.sleep(0.2)
+
+
+def sostener_tibia1():
+    """Vuelve a sostener la tibia 1 en su posición fija (arranca ya en 40°, sin pasar por 100°)."""
+    CTRL_TIBIA1.write_text(f"{TIBIA1_FIJA_DEG} 0 2\n")
+    d = CAMARAS / "grabaciones" / f"tibia1_control_{time.strftime('%Y%m%d_%H%M%S')}"
+    d.mkdir(parents=True, exist_ok=True)
+    subprocess.Popen([str(PRINCIPAL / ".venv-mujoco/bin/python"), str(SOSTEN), "--salida", str(d / "caminata.csv")],
+                     cwd=SOSTEN.parent, start_new_session=True, stdin=subprocess.DEVNULL,
+                     stdout=open(d / "sosten.log", "w"), stderr=subprocess.STDOUT)
 
 
 def sigint_normal():
@@ -212,7 +275,7 @@ class LectorRegistro:
                 ref = json.loads(self.ruta.with_suffix(".config.json").read_text())["referencias_sensores"]
             except (OSError, ValueError, KeyError):
                 return []
-            self.proc = Procesador(ref, self.dt, self.cal)
+            self.proc = Procesador(ref, self.dt, self.cal, tibia1_fija=True)   # robot: tibia 1 fija (30-nov)
         lineas = (self.resto + self.f.read()).split("\n")
         self.resto = lineas.pop()               # línea incompleta: se completa en la próxima lectura
         cuadros = []
