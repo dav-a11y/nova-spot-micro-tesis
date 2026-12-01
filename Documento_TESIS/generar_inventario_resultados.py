@@ -41,7 +41,7 @@ def huella(d):
 
 
 def marcha(nombre):
-    for m in ("gateo", "trote", "paso", "carrera", "galope"):
+    for m in ("pace", "gateo", "trote", "paso", "carrera", "galope"):
         if m in nombre:
             return m
     return "previas"
@@ -61,13 +61,14 @@ def activos():
 def fase_real():
     corriendo = activos()
     filas = collections.OrderedDict((m, dict(campanas=[], total=0, distintas=0, curso=0, incompletas=0))
-                                    for m in ("gateo", "trote", "paso", "carrera", "galope", "previas"))
+                                    for m in ("gateo", "trote", "paso", "carrera", "galope", "pace", "previas"))
     for c in sorted(REAL.iterdir()):
         semillas = [d for d in sorted(c.glob("semilla_*")) if d.is_dir() and es_entrenamiento(d)] if c.is_dir() else []
         if not semillas:
             continue
         f = filas[marcha(c.name)]
-        f["campanas"].append(f"{c.name.removeprefix('ppo_').replace('_', ' ')} ({len(semillas)})")
+        nombre = c.name.removeprefix('ppo_').replace('_', ' ').replace('perdidas', 'pérdidas')
+        f["campanas"].append(f"{nombre} ({len(semillas)})")
         f["total"] += len(semillas)
         f["distintas"] += len({huella(d) for d in semillas})
         for d in semillas:
@@ -103,17 +104,22 @@ def ensayos_robot():
                 validas += 1
         else:
             otras += 1
-    sesiones = []
-    for f in sorted((EXP / "camaras").glob("repetibilidad_*.csv")):
-        n = {}
-        for r in csv.DictReader(f.open()):
-            n[r["condicion"]] = int(r["n"])
-        if n:
-            sesiones.append((f.stem.removeprefix("repetibilidad_"), n))
+    # 12-nov: las repeticiones se cuentan en las carpetas de caminatas válidas
+    # (rep_<sesión>_<marcha>_<condición>_r<N>), no en repetibilidad_*.csv, que omite las
+    # condiciones con una sola repetición.
+    por_sesion = collections.defaultdict(collections.Counter)
+    for d in GRAB.iterdir():
+        m = re.fullmatch(r"rep_(.+)_([a-z]+_[a-z0-9]+)_r\d+", d.name)
+        if d.is_dir() and m and "_fallo" not in d.name:
+            por_sesion[m.group(1)][m.group(2)] += 1
+    sesiones = [(s, dict(sorted(n.items()))) for s, n in sorted(por_sesion.items())]
     return validas, fallo, otras, sesiones
 
 
 def tex(s):
+    # Nombres propios con su grafía en el texto (las carpetas usan minúsculas).
+    for k, v in {"ppo": "PPO", "mujoco": "MuJoCo", "gazebo": "Gazebo"}.items():
+        s = re.sub(rf"\b{k}\b", v, s)
     return s.replace("_", r"\_")
 
 
@@ -126,7 +132,7 @@ def main():
     d_real = sum(f["distintas"] for f in real.values())
     curso = sum(f["curso"] for f in real.values())
     incompletas = sum(f["incompletas"] for f in real.values())
-    nombres = dict(gateo="Gateo", trote="Trote", paso="Paso", carrera="Carrera", galope="Galope", previas="Versiones previas del entorno")
+    nombres = dict(gateo="Gateo", trote="Trote", paso="Paso", carrera="Carrera", galope="Galope", pace="Pace", previas="Versiones previas del entorno")
     L = [f"% Generado por generar_inventario_resultados.py el {datetime.datetime.now():%Y-%m-%d %H:%M}. No editar a mano.",
          rf"\newcommand{{\InvSimulacion}}{{{sim}}}",
          rf"\newcommand{{\InvReal}}{{{t_real}}}",
@@ -137,33 +143,36 @@ def main():
          rf"\newcommand{{\InvCaminatasValidas}}{{{validas}}}",
          rf"\newcommand{{\InvCaminatasFallo}}{{{fallo}}}",
          rf"\newcommand{{\InvGrabaciones}}{{{validas + fallo + otras}}}",
-         r"\begin{table}[H]", r"\centering", r"\small",
-         r"\caption{Entrenamientos PPO realizados por fase y marcha.}",
-         r"\label{tab:inventario-entrenamientos}",
-         r"\begin{tabular}{>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}rrr}",
-         r"\toprule", r"Marcha & Campañas (semillas) & Semillas & Distintas & En curso \\", r"\midrule",
-         rf"\multicolumn{{5}}{{l}}{{\textit{{Fase de simulación con el modelo nominal (septiembre)}}}} \\",
-         rf"Todas & {tex(', '.join(f'{c} ({n})' for c, n in sorted(campanas_sim.items())))} & {sim} & --- & 0 \\",
-         rf"\multicolumn{{5}}{{l}}{{\textit{{Fase con el modelo del robot real (octubre y noviembre)}}}} \\"]
+         r"{\small",
+         r"\begin{longtable}{>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.55\textwidth}rr}",
+         r"\caption[Entrenamientos PPO realizados por fase y marcha.]{Entrenamientos PPO realizados por fase y marcha. Fuente: \texttt{generar\_inventario\_resultados.py} sobre las carpetas de campañas de \texttt{Experimentos/}.}",
+         r"\label{tab:inventario-entrenamientos}\\",
+         r"\toprule", r"Marcha & Campañas (semillas) & Semillas & Distintas \\", r"\midrule", r"\endfirsthead",
+         r"\toprule", r"Marcha & Campañas (semillas) & Semillas & Distintas \\", r"\midrule", r"\endhead",
+         rf"\multicolumn{{4}}{{l}}{{\textit{{Fase de simulación con el modelo nominal (septiembre)}}}} \\",
+         rf"Todas & {tex(', '.join(f'{c} ({n})' for c, n in sorted(campanas_sim.items())))} & {sim} & --- \\",
+         rf"\multicolumn{{4}}{{l}}{{\textit{{Fase con el modelo del robot real (octubre y noviembre)}}}} \\"]
     for m, f in real.items():
         if f["total"]:
-            L.append(rf"{nombres[m]} & {tex(', '.join(f['campanas']))} & {f['total']} & {f['distintas']} & {f['curso']} \\")
-    L += [r"\midrule", rf"\textbf{{Total}} & & \textbf{{{sim + t_real}}} & & {curso} \\",
-          rf"\multicolumn{{5}}{{p{{0.9\textwidth}}}}{{\footnotesize «Distintas» descuenta las semillas que repitieron la misma ejecución (campañas del ciclo de mejora, error corregido el 22 de octubre). {incompletas} entrenamientos de octubre se detuvieron antes de su política final y se conservan solo con copias intermedias.}} \\",
-          r"\bottomrule", r"\end{tabular}",
-          r"\end{table}", "",
+            L.append(rf"{nombres[m]} & {tex(', '.join(f['campanas']))} & {f['total']} & {f['distintas']} \\")
+    L += [r"\midrule", rf"\textbf{{Total}} & & \textbf{{{sim + t_real}}} & \\",
+          rf"\multicolumn{{4}}{{p{{0.9\textwidth}}}}{{\footnotesize «Distintas» descuenta las semillas que repitieron la misma ejecución (campañas del ciclo de mejora, error corregido el 22 de octubre). {incompletas} entrenamientos de octubre se detuvieron antes de su política final y se conservan solo con copias intermedias.}} \\",
+          r"\bottomrule", r"\end{longtable}", r"}", "",
           r"\begin{table}[H]", r"\centering", r"\small",
-          r"\caption{Caminatas de comparación en el robot suspendido por sesión (repeticiones por condición).}",
+          r"\caption[Caminatas de comparación en el robot suspendido por sesión.]{Caminatas de comparación en el robot suspendido por sesión (repeticiones válidas por condición). Fuente: \texttt{generar\_inventario\_resultados.py} sobre las carpetas de caminatas de \texttt{Experimentos/camaras/grabaciones/}.}",
           r"\label{tab:inventario-ensayos}",
           r"\begin{tabular}{l>{\raggedright\arraybackslash}p{0.7\textwidth}}", r"\toprule",
-          r"Sesión & Condiciones (repeticiones analizadas) \\", r"\midrule"]
+          r"Sesión & Condiciones (repeticiones válidas) \\", r"\midrule"]
     for s, n in sesiones:
         L.append(rf"{tex(s)} & {tex(', '.join(f'{c} ({k})' for c, k in n.items()))} \\")
     L += [r"\midrule",
           rf"\multicolumn{{2}}{{p{{0.9\textwidth}}}}{{\footnotesize Caminatas de comparación grabadas: {validas} válidas y {fallo} descartadas por la comprobación de salud; {otras} grabaciones adicionales de calibración, cámaras y sincronía.}} \\",
           r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     SALIDA.parent.mkdir(exist_ok=True)
-    SALIDA.write_text("\n".join(L) + "\n")
+    # 17-nov-2026: la tesis solo usa las cifras (macros); las tablas quedan en un archivo aparte.
+    macros = [x for x in L if x.startswith(("%", "\\newcommand"))]
+    SALIDA.write_text("\n".join(macros) + "\n")
+    SALIDA.with_name("inventario_tablas.tex").write_text("\n".join(L) + "\n")
     print(f"simulación {sim} {dict(campanas_sim)}, real {t_real} ({d_real} distintas, {curso} en curso, {incompletas} incompletas), "
           f"caminatas {validas} válidas + {fallo} fallo + {otras} otras -> {SALIDA.relative_to(AQUI)}")
 

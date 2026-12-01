@@ -44,8 +44,8 @@
       "nombre": "windows",
       "ssh": "pc-windows",
       "remoto": "\"C:\\Users\\rapio\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.0.2-full_build\\bin\\ffmpeg.exe\" -hide_banner -loglevel error -y -f dshow -rtbufsize 300M -use_wallclock_as_timestamps 1 -vcodec mjpeg -video_size 1280x720 -framerate 30 -i video=\"HP Wide Vision HD Camera\" -c:v libx264 -preset ultrafast -crf 23 -pix_fmt yuv420p -copyts C:\\Users\\rapio\\cam_win.mkv",
-      "parar": "taskkill /IM ffmpeg.exe /F",
-      "nota": "PC con Windows (David-Diaz, usuario rapio, 192.168.0.108), cámara HP Wide Vision HD, enviada por SSH",
+      "parar": "taskkill /IM ffmpeg.exe /IM ffmpeg_vivo.exe /F",
+      "nota": "PC con Windows (David-Diaz, usuario rapio, 192.168.0.108), cámara HP Wide Vision HD, enviada por SSH 30-nov: «parar» también cierra ffmpeg_vivo.exe (vivo_windows.py, vista en vivo entre caminatas).",
       "archivo": "C:/Users/rapio/cam_win.mkv"
     },
     {

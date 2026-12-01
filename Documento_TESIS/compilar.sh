@@ -13,7 +13,6 @@ biber build/Thesis > /dev/null
 if grep -qE "LaTeX Warning: (Reference|Citation).*undefined" build/Thesis.log; then
     echo "AVISO: quedan referencias o citas sin resolver (ver build/Thesis.log)"
 fi
-cp build/Thesis.pdf Documento_TESIS_PRELIMINAR.pdf
-# Thesis.pdf es el archivo que se suele abrir en el visor: se mantiene igual a la última compilación.
-cp build/Thesis.pdf Thesis.pdf
-printf 'PDF generado: %s\n' "$(pwd)/Documento_TESIS_PRELIMINAR.pdf"
+# 12-nov-2026: un único PDF de la tesis en el PC. Se mueve (no se copia) desde build/.
+mv -f build/Thesis.pdf Tesis_Nova_Spot_Micro.pdf
+printf 'PDF generado: %s\n' "$(pwd)/Tesis_Nova_Spot_Micro.pdf"

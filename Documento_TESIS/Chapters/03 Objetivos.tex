@@ -1,19 +1,25 @@
 \chapter{Objetivos}
+\label{cap:objetivos}
 
 \section{Objetivo general}
 
-Desarrollar un sistema de control para la plataforma cuadrúpedo Spot Micro que integre aprendizaje por refuerzo para su ejecución y estabilización en los diferentes modos de locomoción tipo paso y gateo en condiciones de entorno controladas.
+Desarrollar un sistema de control para la plataforma cuadrúpeda Nova Spot Micro que integre aprendizaje por refuerzo para su ejecución y estabilización en los diferentes modos de locomoción tipo paso y gateo en condiciones de entorno controladas.
 
 \section{Objetivos específicos}
 
 \begin{itemize}
 
-\item Implementar el hardware y software necesario para la ejecución de movimiento de las extremidades de la plataforma spot micro con la que cuenta el laboratorio de robótica, siguiendo la documentación técnica del fabricante.
+\item Implementar el hardware y software para mover las extremidades del Spot Micro del laboratorio, según la documentación del fabricante.
 
-\item Modelar comportamiento cinemático y dinámico de la plataforma para simulación y posterior diseño a partir de la literatura y estudios previos sobre robots cuadrúpedos.
+\item Modelar el comportamiento cinemático y dinámico de la plataforma para simulación y diseño, a partir de la literatura.
 
-\item Diseñar una estrategia de control basada en aprendizaje automático para la coordinación del movimiento del robot, garantizando estabilidad y continuidad durante los modos de locomoción tipo paso y gateo.
+\item Diseñar una estrategia de control basada en aprendizaje automático que garantice estabilidad y continuidad en paso y gateo.
 
-\item Evaluar el funcionamiento del modelo de caminata del robot cuadrúpedo mediante tres pruebas: la Prueba de Margen de Estabilidad Estática, la Prueba de Seguimiento de Posición Articular y la Prueba de Repetibilidad del Patrón de Marcha.
+\item Evaluar la caminata con tres pruebas: margen de estabilidad estática, seguimiento articular y repetibilidad de la marcha.
 
 \end{itemize}
+
+Los objetivos se formularon para los modos de locomoción tipo paso y gateo. Durante la
+fase física, el repertorio se amplió a seis marchas (gateo, paso, trote, carrera, galope
+y pace) con la misma estrategia de control; la razón de ese cambio se explica en el
+capítulo~\ref{cap:alcance}.

@@ -1,0 +1,40 @@
+{
+ "fecha": "2026-11-30 17:14:54",
+ "nota": "Posicion central acomodada a mano por el operador, servos desactivados; cuentas del multiplexor (mediana de 6 s).",
+ "canales": {
+  "C0": 319,
+  "C1": 640,
+  "C2": 520,
+  "C3": 582,
+  "C4": 585,
+  "C5": 486,
+  "C6": 491,
+  "C7": 170,
+  "C8": 503,
+  "C9": 456,
+  "C10": 504,
+  "C11": 446,
+  "C12": 531,
+  "C13": 626,
+  "C14": 636,
+  "C15": 756
+ },
+ "variacion": {
+  "C0": 1,
+  "C1": 2,
+  "C2": 1,
+  "C3": 1,
+  "C4": 1,
+  "C5": 1,
+  "C6": 2,
+  "C7": 1,
+  "C8": 1,
+  "C9": 1,
+  "C10": 2,
+  "C11": 2,
+  "C12": 1,
+  "C13": 6,
+  "C14": 16,
+  "C15": 31
+ }
+}

@@ -2920,3 +2920,102 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
   la edita a mano; se agregó la diapositiva 16, «Conexión del hardware» (PC → Arduino Uno → PCA9685, TCA9548A
   0x70/0x71 y CD74HC4067).
 - Ver `ProyectoII_Clases/Sustentacion_20261106/LEEME.md`, que tiene las reglas de edición y los pendientes.
+
+### 12-nov-2026 — tesis lista para la entrega final (53 correcciones)
+
+- Se unió el trabajo de dav-a11y/nova-spot-micro-tesis (pace v34, pruebas del 9 al 11-nov, sustentación) con el orden del repositorio, en la rama `tesis/entrega-final`.
+- Se aplicaron las 53 correcciones de `Correcciones_tesis_Proyecto_de_Grado_II.docx` (bloques A a D). Decisiones: la convergencia de referencia sigue siendo la v31 (±2 %), y las gráficas de la sustentación (v33 ±3 % y pace con líneas a mano) van en un anexo nuevo («Gráficas de entrenamiento de la sustentación»), explicando la diferencia. Se nombra el Arduino Uno y el PC como arquitectura de los ensayos; la Raspberry Pi 4 queda como arquitectura objetivo (B1).
+- B8 (velocidades 0,945/0,372 frente a 1,017/0,406 rad/s): la diferencia es la postura (coxa 0,10 rad frente a 0 rad); reproducido con el generador del 1 y 2 de septiembre.
+- B7: el ejemplo del cap. 9 usa longitudes ilustrativas (90/105/132 mm); ROS 2/URDF usan 38,1/107,95/135,89 mm, MuJoCo de referencia 153,89 mm de tibia hasta el pie y el modelo real 35/108/155 mm.
+- generar_inventario_resultados.py cuenta el pace (incluidas las semillas que continúan el trote). PDF: 155 páginas, en ~/Escritorio/Tesis_Nova_Spot_Micro_entrega_final_12nov.pdf.
+
+## 12-nov-2026 (tarde): 62 correcciones y un único PDF de la tesis
+
+- Se aplicaron las 62 correcciones de `Correcciones_Tesis_20261112.docx` (rama `tesis/entrega-final`): el sistema
+  físico se presenta con PC + Arduino Uno y la Raspberry Pi solo como propuesta futura; la dinámica se desarrolló y
+  se comprobó en simulación y la cinemática en el robot suspendido; redacción neutra sobre la instrumentación; datos
+  internos unificados; tres referencias nuevas (Lee 2020, Kumar 2021, Rudin 2022); figuras junto a su texto.
+- `Experimentos/camaras/validar_vigilancia_movimiento.py` aplica a las grabaciones el criterio de vigilancia de
+  movimiento: de 193 caminatas, 188 sin detención y 5 detenidas (`informes/VALIDACION_VIGILANCIA_MOVIMIENTO.md`).
+- La gráfica del pace v34 9517 se rehízo con las cuatro líneas en el mismo punto (1,1 M pasos, episodio 2 511,
+  época 5 360). Las diapositivas 15 y 16 de la sustentación ya no presentan la Raspberry como controlador.
+- Un solo PDF de la tesis: `Documento_TESIS/Tesis_Nova_Spot_Micro.pdf` (lo genera `compilar.sh`); no hay
+  copias ni accesos directos en el Escritorio. Se borraron las copias antiguas (22-oct, 5-nov, preliminar y la del
+  Escritorio).
+
+## 17-nov-2026: marco teórico y conceptual en un solo capítulo, con diagramas
+
+- Por pedido del director: el marco conceptual se integró en el capítulo 6 («Marco teórico y conceptual»); los
+  archivos de los capítulos siguientes se renumeraron (07 Estado del arte … 18 Anexos).
+- Figuras nuevas: marchas (Muybridge, apoyos y desfases de las seis marchas, estática frente a dinámica), mapa de
+  conceptos, ciclo del aprendizaje por refuerzo, ciclo de PPO, diagrama de bloques del control residual y
+  comparación «la red controla todo» frente a «la red solo corrige». Estado del arte e introducción reescritos con
+  frases cortas; tabla comparativa con MIT Cheetah 3 y ANYmal.
+
+## 17-nov-2026 (tarde): tesis sintetizada a 89 páginas
+
+- Pedido del profesor (menos texto, más gráficas y tablas, 85–90 páginas): de 141 a 89 páginas. Resultados de
+  simulación en una tabla y tres figuras; campañas PPO en una tabla por etapas; las cinco figuras de convergencia en
+  una (`generar_figura_convergencia_resumen.py`); entorno, firmware, sensores, actuador, cámaras, correcciones de la
+  interfaz, componentes ROS 2, procedimientos, hallazgos y trabajo futuro en tablas; bucle de control y ciclo de
+  mejora en diagramas de flujo; las gráficas de la sustentación en una figura.
+- Los protocolos, comandos de reproducción y reglas de integridad pasaron de los anexos a `Documento_TESIS/README.md`.
+  Las tablas de inventario se generan aparte (`Chapters/datos/inventario_tablas.tex`); la tesis solo usa sus cifras.
+
+## 17-nov-2026 (tarde): síntesis de notas y pies de tablas
+
+- A petición del usuario se redujeron notas repetidas y pies extensos de tablas en los capítulos de presupuesto, políticas PPO, resultados y anexos (`Documento_TESIS/Chapters/17 Cronograma y presupuesto.tex`, `12 Politicas PPO.tex`, `13 Resultados.tex`, `18 Anexos.tex`). En costos, la nota conserva fuente, conversión de referencia e indica que el precio del robot completo no integra el total; se quitó la explicación duplicada del párrafo siguiente.
+- Se acortaron captions de parámetros/convergencia PPO, resultados físicos y de simulación, viabilidad, similitud robot--simulación e inventario; se conservaron criterios, muestras, fuentes, unidades y notas de interpretación necesarias.
+- `Documento_TESIS/compilar.sh` terminó con código 0 y generó `Documento_TESIS/Tesis_Nova_Spot_Micro.pdf` de 87 páginas A4. Biber emitió dos advertencias de variable no inicializada, pero no impidieron la compilación. Se renderizaron y revisaron visualmente las páginas de las tablas de PPO, resultados físicos, costos y anexos: sin cortes ni solapamientos observados.
+- Ajuste posterior solicitado: la Tabla 36 se compactó, se ordenaron anchos/alineación de columnas y se inició en página impresa 69. Se verificó en el PDF que todas sus filas aparecen en esa página; la compilación quedó en 86 páginas A4.
+- El usuario señaló repetición entre la introducción de la Tabla 36 y su caption. Se eliminó la frase genérica «resume función y disponibilidad»: el párrafo ahora solo define los estados y el caption identifica el inventario. PDF recompilado (86 páginas) y página 69 revisada visualmente.
+- El usuario reportó superposición de la etiqueta «nueva candidata» en la Figura 21. Se redibujó el retorno del ciclo por fuera de los bloques y se colocó la etiqueta al costado del tramo vertical. Se inspeccionaron visualmente todas las páginas con figuras; no se encontraron otras colisiones de texto/flechas (las etiquetas sobre las fotografías son anotaciones de identificación). PDF recompilado a 86 páginas y Figura 21 revisada.
+- Se añadió a Resultados la subsección «Fabricación de piezas para la plataforma», con el modelo suministrado del laminador y dos capturas extraídas del video de impresión. Se registró como observación cualitativa la mayor flexibilidad percibida de la pieza negra identificada con filamento de 2,5 mm frente a la amarilla de 1,5 mm, indicando que no hubo ensayo mecánico instrumentado. La plataforma física remite a esta evidencia. Capturas en `Documento_TESIS/Figures/Resultados/`; PDF recompilado a 86 páginas y página impresa 57 revisada visualmente.
+- A petición del usuario se sustituyó la foto borrosa de la pieza negra por la captura más clara que envió (`Figures/Resultados/impresion_pieza_negra.png`). PDF recompilado a 86 páginas y página impresa 57 verificada visualmente.
+- Se añadieron las fotos del 4-sep-2026 de la pieza amarilla impresa y de su montaje en una pata (`Figures/Resultados/pieza_impresa_amarilla.jpg`, `pieza_montada_pata.jpg`). La segunda se recortó alrededor del conjunto para hacer visible la pieza amarilla junto a la estructura negra. Nueva Figura 27 en página impresa 57; PDF recompilado a 87 páginas y revisado visualmente.
+- Por petición del usuario, Figura 27 ahora usa una captura cercana nueva para «Pieza integrada en la pata» (`Figures/Resultados/pieza_montada_pata.png`), recortada alrededor del punto de unión para que encaje mejor con la foto horizontal de la pieza. Recompilación a 87 páginas; página impresa 57 revisada.
+- Se acortaron los pies de las 30 figuras para dejar una descripción breve y quitar explicaciones extensas y fechas de elaboración. En la Figura 27 se sustituyó la captura de baja resolución por un recorte de la fotografía original de alta resolución (`Figures/Resultados/pieza_montada_pata.jpg`). PDF recompilado a 86 páginas; páginas impresas 56 y 57 revisadas.
+
+## 17-nov-2026 (noche): revisión «Revision_Tesis_Correcciones.pdf»
+
+- Contenido: encabezados gateo/paso de la tabla de parecido (los datos daban gateo 83,7 % y paso 80,6 %),
+  filamento 1,75 mm, origen del galope v20 (semilla 811, mejor de v18–v20 el 27-oct), 193 caminatas frente a
+  236 grabaciones, resumen/abstract en una página con el mismo cierre, nombre del firmware y anexo.
+- Figuras nuevas: grafo ROS 2 (generar_grafo_ros.py, captura real con ppo_gazebo.launch.py), foto con
+  articulaciones (generar_figura_articulaciones.py), plano acotado (generar_plano_robot.py), diagramas de 7.1
+  y 7.4, control residual con supervisor.
+- Forma: fuente en las 41 figuras; figuras de simulación rehechas (generar_figuras_simulacion.py);
+  esquemáticos al 82 %; tablas 27, 28, 29 y 33 unidas en tab:seguimiento-robot.
+- Confirmado por el profesor Gerson (17-nov): marco teórico y conceptual en un solo capítulo (cap. 6).
+
+## 30-nov-2026: revisión del robot
+
+- El Arduino corre el firmware del 19-nov (portátil 2, `~/CODIGO`), no el de este PC: no pisarlo.
+- `SIGNO_TIBIA`: se probó −1 en las patas 2 y 4 y se devolvió a +1 (el original): en la prueba por separado (sentido_tibias)
+  las tibias 2 y 4 no movieron su pata, así que el signo no se puede verificar.
+- Coxa 2 (CH1) no responde (cámaras y potenciómetro C1): pendiente revisar servo/cable/salida del PCA9685.
+  La tibia 2 (CH9) tampoco se movió en las pruebas individuales.
+- Encoders marcados como malos: 0x70/4 y 0x71/6. Posición central a mano guardada en
+  `Experimentos/camaras/diagnostico/posicion_central_20261130.json`.
+- Noche del 30-nov: la falla era eléctrica (fuente en 4,6 V y conexiones flojas en la unión con pinzas caimán).
+  Con 5,2 V el gateo v32 9009 volvió a moverse (`gateo_cables_fijos_20261130_181731`): fémur 2 0,93, fémur 3 0,91,
+  fémur 4 0,67 (solo potenciómetro), fémur 1 0,31, tibia 4 0,25. Pendiente: unión fija en vez de caimanes y
+  revisar fémur 1, tibia 4 y la coxa 2. Herramienta: `diagnostico/ver_cables.py`.
+
+### 30-nov-2026, noche (sesión continuada desde el portátil 2 por SSH, 18:40–20:00)
+
+- **Revisión con 5,2 V:** fémur 1 bien (`femur1_20261130_182023`; el 0,31 del gateo era el arranque), tibia 4 bien
+  (`tibia4_extremos_52V_20261130_184622`, corr −0,97), coxa 2 responde (`probar_coxas23_52V_20261130_185131`, −0,77) y tibia 2 bien
+  (`tibia2_sola_52V_20261130_185249`, ENC_T2 0,95). Las fallas de la tarde eran la fuente a 4,6 V y los caimanes.
+- **Marchas v32 20 s** (`*_v32_20s_52V_20261130_1856…1900`): paso 0,93–0,99; fémur 1 intermitente; en el galope el ENC_T2 quedó
+  marcado malo en EEPROM (borrar con `~` si se reconecta).
+- **Tibia 1 fija en 40°** (doblada; equivale al apoyo de 166° de la tibia 2 por `tibia_offset_deg` 1 = 60) y **coxa 2 fija** en 42° en
+  el galope (la variante 4 del firmware del 19-nov le sumaba +12° y se caía). Lanzador `diagnostico/politica_t1_fija.py`
+  (`T1=40 C2_FIJA=1`); sostén entre caminatas `diagnostico/tibia1_control.py` (lee `/tmp/tibia1_ctrl`: «40 0 2»; «fin» la suelta sin
+  volver a 100°). Las cuatro marchas con esta configuración: `{gateo,paso,trote,galope}_v32_20s_t1fija40_20261130_193123…193448`.
+- **Cámara de abajo en vivo:** `Experimentos/camaras/vivo_windows.py` mantiene `vivo/windows.jpg` entre caminatas (copia
+  `ffmpeg_vivo.exe` en el PC Windows) y se aparta sola cuando corre `grabar_caminata.py`; `camaras_extra.json` («parar») también la cierra.
+- **Panel web** (rama `panel/control-web`): políticas v32 (gateo 9009, paso 9109), «Robot real» graba con las 5 cámaras con la tibia 1 y
+  la coxa 2 fijas, suelta y repone el sostén de la tibia 1, PARAR manda Ctrl+C solo al ejecutor, abre en «Robot real» con el Uno
+  conectado y en pantalla la tibia 1 se mueve con la señal del fémur 1 (violeta, estimada). Probado: `panel_paso_v32_10s_t1fija40_20261130_195122`.
+  Uso: `.venv-mujoco/bin/python .worktrees/panel/Panel/servidor_panel.py --puerto 8080` → http://localhost:8080 (o http://10.0.0.1:8080).

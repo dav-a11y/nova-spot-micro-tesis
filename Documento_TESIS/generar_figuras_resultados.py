@@ -8,6 +8,9 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
+from estilo_figuras import BARRAS, aplicar
+
+aplicar()
 
 
 HERE = Path(__file__).resolve().parent
@@ -36,12 +39,13 @@ def plot_contact_episodes():
     x = np.arange(len(legs))
     width = 0.35
     figure, axis = plt.subplots(figsize=(9, 5.2), constrained_layout=True)
-    axis.bar(x - width / 2, means, width, label='Duración media')
-    axis.bar(x + width / 2, maxima, width, label='Duración máxima')
-    axis.axhline(0.12, color='#b22222', linestyle='--', linewidth=1.6,
-                 label='Debounce de pérdida: 0,12 s')
+    axis.bar(x - width / 2, means, width, **BARRAS[0], label='Duración media')
+    axis.bar(x + width / 2, maxima, width, **BARRAS[1], label='Duración máxima')
+    axis.axhline(0.12, color='#171717', linestyle='--', linewidth=1.6,
+                 label='Filtro de pérdida: 0,12 s')
     axis.set_xticks(x, [leg.upper() for leg in legs])
     axis.set_ylabel('Duración del episodio crudo sin contacto (s)')
+    axis.set_xlabel('Pata (FL: delantera izq., FR: delantera der., RL: trasera izq., RR: trasera der.)')
     axis.set_title('Persistencia de las pérdidas crudas de contacto')
     axis.grid(True, axis='y', alpha=0.3)
     axis.legend()

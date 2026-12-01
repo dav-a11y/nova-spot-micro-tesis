@@ -1,0 +1,441 @@
+\chapter{Entrenamiento PPO con el modelo del robot y evaluación física}
+\label{cap:ppo-fisico}
+
+Este capítulo describe el entrenamiento en MuJoCo, la selección de políticas y las pruebas de
+candidatas en el robot, realizadas entre el 16 de octubre y el 11 de noviembre de 2026. PPO no
+se entrenó en línea sobre el robot: aprendió en simulación con geometría y parámetros del
+actuador identificados mediante ensayos físicos. Algunas candidatas se ejecutaron después en el
+robot suspendido para evaluar el seguimiento articular; las métricas de avance y estabilidad en
+el suelo proceden de la simulación. La teoría de PPO está en la sección~\ref{sec:rl-teoria}, y
+el contrato de la corrección residual, en la sección~\ref{sec:contrato-residual}.
+
+\section{El PPO de este proyecto, de un vistazo}
+\label{sec:ppo-vistazo}
+
+La Figura~\ref{fig:ppo-proyecto} resume todo el proceso en cuatro etapas, y la
+Tabla~\ref{tab:rl-en-proyecto} traduce cada concepto del aprendizaje por refuerzo
+(sección~\ref{sec:rl-teoria}) a lo que es concretamente en este robot. Las secciones siguientes
+detallan cada etapa en el mismo orden.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  e/.style={rectangle,draw,rounded corners,fill=blue!10,text width=3.5cm,minimum height=3.3cm,align=flush center,font=\small},
+  t/.style={font=\bfseries\small,align=center},
+  a/.style={-latex,very thick}]
+\node[e] (e1) at (0,0) {Marcha nominal (gateo, paso, trote, carrera, galope, pace)\\[3pt] MuJoCo con el actuador medido\\[3pt] Variaciones al azar};
+\node[e,fill=orange!15] (e2) at (4.6,0) {Recolectar 2048 pasos\\[3pt] Calcular la ventaja de cada acción\\[3pt] 10 pasadas de PPO\\[3pt] Copia cada $10^5$ pasos};
+\node[e,fill=green!12] (e3) at (9.2,0) {Caminatas simuladas de 60 ciclos\\[3pt] ¿Avanza, no se desvía, no cae?\\[3pt] Puntuación y viabilidad};
+\node[e,fill=black!6] (e4) at (13.8,0) {PC: política cada 30~ms\\[3pt] Arduino: servos y sensores\\[3pt] Cámaras: comparar con la simulación};
+\node[t,above=2pt of e1] {1. Entorno};
+\node[t,above=2pt of e2] {2. Entrenamiento};
+\node[t,above=2pt of e3] {3. Selección};
+\node[t,above=2pt of e4] {4. Robot};
+\draw[a] (e1) -- (e2); \draw[a] (e2) -- (e3); \draw[a] (e3) -- (e4);
+\draw[a,dashed] (e4.south) -- ++(0,-0.6) -| node[pos=0.25,below,font=\scriptsize]{lo medido en el robot ajusta el modelo del actuador y la postura} (e1.south);
+\end{tikzpicture}}
+\caption[Las cuatro etapas del PPO de este proyecto.]{Las cuatro etapas del PPO de este proyecto. La flecha discontinua es el ciclo de mejora: lo medido en el robot vuelve al entorno de entrenamiento. Fuente: elaboración propia.}
+\label{fig:ppo-proyecto}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Conceptos del aprendizaje por refuerzo en este proyecto.]{Conceptos del aprendizaje por refuerzo y lo que son en este proyecto. Fuente: \texttt{entrenar\_ppo\_real.py}.}
+\label{tab:rl-en-proyecto}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.72\textwidth}}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Concepto & \bfseries En este proyecto \\
+\midrule
+Agente & Actor y crítico, redes independientes con dos capas ocultas de 64 neuronas. \\
+Entorno & MuJoCo; el robot real aporta mediciones para identificar el modelo del actuador y para evaluar candidatas, no para entrenar en línea. \\
+Paso de tiempo & 30~ms en las campañas seleccionadas: una decisión por paso de control. \\
+Observación (22 valores) & Ocho ángulos articulares simulados, seno y coseno de la fase de marcha, y las 12 correcciones anteriores. \\
+Acción & Doce valores continuos de corrección; se limitan a $\pm0{,}08$~rad ($\pm4{,}6^\circ$) y a $0{,}02$~rad por paso. Las cuatro coxas quedan en cero. \\
+Recompensa & Premia mantenerse erguido y avanzar; penaliza inclinación, error, desviación, giro y correcciones bruscas (ecuación~\ref{eq:recompensa-real}). \\
+Episodio & De 6 a 27 ciclos de marcha, según la marcha; termina antes si el robot cae. \\
+Política resultante & Archivo \texttt{.zip}; en ejecución se usa la media del actor. Las corridas físicas se registran por separado de los metadatos del entrenamiento. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En pocas palabras: la marcha nominal ya define el movimiento. PPO aprende en simulación una
+corrección pequeña para mejorarla. En cada paso, el actor propone esa corrección, el limitador la
+acota y se suma a la referencia nominal; el crítico ayuda a estimar qué decisiones dieron mejor
+resultado. Al ejecutar una candidata, se usa la media del actor, sin muestrear acciones al azar.
+
+\section{Entorno de entrenamiento}
+
+La capa correctiva pasó por cuatro entornos, cada uno más cercano al robot: un banco cinemático
+en NumPy (septiembre), Gazebo (septiembre), MuJoCo con un modelo nominal del actuador
+(septiembre y octubre) y, desde el 16 de octubre, MuJoCo con el actuador real
+(\path{entrenar_ppo_real.py}), que es el de todas las campañas de este capítulo. La
+Tabla~\ref{tab:entorno-real} resume ese entorno, y la Tabla~\ref{tab:geometria-real}, la
+geometría medida en el robot que usa desde el 20 de octubre.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Entorno de entrenamiento con el actuador real.]{Entorno de entrenamiento con el actuador real. Fuente: \texttt{Experimentos/entrenamiento\_real\_20261016/entrenar\_ppo\_real.py}.}
+\label{tab:entorno-real}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.74\textwidth}}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Elemento & \bfseries Cómo es \\
+\midrule
+Simulador & MuJoCo. La política decide cada 30~ms, igual que el robot. \\
+Qué ordena la política & Una pequeña corrección para cada fémur y cada tibia: como máximo $\pm4{,}6^\circ$ y $1{,}2^\circ$ de cambio por paso. Las coxas no se corrigen. \\
+Qué ve la política & Ocho ángulos articulares del modelo con ruido de sensor simulado, la fase de marcha y la corrección anterior. No recibe orientación ni posición del cuerpo como observación. En el robot, algunas articulaciones carecen de sensor válido y se estiman con la orden de control. \\
+Motores & Se comportan como los servos medidos en el robot: responden con unos 99~ms de retraso y no reaccionan a cambios menores de $0{,}4^\circ$. \\
+Variaciones al azar & En cada episodio cambian un poco el retraso de los servos (30 a 120~ms), su fuerza ($\pm5$~\%) y el error de los sensores ($\pm1^\circ$), para que la política no dependa de valores exactos. \\
+Episodio & Dura 6 ciclos de marcha (12 en el trote y 27 en el pace) y termina antes si el robot cae o se inclina demasiado. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption[Geometría medida del robot y del modelo anterior.]{Dimensiones medidas del robot frente al modelo NovaSM3 anterior. Fuente: medición directa y archivos \texttt{nova\_sm3.xml}, \texttt{nova\_sm3\_real.xml}.}
+\label{tab:geometria-real}
+\small
+\begin{tabular}{lrr}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Magnitud & \bfseries Robot real (mm) & \bfseries Modelo anterior (mm) \\
+\midrule
+Fémur (eje de cadera a eje de rodilla) & 108 & 107,95 \\
+Tibia hasta la punta del pie & 155 & 153,89 \\
+Desplazamiento lateral de la coxa & 35 & 38,1 \\
+Separación de caderas delante--detrás & 190 & 180 \\
+Separación de caderas izquierda--derecha & 77 & 120 \\
+Largo del cuerpo & 265 & 230 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Marchas nominales}
+
+Las seis marchas son las descritas en el marco teórico (Figuras~\ref{fig:diagrama-apoyos}
+y~\ref{fig:desfases-marchas}); la Tabla~\ref{tab:marchas-nominales} da sus parámetros. Las coxas
+se mueven solo en el galope (las traseras) y en el pace (las cuatro). Desde el 20 de octubre las
+marchas usan una \emph{postura abierta}: el punto neutro de los fémures delanteros se adelanta y
+el de los traseros se atrasa, porque con la geometría real las patas de un mismo lado llegaban a
+chocar (el hueco mínimo entre pies pasó de 69 a 133~mm). Desde el 27 de octubre cada tibia
+amplía su movimiento con una ganancia propia, la misma en el robot y en la simulación. El paso
+resultó en la práctica un gateo continuo, y por eso se añadió el pace
+(sección~\ref{sec:eleccion-marchas}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Parámetros nominales de las marchas.]{Periodo, amplitudes articulares, apertura, movimiento de coxas y peso del avance. Fuente: \texttt{metadata.json} de las políticas elegidas.}
+\label{tab:marchas-nominales}
+\begin{tabular}{lrrrrlr}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Ciclo (s) & \bfseries Fémur & \bfseries Tibia & \bfseries Separación & \bfseries Coxas & \bfseries Peso del avance \\
+\midrule
+Gateo & 2,64 & $\pm15^\circ$ & $10^\circ$ & $8^\circ$ & fijas & 40 \\
+Paso & 2,0 & $\pm15^\circ$ & $10^\circ$ & $8^\circ$ & fijas & 20 \\
+Trote & 1,0 & $\pm12^\circ$ & $12^\circ$ & $5^\circ$ & fijas & 10 \\
+Carrera & 0,8 & $\pm12^\circ$ & $12^\circ$ & $5^\circ$ & fijas & 10 \\
+Galope & 0,8 & $\pm18^\circ$ & $7^\circ$ & $5^\circ$ & traseras, $4^\circ$ & 30 \\
+Pace & 0,45 & $\pm12^\circ$ & $12^\circ$ & $5^\circ$ & las cuatro, $\pm8^\circ$ & 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Figura~\ref{fig:secuencias-simuladores} muestra dos de estas marchas en los simuladores: el
+gateo sin corrección en Gazebo y el trote con la política PPO elegida en MuJoCo.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{Simulacion/secuencias_simuladores.png}
+\caption[Secuencias de marcha en Gazebo y MuJoCo.]{Secuencias de marcha en los simuladores, cuatro instantes de cada una. a) Gateo sin corrección en Gazebo, con el controlador de ROS~2. b) Trote con la política PPO v32 (semilla 9209) en MuJoCo. Fuente: elaboración propia con \texttt{generar\_figuras\_simuladores.py}, a partir de las animaciones de la carpeta \texttt{gif/}.}
+\label{fig:secuencias-simuladores}
+\end{figure}
+
+
+\subsection{Recompensa}
+
+La recompensa se calcula con el estado completo de MuJoCo. Premia seguir de pie y avanzar, y
+castiga la inclinación, la variación de altura, alejarse de la marcha nominal, el tamaño de la
+corrección, el desvío lateral, el giro, la brusquedad y la desviación de las coxas:
+\begin{multline}
+    r_t = 1 + w_{\text{av}}\,\Delta x - w_{\text{act}}\,(\varphi^2+\vartheta^2)
+    - 25\,(h-0{,}235)^2 - 0{,}25\,\lVert\mathbf{e}_q\rVert^2 - 0{,}04\,\lVert\Delta\mathbf{q}\rVert^2 \\
+    - w_{\text{lat}}\,y^2 - w_{\text{giro}}\,\psi^2
+    - w_{\text{suav}}\sum_j\Big(\frac{\Delta\mathbf{q}_{t,j}-\Delta\mathbf{q}_{t-1,j}}{0{,}02}\Big)^2
+    - w_{\text{cox}}\,\overline{e_{\text{coxa}}^2},
+    \label{eq:recompensa-real}
+\end{multline}
+donde $\Delta x$ es el avance en el paso; $\varphi$ y $\vartheta$, el alabeo y el cabeceo; $h$, la
+altura del cuerpo; $\mathbf{e}_q$, el error respecto a la marcha nominal; $\Delta\mathbf{q}$, la
+corrección; $y$ y $\psi$, el desvío lateral y el giro acumulados, y
+$\overline{e_{\text{coxa}}^2}$, la desviación media de las coxas. Al completar cada ciclo se
+resta además $w_{\text{gc}}\,(\Delta\psi_{\text{ciclo}})^2$, porque sin IMU la política no ve el
+rumbo. Estas variables del cuerpo participan en la recompensa durante el entrenamiento, pero no
+forman parte de los 22 valores que recibe el actor; son información disponible para evaluar la
+consecuencia de sus acciones en la simulación. Los términos de suavidad y de coxas se añadieron
+porque en el robot la primera política del paso daba correcciones más rápidas de lo que los
+servos podían seguir y sacudía las coxas.
+
+\section{Red neuronal e hiperparámetros}
+
+Se usó PPO de Stable-Baselines3~2.3.2~\cite{raffin2021sb3} sobre PyTorch~2.3.1, con actor y
+crítico independientes de dos capas ocultas de 64 neuronas y activación $\tanh$
+(Tabla~\ref{tab:hiperparametros-ppo}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Configuración del entrenamiento PPO.]{Configuración del entrenamiento PPO (campañas desde la versión 10). Fuente: \texttt{entrenar\_ppo\_real.py} y \texttt{metadata.json} de cada campaña.}
+\label{tab:hiperparametros-ppo}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Parámetro & \bfseries Valor & \bfseries Para qué sirve \\
+\midrule
+Tasa de aprendizaje & $1\cdot10^{-4}$ & Tamaño de los ajustes de los parámetros de la red. \\
+Optimizador & Adam & Actualiza los parámetros del actor y del crítico. \\
+Pasos por recolección ($N$) & 2048 & Datos que se recogen antes de actualizar. \\
+Pasadas por recolección ($K$) & 10 & Veces que se reutilizan esos datos. \\
+Tamaño de minilote & 256 & Muestras por cada paso de optimización. \\
+Descuento ($\gamma$) & 0,99 & Cuánto mira al futuro: unos 3~s. \\
+GAE ($\lambda$) & 0,95 & Equilibrio al estimar la ventaja. \\
+Recorte ($\epsilon$) & 0,2 & Limita la contribución de cada muestra fuera de $[0{,}8,1{,}2]$; no fija un tope absoluto al cambio total de la política. \\
+Límite de divergencia KL & 0,03 & Criterio de parada temprana de las pasadas de optimización. \\
+Coeficiente del crítico ($c_1$) & 0,5 & Peso del error de predicción del valor. \\
+Coeficiente de entropía ($c_2$) & 0 & No se añade un término de entropía a la pérdida; la desviación gaussiana de la política se aprende. \\
+Normalización de ventajas & Activada & Centra y escala las ventajas dentro de cada minilote. \\
+Recorte del gradiente & 0,5 & Limita la norma del gradiente para estabilizar la optimización. \\
+Copias guardadas & cada $10^5$ pasos & Para elegir después la mejor. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Campañas de entrenamiento}
+
+La Tabla~\ref{tab:campanas-resumen} resume las campañas por etapas. Cada configuración se entrenó
+con varias semillas, porque los resultados varían mucho entre ellas
+(Figura~\ref{fig:curvas-semillas}): en el trote v15, la recompensa final de siete semillas osciló
+entre $-60$ y $+64$ con la misma configuración. Además, la mejor copia de una campaña no siempre
+fue la última, porque al seguir entrenando la política ganaba avance a costa de inclinación o
+suavidad. El detalle de cada campaña (semillas, pasos y pesos) está en el \texttt{metadata.json}
+de su carpeta.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Campañas de entrenamiento PPO con el actuador real, por etapas.]{Campañas de entrenamiento PPO con el actuador real, por etapas. Fuente: \texttt{metadata.json} y \texttt{evaluacion.csv} de cada campaña en \texttt{Experimentos/entrenamiento\_real\_20261016/}.}
+\label{tab:campanas-resumen}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Versiones (fechas) & \bfseries Qué cambió & \bfseries Políticas elegidas (semilla) \\
+\midrule
+v2--v6 (16--19/10) & Primer entorno con el actuador real; observación de 3 y luego de 8 articulaciones. & Gateo v4 (37), la primera probada en el robot. \\
+v10--v12 (19--20/10) & Aleatorización del actuador; términos de suavidad y de coxas; geometría real. & Gateo v10 (semilla 11) y v12 (41); paso v10 (71). \\
+v13--v15 (20--21/10) & Primer trote; postura abierta. & Gateo v14 (43); trote v15 (307). \\
+Ciclo 1 y 2 (21/10) & Reentrenamiento con el actuador medido en el robot en cada vuelta\textsuperscript{a}. & Gateo, semilla 401. \\
+v16--v17 (22--26/10) & El paso, retomado con el actuador medido. & Paso v16 (563). \\
+v18--v28 (27--28/10) & Carrera y galope nuevos; ganancias de tibia; elección por viabilidad. & Paso v24 (4109); gateo v27 (7013); galope v28 (8417). \\
+v29--v31, v33 & Solo para medir la convergencia; políticas no usadas. & --- \\
+v32 (5/11) & Modelo de servos ajustado a cada marcha. & Trote (9209), carrera (9301) y galope (9407). \\
+v34 (6/11) & Pace, desde cero y continuando el trote. & Pace (9517). \\
+\bottomrule
+\rowcolor{white}\multicolumn{3}{p{0.94\textwidth}}{\footnotesize \textsuperscript{a} Al continuar desde un checkpoint se restauró su semilla; cada vuelta fue una ejecución, no cuatro réplicas independientes.}
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Resultados/ppo_curvas_semillas.png}
+\caption[Recompensa de las campañas de entrenamiento PPO.]{Recompensa de las campañas de entrenamiento PPO. Fuente: \texttt{training\_trace.csv} de cada semilla y \texttt{generar\_figuras\_ppo\_fisico.py}.}
+\label{fig:curvas-semillas}
+\end{figure}
+
+\section{Convergencia del entrenamiento por marcha}
+\label{sec:convergencia-marchas}
+
+Para medir cuándo deja de mejorar cada marcha, el 3 de noviembre se entrenaron las cinco desde
+cero (campaña v31), con una semilla por marcha, durante 3~M de pasos (5~M en el galope), y se
+registró cada término de la recompensa. La Tabla~\ref{tab:terminos-recompensa} muestra que al
+final los castigos siguen superando a los premios; por eso la recompensa total es negativa, y lo
+que se interpreta es su evolución.
+
+\begin{table}[H]
+\centering
+\caption[Términos medios de la recompensa al final del entrenamiento.]{Media del 10~\% final de episodios, en puntos. Fuente: \texttt{terminos.csv}, campaña v31.}
+\label{tab:terminos-recompensa}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Seguir de pie & \bfseries Avance & \bfseries Brusquedad & \bfseries Coxas & \bfseries Giro por ciclo \\
+\midrule
+Gateo & $+561$ & $+24$ & $-239$ & $-383$ & $-9$ \\
+Paso & $+435$ & $+10$ & $-234$ & $-283$ & $-15$ \\
+Carrera & $+357$ & $+3$ & $-125$ & $-313$ & $-10$ \\
+Trote & $+429$ & $+6$ & $-461$ & $-315$ & $-13$ \\
+Galope & $+357$ & $+5$ & $-116$ & $-729$ & $-114$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El punto de convergencia es el primero a partir del cual la media móvil de 100 episodios ya no
+sale de una banda de $\pm2$~\% de su recorrido total alrededor de su valor final; si cae en el
+último 20~\% del entrenamiento, la curva se considera no convergida. La
+Figura~\ref{fig:convergencia-resumen} y la Tabla~\ref{tab:convergencia-marchas} dan el resultado:
+el gateo y el paso convergen antes de 1~M de pasos, la carrera hacia 1,2~M y el trote hacia
+2,1~M; el galope no converge en 5~M. El pace (campaña v34, que continúa el trote) converge en unos
+0,96~M de pasos.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{Resultados/ppo_convergencia_resumen.png}
+\caption[Convergencia de las cinco marchas.]{Convergencia de las cinco marchas. Fuente: campaña v31, \texttt{graficas\_convergencia.py} y \texttt{generar\_figura\_convergencia\_resumen.py}.}
+\label{fig:convergencia-resumen}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Convergencia de las marchas.]{Pasos hasta estabilización y cambio de recompensa y dispersión (campaña v31). Fuente: \texttt{graficas\_convergencia.py} y \texttt{terminos.csv}.}
+\label{tab:convergencia-marchas}
+\begin{tabular}{lrrr}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Se estabiliza en & \bfseries Recompensa: inicio $\to$ final & \bfseries Dispersión: inicio $\to$ final \\
+\midrule
+Gateo & 0,89~M de pasos & $-1438 \to -103$ & $242 \to 16$ \\
+Paso & 0,95~M & $-1214 \to -127$ & $182 \to 18$ \\
+Carrera & 1,23~M & $-1740 \to -215$ & $365 \to 14$ \\
+Trote & 2,06~M & $-1750 \to -439$ & $321 \to 16$ \\
+Galope & no se estabiliza & $-4699 \to -742$ & $1281 \to 281$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Que la recompensa converja no significa que la marcha avance más. En las cinco marchas el avance
+por episodio \emph{bajó} durante el entrenamiento (por ejemplo, de 0,74 a 0,60~m en el gateo y de
+0,57 a 0,15~m en el galope), porque el peso del avance es pequeño frente al de los castigos: la
+política aprende a moverse con más suavidad y menos desvío a costa de avanzar menos. Por eso la
+política se elige con los criterios de la sección siguiente.
+
+\section{Selección de copias}
+
+Cada campaña guarda una copia de la política cada $10^5$ pasos. Todas se evalúan en caminatas
+simuladas largas de 60 ciclos (\path{seleccionar_copias.py}); una copia es válida si avanza más
+que la marcha nominal, no se desvía más del límite y no se cae, y entre las válidas se elige la
+de menor puntuación
+\begin{equation}
+    P = \frac{d_y}{0{,}1\,\text{m}} + \varphi_{\text{rms}} + \vartheta_{\text{rms}}
+    - \frac{x}{x_{\text{nom}}} + 2\left(\frac{c_{\text{rms}}}{c_{\text{rms,nom}}}-1\right) + S,
+    \label{eq:puntuacion-seleccion}
+\end{equation}
+con $d_y$ el desvío lateral, $\varphi_{\text{rms}}$ y $\vartheta_{\text{rms}}$ la inclinación,
+$x$ el avance, $c_{\text{rms}}$ la desviación de las coxas y $S$ la brusquedad de la corrección.
+Desde el 27 de octubre se usa además la \emph{viabilidad}: sobre 20 episodios con aleatorización,
+un episodio es viable si
+\begin{equation}
+    \text{sin caída},\quad
+    x_i \geq 0{,}9\,x_{\text{nom}},\quad
+    \left(d_i \leq d_{\text{nom}} \ \text{o}\ d_i < 0{,}5~\text{m}\right),\quad
+    \theta_i < 15^\circ,
+    \label{eq:viabilidad}
+\end{equation}
+con $x_i$ el avance, $d_i$ la deriva y $\theta_i$ la inclinación máxima. Sus resultados están en
+la sección~\ref{sec:viabilidad-resultados}.
+
+\section{Ejecución en el robot}
+
+\subsection{Realimentación y vigilancia}
+\label{sec:control-realimentacion}
+
+En el robot, la política la ejecuta el programa de control del PC
+(sección~\ref{sec:bucle-control}). Cada articulación usa su sensor principal; si no hay lectura,
+su respaldo, y si tampoco, la orden retrasada 99~ms (Tabla~\ref{tab:sensores-articulaciones}).
+Las pruebas físicas incluyen candidatas v14--v20 y, posteriormente, las políticas v32 de gateo,
+paso, trote, carrera y galope, además del pace v34. Sus configuraciones de ejecución identifican
+el archivo de política, la marcha y la semilla en
+\path{Experimentos/camaras/grabaciones/}. El campo \texttt{hardware\_transfer} de los metadatos
+describe la campaña de entrenamiento y no registra estas ejecuciones posteriores. En todos los
+casos el robot estuvo suspendido: las pruebas verifican la ejecución de las órdenes en el
+hardware y permiten medir el seguimiento articular, dentro del alcance experimental definido.
+Las pruebas v32 de gateo y paso fueron corridas físicas, aunque la selección final en MuJoCo
+correspondió a v27 (gateo) y v24 (paso); la Tabla~\ref{tab:campanas-resumen} y la
+Tabla~\ref{tab:ejecuciones-ppo-robot} describen respectivamente esas dos selecciones distintas.
+Desde el 11 de noviembre el programa detiene la caminata si en 2~s seguidos se mueven menos de
+tres potenciómetros mientras la orden cambia. Se aplicó el criterio a 193 caminatas analizadas,
+seleccionadas de las \InvGrabaciones{} sesiones grabadas en total; las restantes corresponden a
+calibración, identificación y revisión de sensores, cámaras, sincronía y otros registros de
+prueba. No habría detenido ninguna de las 188 caminatas en que el robot se movió y sí las 5 en
+que no se movió o que ya se habían descartado (informe
+\path{VALIDACION_VIGILANCIA_MOVIMIENTO.md}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Sensor que mide cada fémur y cada tibia.]{Sensor que mide cada fémur y cada tibia (revisión del 28 de octubre). Numeración como en la Tabla~\ref{tab:mapa-articulaciones}. Fuente: \texttt{sensores\_robot.json}.}
+\label{tab:sensores-articulaciones}
+\begin{tabular}{lll}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Articulación & \bfseries Sensor principal & \bfseries Sensor de respaldo \\
+\midrule
+Fémures 1 y 4 & potenciómetro & encoder magnético \\
+Fémur 2 & potenciómetro & encoder magnético \\
+Fémur 3 & potenciómetro & --- \\
+Tibia 2 & encoder magnético & --- \\
+Tibia 4 & potenciómetro & --- \\
+Tibias 1 y 3 & ninguno: se usa la orden & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Correcciones de la interfaz robot--modelo}
+
+Comparar el robot con la simulación mediante las cámaras reveló diferencias que ningún
+entrenamiento podía compensar, porque estaban en la interfaz entre ambos
+(Tabla~\ref{tab:correcciones-interfaz}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Correcciones de la interfaz entre el robot y el modelo.]{Correcciones de la interfaz entre el robot y el modelo. Fuente: \texttt{CONTINUIDAD.md} y \texttt{calibracion\_postura.json}.}
+\label{tab:correcciones-interfaz}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Aspecto & \bfseries Diferencia encontrada & \bfseries Corrección \\
+\midrule
+Signo de las tibias izquierdas & Montadas en espejo: al pedirles levantar el pie lo bajaban. & Se invirtió su signo (21/10). \\
+Postura base & Las rodillas de la simulación estaban $48^\circ$ más dobladas que las del robot. & Ajuste automático con las cámaras hasta quedar a menos de $2^\circ$ (fémures) y $10^\circ$ (tibias). \\
+Topes del firmware & La postura corregida llevaba las tibias 2 y 4 contra sus topes. & El programa respeta los topes y reserva margen para levantar el pie. \\
+Escala de los sensores & Cambió con la postura nueva. & Se recalibraron; la cámara confirmó que el servo se movía lo ordenado. \\
+Temporización & Pasos de control retrasados con el PC cargado. & Bucle en núcleos reservados (sección~\ref{sec:bucle-control}). \\
+Postura de trabajo & Nuevas posiciones de apoyo y tibias 2 y 4 invertidas (27/10). & Comparaciones repetidas (sección~\ref{sec:postura27}). \\
+Coxa 2 & Se caía hacia adentro al caminar. & Base de $48^\circ$ a $42^\circ$ (28/10). \\
+Escala de la tibia 2 & Su encoder medía el doble del movimiento real. & Escala corregida con tres caminatas. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Ciclo de mejora en la plataforma física}
+
+Para que el robot no solo evaluara las políticas sino que también mejorara la simulación, se
+implementó un ciclo automático (\path{ciclo_mejora.py}), resumido en la
+Figura~\ref{fig:ciclo-mejora}. Así la selección se decide con el robot real y las diferencias
+medidas en él pasan al entrenamiento. Su limitación es que, con el robot suspendido, la
+puntuación mide el seguimiento de las órdenes y la estabilidad de las coxas, no el avance ni la
+inclinación sobre el suelo.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  b/.style={rectangle,draw,rounded corners,fill=blue!10,text width=4.2cm,minimum height=1.3cm,align=center,font=\small},
+  a/.style={-latex,semithick}]
+\node[b] (p1) at (0,0) {\textbf{1. Probar en el robot}\\marcha nominal y políticas candidatas, 2 repeticiones de 3~min};
+\node[b] (p2) at (6,0) {\textbf{2. Puntuar}\\error de seguimiento y desviación de las coxas};
+\node[b] (p3) at (6,-2.2) {\textbf{3. Actualizar el modelo}\\retardo, histéresis y error del actuador};
+\node[b] (p4) at (0,-2.2) {\textbf{4. Reentrenar}\\la ganadora, $10^6$ pasos, con el modelo nuevo};
+\draw[a] (p1) -- (p2); \draw[a] (p2) -- (p3); \draw[a] (p3) -- (p4);
+\draw[a] (p4.west) -- ++(-0.9,0) |- (p1.west);
+\node[font=\scriptsize,align=right,anchor=east] at (-3.15,-1.1) {nueva\\candidata};
+\end{tikzpicture}
+\caption[Ciclo de mejora del controlador en el robot.]{Ciclo de mejora del controlador en el robot. Fuente: elaboración propia.}
+\label{fig:ciclo-mejora}
+\end{figure}

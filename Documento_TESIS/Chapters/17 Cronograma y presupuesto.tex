@@ -1,0 +1,102 @@
+\chapter{Cronograma y presupuesto}
+\label{cap:cronograma}
+
+El cronograma original se utilizó como punto de partida, pero el seguimiento
+se actualizó semanalmente según la evidencia obtenida y los bloqueos encontrados. Al cierre
+de esta versión estaban desarrolladas las líneas base de simulación, la
+integración de monitoreo, la instrumentación y calibración del robot, la
+identificación del actuador, el entrenamiento de las políticas PPO y su
+evaluación con el robot suspendido. El trabajo se cerró con los objetivos y pruebas definidos
+para esta tesis; las extensiones de protección eléctrica y los ensayos en nuevos escenarios se
+plantean como líneas posteriores de desarrollo.
+
+\section{Cronograma planificado}
+
+La Figura~\ref{fig:cronograma-anteproyecto} reproduce el cronograma de 32
+semanas del anteproyecto. El modelado y la simulación se extendieron más de lo
+previsto; la arquitectura electrónica se integró mediante una interfaz de E/S,
+y la evaluación combinó ensayos dinámicos en simulación con pruebas físicas del
+robot suspendido. Esta distribución de actividades corresponde al alcance final
+del proyecto; nuevos escenarios se presentan como líneas de desarrollo posterior.
+
+\begin{figure}[H]
+\centering
+\definecolor{amarillocuadrupedo}{HTML}{F2C400}
+\resizebox{\textwidth}{!}{%
+\begin{ganttchart}[
+vgrid={black!16},
+hgrid={black!20},
+title/.style={draw=black!65, fill=black!6},
+title label font=\small\bfseries,
+bar/.style={draw=black, fill=amarillocuadrupedo, line width=0.4pt},
+bar label font=\small,
+bar height=0.6
+]{1}{32}
+\gantttitle{Semanas de trabajo}{32} \\
+\gantttitlelist{1,...,32}{1} \\
+\ganttbar{Definición del problema}{1}{2} \\
+\ganttbar{Formulación de objetivos y alcance}{2}{3} \\
+\ganttbar{Estado del arte y revisión bibliográfica}{3}{5} \\
+\ganttbar{Redacción del marco teórico y alcance}{4}{5} \\
+\ganttbar{Definición de metodología y presupuesto}{5}{6} \\
+\ganttbar{Modelado cinemático del robot}{7}{15} \\
+\ganttbar{Validación de los modelos}{16}{17} \\
+\ganttbar{Diseño de arquitectura electrónica}{16}{18} \\
+\ganttbar{Implementación electrónica}{17}{20} \\
+\ganttbar{Programación del sistema embebido}{19}{23} \\
+\ganttbar{Pruebas individuales de articulaciones}{21}{25} \\
+\ganttbar{Desarrollo de algoritmos de locomoción}{23}{29} \\
+\ganttbar{Evaluación de estabilidad}{26}{31} \\
+\ganttbar{Validación experimental}{27}{31} \\
+\ganttbar{Redacción del documento final}{28}{31} \\
+\ganttbar{Revisión del asesor}{28}{31} \\
+\ganttbar{Entrega del trabajo de grado}{31}{32} \\
+\ganttbar{Sustentación}{31}{32}
+\end{ganttchart}%
+}
+\caption[Cronograma del anteproyecto.]{Cronograma del anteproyecto. Fuente: anteproyecto de grado.}
+\label{fig:cronograma-anteproyecto}
+\end{figure}
+
+\section{Costo de los componentes utilizados}
+
+La Tabla~\ref{tab:costos_materiales} da el costo de los componentes que usa la plataforma
+ensayada, con precios de mercado en Colombia consultados el 17 de noviembre de 2026. Son precios
+de referencia por unidad, no facturas de compra. No se incluyen los equipos del laboratorio y de
+los estudiantes que se usaron sin comprarlos para el proyecto: el PC de control y la fuente de
+laboratorio de los servos. La plataforma cuadrúpeda se muestra aparte, con un valor de
+referencia.
+
+\begin{table}[H]
+\centering
+\small
+\caption[Costo de referencia de los componentes utilizados.]{Costo de referencia de los componentes utilizados en la plataforma, en pesos colombianos (precios de mercado en Colombia, 17 de noviembre de 2026). Fuente: Electronilab, Falabella, Mercado Libre Colombia y 4DLAB; jumpers, estimación del equipo.}
+\label{tab:costos_materiales}
+\begin{tabular}{lrrrl}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Componente & \bfseries Cant. & \bfseries Precio unidad & \bfseries Total & \bfseries Tienda \\
+\midrule
+Servomotor MG996R & 12 & \$38\,000 & \$456\,000 & Falabella \\
+Encoder magnético AS5600 & 12 & \$22\,000 & \$264\,000 & Mercado Libre \\
+Arduino Uno R3 (compatible) & 1 & \$53\,900 & \$53\,900 & Electronilab \\
+Cámara web USB (referencia: Logitech C170) & 5 & \$61\,900 & \$309\,500 & Mercado Libre \\
+Controlador PWM PCA9685 & 1 & \$31\,900 & \$31\,900 & Electronilab \\
+Multiplexor I$^2$C TCA9548A & 2 & \$10\,000 & \$20\,000 & Mercado Libre \\
+Potenciómetro lineal 10~k$\Omega$ & 12 & \$1\,500 & \$18\,000 & Electronilab \\
+Multiplexor analógico CD74HC4067 & 1 & \$8\,900 & \$8\,900 & Electronilab \\
+Cables jumper (Dupont) & lote & --- & \$50\,000 & estimado \\
+Filamento PLA de 1,75~mm (rollo de 1~kg) & 1 & \$93\,900 & \$93\,900 & Electronilab \\
+Filamento PLA de 2,5~mm (rollo de 1~kg) & 1 & \$90\,000 & \$90\,000 & 4DLAB \\
+\midrule
+\rowcolor{white} \multicolumn{3}{r}{\textbf{Total de los componentes}} & \textbf{\$1\,396\,100} & \\
+\rowcolor{white} \multicolumn{3}{r}{Plataforma Nova Spot Micro (referencia\textsuperscript{a})} & \multicolumn{2}{l}{\$1\,393\,000 a \$1\,692\,000} \\
+\bottomrule
+\rowcolor{white} \multicolumn{5}{p{0.92\textwidth}}{\footnotesize \textsuperscript{a} Spot Micro completo: 420--510 USD~\cite{dreamingofrobots2026spotmicro}, a la TRM del 17/11/2026. No se suma al total.}
+\end{tabular}
+\end{table}
+
+El Nova Spot Micro es de diseño abierto y se ensambla con componentes adquiridos por separado.
+
+El presupuesto del anteproyecto (1\,591\,800~COP) correspondía a una Raspberry~Pi~5 y una PCB
+propia. La plataforma ejecutada empleó un Arduino Uno conectado al PC e incorporó potenciómetros,
+encoders y multiplexores; el estado de los componentes se detalla en la Tabla~\ref{tab:lista-materiales}.
