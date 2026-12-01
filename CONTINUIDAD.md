@@ -2920,3 +2920,16 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
   la edita a mano; se agregó la diapositiva 16, «Conexión del hardware» (PC → Arduino Uno → PCA9685, TCA9548A
   0x70/0x71 y CD74HC4067).
 - Ver `ProyectoII_Clases/Sustentacion_20261106/LEEME.md`, que tiene las reglas de edición y los pendientes.
+
+### 19-nov y 30-nov-2026 — robot físico, firmware local y panel web (guardado el 30-nov)
+
+- **19-nov:** firmware tolerante a encoders que cuelgan el bus I2C, con variantes de compensación de las coxas 2 y 3
+  (orden `*`, variante 4 activa). Quedó en `~/CODIGO` y ahora se guarda en `Arduino/firmware_local_20261119/`
+  (el original sigue en `Arduino/movimiento_suspendido_11_servos/`). Resumen del día:
+  `Arduino/firmware_local_20261119/CONTINUAR_DESDE_AQUI_20261119.md`. Grabaciones del día en
+  `Experimentos/camaras/grabaciones/*20261119*` (sin los `.mkv`, que no se suben). `ver_4_camaras.sh` con `SIN_USB2=1` y `ver_usb2.sh`.
+- **30-nov:** se trabajó en el PC principal (10.0.0.1, usuario `pavilion`, `~/Documentos/Cuadrupedo`) desde este portátil
+  por SSH (`ssh pc1`). Las fallas de la tarde eran la fuente a 4,6 V y los caimanes; con 5,2 V todas las articulaciones
+  responden. Tibia 1 fija en 40° y coxa 2 fija en el galope; cámara de abajo en vivo (`vivo_windows.py`); panel web
+  adaptado para el robot real. Detalle en el `CONTINUIDAD.md` de las ramas `tesis/entrega-final` y `panel/control-web`
+  (traídas de ese PC y subidas a este repositorio).
