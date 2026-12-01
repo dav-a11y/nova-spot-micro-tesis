@@ -1,0 +1,40 @@
+{
+ "fecha": "2026-11-30 17:59:37",
+ "nota": "Posiciones marcadas como correctas por el operador (fotos con el mismo prefijo); cuentas del multiplexor, mediana de 6 s.",
+ "canales": {
+  "C0": 127,
+  "C1": 518,
+  "C2": 330,
+  "C3": 476,
+  "C4": 535,
+  "C5": 435,
+  "C6": 414,
+  "C7": 38,
+  "C8": 441,
+  "C9": 340,
+  "C10": 223,
+  "C11": 404,
+  "C12": 489,
+  "C13": 588,
+  "C14": 603,
+  "C15": 730
+ },
+ "variacion": {
+  "C0": 70,
+  "C1": 6,
+  "C2": 73,
+  "C3": 35,
+  "C4": 6,
+  "C5": 6,
+  "C6": 6,
+  "C7": 36,
+  "C8": 6,
+  "C9": 7,
+  "C10": 5,
+  "C11": 340,
+  "C12": 337,
+  "C13": 280,
+  "C14": 231,
+  "C15": 192
+ }
+}

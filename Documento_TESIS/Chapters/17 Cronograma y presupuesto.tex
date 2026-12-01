@@ -21,11 +21,15 @@ del proyecto; nuevos escenarios se presentan como líneas de desarrollo posterio
 
 \begin{figure}[H]
 \centering
+\definecolor{amarillocuadrupedo}{HTML}{F2C400}
 \resizebox{\textwidth}{!}{%
 \begin{ganttchart}[
-vgrid,
-hgrid,
-bar/.style={fill=blue!40},
+vgrid={black!16},
+hgrid={black!20},
+title/.style={draw=black!65, fill=black!6},
+title label font=\small\bfseries,
+bar/.style={draw=black, fill=amarillocuadrupedo, line width=0.4pt},
+bar label font=\small,
 bar height=0.6
 ]{1}{32}
 \gantttitle{Semanas de trabajo}{32} \\

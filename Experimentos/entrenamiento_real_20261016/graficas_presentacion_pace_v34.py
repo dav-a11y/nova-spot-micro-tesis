@@ -63,7 +63,7 @@ def main():
     ap.add_argument("--banda", type=float, default=0.03)
     ap.add_argument("--linea", type=float, nargs=4, metavar=("PASOS_M", "EPISODIOS", "EPOCAS", "CASTIGO_M"),
                     help="posición fija de la línea en cada gráfica (pasos y castigo en millones)")
-    ap.add_argument("--nombre", default="Pace v34", help="nombre de la marcha en el título, p. ej. 'Trote v32'")
+    ap.add_argument("--nombre", default="Paso v34", help="nombre de la marcha en el título, p. ej. 'Trote v32'")
     ap.add_argument("--salida", type=Path, required=True)
     a = ap.parse_args()
     g.BANDA = a.banda
@@ -72,7 +72,7 @@ def main():
     d = g.cargar(carpeta, semilla)
     meta = json.loads((g.HERE / carpeta / f"semilla_{semilla}" / "metadata.json").read_text())
     previa = meta.get("continuado_desde")
-    if a.nombre != "Pace v34" and previa:      # graficas_pace_v34.cargar() escribe el origen pensando en el pace
+    if a.nombre not in {"Pace v34", "Paso v34"} and previa:      # graficas_pace_v34.cargar() escribe el origen pensando en el pace
         d["origen"] = "continúa " + Path(previa).parent.name.replace("ppo_", "").replace("_semilla_", " semilla ")
     titulo = f"{a.nombre} · semilla {semilla} ({d['origen']})"
     a.salida.mkdir(parents=True, exist_ok=True)

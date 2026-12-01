@@ -142,8 +142,8 @@ sig/.style={-latex,semithick}]
 \section{Gráficas de entrenamiento de la sustentación}
 \label{sec:anexo-graficas-sustentacion}
 
-La Figura~\ref{fig:sust-pace} reúne las gráficas de
-entrenamiento que se mostraron en la sustentación. Cada una tiene cuatro paneles: la recompensa por episodio frente a los
+Las Figuras~\ref{fig:sust-pace} y~\ref{fig:sust-trote-galope} reúnen las gráficas de
+entrenamiento que se mostraron en la sustentación, distribuidas en dos páginas verticales. Cada marcha tiene cuatro paneles: la recompensa por episodio frente a los
 pasos, los episodios y las épocas, y el castigo frente a los pasos; la línea discontinua marca el
 punto de convergencia.
 
@@ -154,56 +154,73 @@ Difieren de las de la sección~\ref{sec:convergencia-marchas} en tres aspectos:
     y no de la v31.
     \item \textbf{Criterio de convergencia.} En esas tres marchas la banda es de
     $\pm3$~\% del recorrido, en lugar de $\pm2$~\%.
-    \item \textbf{Líneas del pace.} En el pace (semilla 9517, que continúa el trote v32)
+    \item \textbf{Líneas del paso.} En la marcha de paso (semilla 9517, que continúa el trote v32)
     las líneas se situaron a mano sobre la curva en 1,10~M de pasos, que corresponden al episodio 2\,511 y a la época 5\,360, y en 1,25~M de pasos para el castigo. Su punto calculado con el criterio
-    del capítulo~\ref{cap:ppo-fisico} es de unos 0,96~M de pasos de pace.
+    del capítulo~\ref{cap:ppo-fisico} es de unos 0,96~M de pasos.
 \end{itemize}
+
 Por eso sus puntos de convergencia no se comparan con los de la
 Tabla~\ref{tab:convergencia-marchas}, que es la referencia de este documento. Las
 gráficas se generan con \path{graficas_presentacion_pace_v34.py} y están en
 \path{Curso_y_seguimiento/ProyectoII_Clases/Sustentacion_20261106/graficas/}.
 
-\begin{figure}[htbp]
+Como evidencia de ejecución de las marchas en la plataforma, la Figura~\ref{fig:evidencia-marchas-suspendidas} reúne los cinco patrones ensayados.
+
+\begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{Resultados/sustentacion_resumen.png}
-\caption[Recompensa de las políticas PPO.]{Recompensa de las políticas PPO. Fuente: \texttt{graficas\_presentacion\_pace\_v34.py}.}
+\includegraphics[width=0.68\textwidth]{Resultados/evidencia_marchas_suspendidas.jpg}
+\caption[Evidencia de cinco marchas con la plataforma suspendida.]{Gateo, paso, trote, carrera y galope en la plataforma suspendida. Fuente: registros audiovisuales del proyecto.}
+\label{fig:evidencia-marchas-suspendidas}
+\end{figure}
+
+Como evidencia audiovisual complementaria, se incluyen el video de la caminata en la plataforma (\url{https://www.youtube.com/watch?v=eOe9jsZO8VE}) y el video de la simulación (\url{https://www.youtube.com/watch?v=E9WmqUOlOyU}).
+
+La Figura~\ref{fig:sust-pace} presenta las campañas de Paso v34 y Gateo v33. En cada bloque, los paneles superiores muestran la recompensa frente a los pasos y los episodios; los inferiores presentan la recompensa frente a las épocas y la suma de castigos frente a los pasos. Las curvas azules representan la recompensa y las naranjas, los castigos. La línea vertical discontinua marca el punto de convergencia señalado para cada campaña. Esta disposición permite observar conjuntamente la evolución del aprendizaje y la reducción de las penalizaciones.
+
+\clearpage
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.96\textwidth]{Resultados/sustentacion_pace_v34_9517.png}\par\vspace{3mm}
+\includegraphics[width=0.96\textwidth]{Resultados/sustentacion_gateo_v33_9900.png}
+\captionsetup{justification=centering,singlelinecheck=false}
+\caption[Recompensas PPO de Paso y Gateo.]{Recompensas PPO de Paso v34 (semilla 9517) y Gateo v33 (semilla 9900). Fuente: \texttt{graficas\_presentacion\_pace\_v34.py}.}
 \label{fig:sust-pace}
 \end{figure}
+\clearpage
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.96\textwidth]{Resultados/sustentacion_trote_v33_9900.png}\par\vspace{3mm}
+\includegraphics[width=0.96\textwidth]{Resultados/sustentacion_galope_v33_9900.png}
+\captionsetup{justification=centering,singlelinecheck=false}
+\caption[Recompensas PPO de Trote y Galope.]{Recompensas PPO de Trote v33 y Galope v33 (semillas 9900). Fuente: campañas de entrenamiento PPO del proyecto.}
+\label{fig:sust-trote-galope}
+\end{figure}
+\clearpage
 \endgroup
 
-\section{Esquemáticos eléctricos de la plataforma ensayada}
-\label{sec:esquematicos}
-
-Las Figuras~\ref{fig:esq-control}, \ref{fig:esq-encoders} y~\ref{fig:esq-potenciometros} son los
-esquemáticos de la electrónica con la que se hicieron todos los ensayos (PC y Arduino Uno),
-dibujados en KiCad~8 con los pines y canales del firmware \path{movimiento_suspendido_11_servos}.
-Las tres hojas se conectan por etiquetas globales: el bus I$^2$C (SDA y SCL, pines A4 y A5), la
-selección del multiplexor analógico (MUX\_S0 a MUX\_S3, pines D4 a D7) y su salida (MUX\_SIG, pin
-A0). La revisión eléctrica de KiCad no encontró errores. El proyecto, que permite editarlos y
-regenerarlos, está en \path{Electronica/kicad_nova/}.
 
 \begin{paginahorizontal}
-\captionsetup{skip=2pt}
 \begin{center}
-\thispagestyle{empty}\vspace*{-1.9cm}
-\makebox[\linewidth][c]{\includegraphics[page=1,trim=8mm 8mm 8mm 8mm,clip,width=258mm,height=160mm,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}}
-\captionof{figure}[Esquemático, hoja 1/3.]{Esquemático de la plataforma ensayada, hoja 1/3. Control y actuadores: Arduino Uno, controlador PWM PCA9685 (0x40), 12 servomotores MG996R y fuente de 6~V. Fuente: elaboración propia en KiCad~8.}
+\captionsetup{skip=2pt}\thispagestyle{empty}
+\hspace*{20mm}\makebox[\paperheight][c]{\includegraphics[page=1,trim=0mm 0mm 0mm 0mm,clip,width=260mm,height=174mm,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}}
+\captionof{figure}[Esquemático, hoja 1/3.]{Control y alimentación: Arduino Uno, PCA9685 y 12 servos. Fuente: elaboración propia en KiCad~8.}
 \label{fig:esq-control}
 \end{center}
 \clearpage
 
 \begin{center}
-\thispagestyle{empty}\vspace*{-1.9cm}
-\makebox[\linewidth][c]{\includegraphics[page=2,trim=8mm 8mm 8mm 8mm,clip,width=258mm,height=160mm,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}}
-\captionof{figure}[Esquemático, hoja 2/3.]{Esquemático de la plataforma ensayada, hoja 2/3. Encoders magnéticos: multiplexores I$^2$C TCA9548A (0x70 y 0x71) y 12 encoders AS5600. Fuente: elaboración propia en KiCad~8.}
+\thispagestyle{empty}
+\hspace*{20mm}\makebox[\paperheight][c]{\includegraphics[page=2,trim=0mm 0mm 0mm 0mm,clip,width=260mm,height=174mm,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}}
+\captionof{figure}[Esquemático, hoja 2/3.]{Sensores magnéticos: multiplexores TCA9548A y encoders AS5600. Fuente: elaboración propia en KiCad~8.}
 \label{fig:esq-encoders}
 \end{center}
 \clearpage
 
 \begin{center}
-\thispagestyle{empty}\vspace*{-1.9cm}
-\makebox[\linewidth][c]{\includegraphics[page=3,trim=8mm 8mm 8mm 8mm,clip,width=258mm,height=160mm,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}}
-\captionof{figure}[Esquemático, hoja 3/3.]{Esquemático de la plataforma ensayada, hoja 3/3. Potenciómetros: multiplexor analógico CD74HC4067, 12 seguidores de tensión (LM324) y 12 potenciómetros de 10~k$\Omega$. Fuente: elaboración propia en KiCad~8.}
+\thispagestyle{empty}
+\hspace*{20mm}\makebox[\paperheight][c]{\includegraphics[page=3,trim=0mm 0mm 0mm 0mm,clip,width=260mm,height=174mm,keepaspectratio]{Electronica/Esquematicos_Nova_Spot_Micro.pdf}}
+\captionof{figure}[Esquemático, hoja 3/3.]{Sensores potenciométricos: CD74HC4067, LM324 y 12 potenciómetros. Fuente: elaboración propia en KiCad~8.}
 \label{fig:esq-potenciometros}
 \end{center}
 \end{paginahorizontal}

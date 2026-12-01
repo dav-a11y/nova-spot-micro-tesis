@@ -4,10 +4,21 @@
 \usetikzlibrary{shapes,arrows,positioning,decorations.pathreplacing,babel}
 \usepackage{float}
 \usepackage{lscape}
-% Páginas horizontales: lscape gira el contenido y /Rotate gira la página en el visor de PDF.
+% Páginas horizontales: área imprimible amplia, contenido girado y /Rotate en el PDF.
+\newlength{\paginahorizontalwidth}
+\newlength{\paginahorizontalheight}
 \newenvironment{paginahorizontal}%
-  {\clearpage\global\pdfpageattr\expandafter{\the\pdfpageattr/Rotate 90}\begin{landscape}}%
-  {\end{landscape}\clearpage\global\pdfpageattr{}}
+  {\clearpage
+   \setlength{\paginahorizontalwidth}{\textwidth}%
+   \setlength{\paginahorizontalheight}{\textheight}%
+   \setlength{\textwidth}{190mm}%
+   \setlength{\textheight}{277mm}%
+   \global\pdfpageattr\expandafter{\the\pdfpageattr/Rotate 90}%
+   \begin{landscape}}%
+  {\end{landscape}%
+   \global\pdfpageattr{}%
+   \setlength{\textwidth}{\paginahorizontalwidth}%
+   \setlength{\textheight}{\paginahorizontalheight}}
 \usepackage[section]{placeins}
 \usepackage{graphicx}
 \usepackage{etoolbox}
@@ -126,6 +137,21 @@ aprendizaje por refuerzo, estabilidad}
 \setcounter{biburlnumpenalty}{9000}
 \begin{otherlanguage}{english}
 \sloppy
+\renewcommand*{\bibfont}{\small}
+\setlength{\bibitemsep}{0pt}
+\interlinepenalty=10000
+\newcounter{bibbreakcounter}\setcounter{bibbreakcounter}{0}
+\defbibenvironment{bibliography}
+  {\list{\printtext[labelnumberwidth]{\printfield{labelprefix}\printfield{labelnumber}}}
+     {\setlength{\labelwidth}{\labelnumberwidth}%
+      \setlength{\leftmargin}{\labelwidth}%
+      \setlength{\labelsep}{\biblabelsep}%
+      \addtolength{\leftmargin}{\labelsep}%
+      \setlength{\itemsep}{\bibitemsep}%
+      \setlength{\parsep}{\bibparsep}%
+      \renewcommand*{\makelabel}[1]{\hss##1}}}
+  {\endlist}
+  {\stepcounter{bibbreakcounter}\ifnum\value{bibbreakcounter}=18\relax\newpage\fi\item}
 \printbibliography[title=Referencias,heading=bibintoc]
 \end{otherlanguage}
 

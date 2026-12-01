@@ -26,12 +26,12 @@ from PIL import Image  # noqa: E402
 AQUI = Path(__file__).resolve().parent
 DIR = AQUI / "Figures" / "MarcoTeorico"
 
-# Paleta categórica validada (ranuras 1 y 2): patas izquierdas azul, derechas naranja.
+# Paleta original de las figuras: patas izquierdas azules y derechas naranjas.
 IZQ, DER = "#2a78d6", "#eb6834"
 TINTA, TINTA2, REJILLA = "#1f1f1e", "#5e5d59", "#d9d8d2"
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "text.color": TINTA,
-                     "axes.edgecolor": TINTA2, "axes.labelcolor": TINTA, "xtick.color": TINTA2,
-                     "ytick.color": TINTA2})
+from estilo_figuras import aplicar  # noqa: E402
+
+aplicar()
 
 PATAS = ("FL", "FR", "RL", "RR")
 NOMBRE = {"FL": "Delantera izq.", "FR": "Delantera der.", "RL": "Trasera izq.", "RR": "Trasera der."}
@@ -115,8 +115,8 @@ def diagrama_apoyos():
             for fila, pata in enumerate(PATAS):
                 y = 3 - fila
                 en_suelo = np.array([apoyo(x, pata) for x in c])
-                # fase de vuelo: barra completa gris claro rayada; encima, la fase de apoyo en negro
-                ax.barh(y, 1.0, left=0.0, height=0.5, facecolor="0.88", edgecolor="black",
+                # fase de vuelo: barra amarilla rayada; encima, la fase de apoyo en negro
+                ax.barh(y, 1.0, left=0.0, height=0.5, facecolor="#f2c400", edgecolor="black",
                         linewidth=0.6, hatch="////", zorder=1)
                 bordes = np.flatnonzero(np.diff(np.r_[0, en_suelo.astype(int), 0]))
                 for ini, fin in zip(bordes[::2], bordes[1::2]):
@@ -135,7 +135,7 @@ def diagrama_apoyos():
         for ax in axs[:, 0]:
             ax.set_ylabel("Pata")
         h = [plt.Rectangle((0, 0), 1, 1, facecolor="0.15", edgecolor="black", linewidth=0.6),
-             plt.Rectangle((0, 0), 1, 1, facecolor="0.88", edgecolor="black", linewidth=0.6, hatch="////")]
+             plt.Rectangle((0, 0), 1, 1, facecolor="#f2c400", edgecolor="black", linewidth=0.6, hatch="////")]
         fig.legend(h, ["Fase de apoyo (pata en el suelo)", "Fase de vuelo (pata en el aire)"],
                    loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.0), fontsize=9)
         fig.text(0.5, 0.005, "DI: delantera izquierda · DD: delantera derecha · TI: trasera izquierda · "
@@ -188,7 +188,7 @@ def estabilidad():
     for ax, (titulo, apoyadas, _) in zip(axs, casos):
         ax.add_patch(Ellipse((0, 0), 0.8, 2.4, color="#e4e3dd", zorder=0))
         if len(apoyadas) == 3:
-            ax.add_patch(Polygon([pies[p] for p in apoyadas], closed=True, facecolor="#cde2fb",
+            ax.add_patch(Polygon([pies[p] for p in apoyadas], closed=True, facecolor="0.9", hatch="////",
                                  edgecolor=IZQ, linewidth=1.5, zorder=1))
             cog = (-0.12, 0.25)
             # margen: distancia a la arista más cercana (FR-RL)

@@ -2987,3 +2987,35 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
 - Forma: fuente en las 41 figuras; figuras de simulación rehechas (generar_figuras_simulacion.py);
   esquemáticos al 82 %; tablas 27, 28, 29 y 33 unidas en tab:seguimiento-robot.
 - Confirmado por el profesor Gerson (17-nov): marco teórico y conceptual en un solo capítulo (cap. 6).
+
+## 30-nov-2026: revisión del robot
+
+- El Arduino corre el firmware del 19-nov (portátil 2, `~/CODIGO`), no el de este PC: no pisarlo.
+- `SIGNO_TIBIA`: se probó −1 en las patas 2 y 4 y se devolvió a +1 (el original): en la prueba por separado (sentido_tibias)
+  las tibias 2 y 4 no movieron su pata, así que el signo no se puede verificar.
+- Coxa 2 (CH1) no responde (cámaras y potenciómetro C1): pendiente revisar servo/cable/salida del PCA9685.
+  La tibia 2 (CH9) tampoco se movió en las pruebas individuales.
+- Encoders marcados como malos: 0x70/4 y 0x71/6. Posición central a mano guardada en
+  `Experimentos/camaras/diagnostico/posicion_central_20261130.json`.
+- Noche del 30-nov: la falla era eléctrica (fuente en 4,6 V y conexiones flojas en la unión con pinzas caimán).
+  Con 5,2 V el gateo v32 9009 volvió a moverse (`gateo_cables_fijos_20261130_181731`): fémur 2 0,93, fémur 3 0,91,
+  fémur 4 0,67 (solo potenciómetro), fémur 1 0,31, tibia 4 0,25. Pendiente: unión fija en vez de caimanes y
+  revisar fémur 1, tibia 4 y la coxa 2. Herramienta: `diagnostico/ver_cables.py`.
+
+### 30-nov-2026, noche (sesión continuada desde el portátil 2 por SSH, 18:40–20:00)
+
+- **Revisión con 5,2 V:** fémur 1 bien (`femur1_20261130_182023`; el 0,31 del gateo era el arranque), tibia 4 bien
+  (`tibia4_extremos_52V_20261130_184622`, corr −0,97), coxa 2 responde (`probar_coxas23_52V_20261130_185131`, −0,77) y tibia 2 bien
+  (`tibia2_sola_52V_20261130_185249`, ENC_T2 0,95). Las fallas de la tarde eran la fuente a 4,6 V y los caimanes.
+- **Marchas v32 20 s** (`*_v32_20s_52V_20261130_1856…1900`): paso 0,93–0,99; fémur 1 intermitente; en el galope el ENC_T2 quedó
+  marcado malo en EEPROM (borrar con `~` si se reconecta).
+- **Tibia 1 fija en 40°** (doblada; equivale al apoyo de 166° de la tibia 2 por `tibia_offset_deg` 1 = 60) y **coxa 2 fija** en 42° en
+  el galope (la variante 4 del firmware del 19-nov le sumaba +12° y se caía). Lanzador `diagnostico/politica_t1_fija.py`
+  (`T1=40 C2_FIJA=1`); sostén entre caminatas `diagnostico/tibia1_control.py` (lee `/tmp/tibia1_ctrl`: «40 0 2»; «fin» la suelta sin
+  volver a 100°). Las cuatro marchas con esta configuración: `{gateo,paso,trote,galope}_v32_20s_t1fija40_20261130_193123…193448`.
+- **Cámara de abajo en vivo:** `Experimentos/camaras/vivo_windows.py` mantiene `vivo/windows.jpg` entre caminatas (copia
+  `ffmpeg_vivo.exe` en el PC Windows) y se aparta sola cuando corre `grabar_caminata.py`; `camaras_extra.json` («parar») también la cierra.
+- **Panel web** (rama `panel/control-web`): políticas v32 (gateo 9009, paso 9109), «Robot real» graba con las 5 cámaras con la tibia 1 y
+  la coxa 2 fijas, suelta y repone el sostén de la tibia 1, PARAR manda Ctrl+C solo al ejecutor, abre en «Robot real» con el Uno
+  conectado y en pantalla la tibia 1 se mueve con la señal del fémur 1 (violeta, estimada). Probado: `panel_paso_v32_10s_t1fija40_20261130_195122`.
+  Uso: `.venv-mujoco/bin/python .worktrees/panel/Panel/servidor_panel.py --puerto 8080` → http://localhost:8080 (o http://10.0.0.1:8080).

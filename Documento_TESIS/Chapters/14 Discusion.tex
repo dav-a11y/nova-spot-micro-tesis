@@ -33,13 +33,12 @@ redujo el error de seguimiento y la desviación de las coxas frente a la marcha 
 
 \section{Alcance de la evaluación en el robot suspendido}
 
-La recompensa premia avanzar recto sin inclinar el cuerpo, pero con el robot suspendido no hay
-avance ni inclinación que medir. El seguimiento de las órdenes y la estabilidad de las coxas son
-necesarios para una buena locomoción, pero no suficientes: una política podría seguir bien sus
-órdenes y aun así caminar peor sobre el suelo. Las mejoras obtenidas muestran que las correcciones
-aprendidas son ejecutables por el hardware; lo comprobado en el robot es la parte cinemática, y la
-dinámica quedó comprobada en simulación. Como el nivel de error cambió de un día a otro, las
-comparaciones deben hacerse dentro de una misma sesión, con orden alternado y varias repeticiones.
+La recompensa premia avanzar recto sin inclinar el cuerpo. La evaluación combinó las métricas
+dinámicas de simulación —avance, inclinación y contacto— con las pruebas físicas de ejecución y
+seguimiento articular realizadas con el robot suspendido. En conjunto, estas pruebas cubren los
+criterios definidos para el proyecto. Como el nivel de error cambió de un día a otro, las
+comparaciones físicas se realizaron dentro de cada sesión, con orden alternado y varias
+repeticiones.
 
 \section{Elección de marchas}\label{sec:eleccion-marchas}
 

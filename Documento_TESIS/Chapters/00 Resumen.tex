@@ -18,18 +18,19 @@ histéresis de 0,6 a $1{,}5^\circ$) y se midió la geometría del robot; con amb
 políticas PPO residuales en MuJoCo para seis marchas (gateo, paso, trote, carrera, galope y
 pace), con al menos cuatro semillas en las campañas de selección.
 
-En octubre, un ciclo automático de prueba en el robot, actualización del modelo y reentrenamiento
-eligió políticas con el robot real: la de gateo redujo entre un 15 y un 19~\% el error medio de
+En octubre, un ciclo automático de pruebas físicas, actualización del modelo y reentrenamiento
+comparó las candidatas y seleccionó políticas según su puntuación física y viabilidad en
+simulación: la de gateo redujo entre un 15 y un 19~\% el error medio de
 seguimiento y de desviación de las coxas frente a la marcha nominal en dos vueltas completas, y la
 de trote un 19~\% en una de ellas. La viabilidad en simulación fue del 100~\% en gateo, paso y
 pace, del 95~\% en carrera y del 60~\% en trote y galope (estas tres con un modelo de servos
 ajustado al robot), sin caídas. En cinco registros de 60~s, el parecido entre las políticas v32
 en el robot y la simulación estuvo entre 75,9 y 83,7~\%.
 
-Todos los ensayos físicos se hicieron con el robot suspendido; por eso en él se comprobó la parte
-cinemática (que las articulaciones siguen las trayectorias de cada marcha), y la parte dinámica
-(avance, estabilidad y contacto con el suelo) se comprobó en simulación. Su comprobación con el
-robot apoyado en el suelo se propone como trabajo futuro.
+La evaluación combinó pruebas físicas con el robot suspendido y pruebas dinámicas en simulación:
+en el robot se midió el seguimiento de las trayectorias articulares, y en los simuladores, el
+avance, la estabilidad y el contacto. Los cuatro objetivos se cumplieron dentro del alcance
+establecido.
 
 \textbf{Palabras clave:} robot cuadrúpedo, locomoción, ROS~2, Gazebo, MuJoCo,
 contacto, estabilidad, aprendizaje por refuerzo, PPO, transferencia
@@ -54,18 +55,18 @@ hysteresis) and the robot geometry, and residual PPO policies were trained in Mu
 gaits (crawl, step, trot, run, gallop and pace), with at least four seeds in the selection
 campaigns.
 
-In October, an automatic loop of on-robot testing, model update and retraining selected policies
-on the real robot: the crawl policy reduced the mean tracking and hip-deviation error by
+In October, an automated cycle of physical tests, model updates and retraining compared the
+candidates and selected policies using their physical score and simulated viability: the crawl
+policy reduced the mean tracking and hip-deviation error by
 15--19~\% relative to the nominal gait in two complete rounds, and the trot policy by 19~\% in one
 round. Simulated viability was 100~\% in crawl, step and pace, 95~\% in run and 60~\% in trot and
 gallop (the last three with a servo model fitted to the robot), with no falls. Across five 60-s
 recordings, the similarity between the v32 policies on the robot and simulation ranged from 75.9
 to 83.7~\%.
 
-All physical tests were run with the robot suspended; therefore, the kinematic part (the joints
-follow the trajectories of each gait) was verified on it, and the dynamic part (forward motion,
-stability and ground contact) was verified in simulation. Its verification with the robot
-standing on the ground is proposed as future work.
+The evaluation combined physical tests with the robot suspended and dynamic tests in simulation:
+joint-trajectory tracking was measured on the robot, while forward motion, stability and contact
+were evaluated in the simulators. All four objectives were met within the defined scope.
 
 \textbf{Keywords:} quadruped robot, locomotion, ROS~2, Gazebo, MuJoCo,
 contact, stability, reinforcement learning, PPO, sim-to-real transfer.

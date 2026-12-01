@@ -21,13 +21,9 @@ from matplotlib import font_manager  # noqa: E402
 AQUI = Path(__file__).resolve().parent
 EXP = AQUI.parent / "Experimentos"
 SAL = AQUI / "Figures" / "Resultados"
-for f in Path("/usr/share/texmf/fonts/opentype/public/tex-gyre").glob("texgyrepagella-*.otf"):
-    font_manager.fontManager.addfont(str(f))
-plt.rcParams.update({"font.family": "TeX Gyre Pagella", "font.size": 11, "axes.titlesize": 11.5,
-                     "axes.labelsize": 11, "xtick.labelsize": 10, "ytick.labelsize": 10,
-                     "legend.fontsize": 10, "axes.spines.top": False, "axes.spines.right": False,
-                     "axes.grid": True, "grid.color": "0.85", "grid.linewidth": 0.6})
-A, B = "#2a78d6", "#eb6834"
+from estilo_figuras import BARRAS, LINEAS, aplicar  # noqa: E402
+
+aplicar()
 
 
 def decimal(ax):
@@ -53,11 +49,11 @@ def reproducibilidad():
     fig, axs = plt.subplots(2, 2, figsize=(7.0, 5.0), sharex=True)
     c = np.arange(1, len(e1) + 1)
     for ax, (k, tit, u, esc) in zip(axs.flat, campos):
-        ax.plot(c, [float(r[k]) * esc for r in e1], "o-", color=A, ms=4, lw=1.4, label="Ejecución 1")
-        ax.plot(c, [float(r[k]) * esc for r in e2], "s--", color=B, ms=4, lw=1.4, label="Ejecución 2")
+        ax.plot(c, [float(r[k]) * esc for r in e1], **LINEAS[0], label="Ejecución 1")
+        ax.plot(c, [float(r[k]) * esc for r in e2], **LINEAS[1], mfc="white", label="Ejecución 2")
         ax.set_title(tit, loc="left")
         ax.set_ylabel(u)
-        ax.axvspan(0.5, 1.5, color="0.92", zorder=0)
+        ax.axvspan(0.5, 1.5, color="0.9", zorder=0, lw=0)
     for ax in axs[1]:
         ax.set_xlabel("Ciclo de marcha")
     for ax in axs.flat:
@@ -78,7 +74,7 @@ def gazebo_mujoco():
     fig, axs = plt.subplots(2, 3, figsize=(7.2, 4.8))
     for ax, (k, tit, u, esc, d) in zip(axs.flat, met):
         v = [float(filas[s][k]) * esc for s in ("Gazebo", "MuJoCo")]
-        barras = ax.bar(["Gazebo", "MuJoCo"], v, color=[A, B], width=0.6)
+        barras = [ax.bar(n, x, width=0.6, **BARRAS[k])[0] for k, (n, x) in enumerate(zip(["Gazebo", "MuJoCo"], v))]
         for b_, x in zip(barras, v):
             ax.text(b_.get_x() + b_.get_width() / 2, x, coma(x, d), ha="center", va="bottom", fontsize=10)
         ax.set_title(tit, loc="left", fontsize=10.5)
@@ -101,9 +97,9 @@ def contactos():
         maxi.append(max(d) if d else 0)
     x = np.arange(4)
     fig, ax = plt.subplots(figsize=(7.0, 3.6))
-    ax.bar(x - 0.18, media, 0.36, color=A, label="Duración media")
-    ax.bar(x + 0.18, maxi, 0.36, color=B, label="Duración máxima")
-    ax.axhline(0.12, color="black", ls="--", lw=1.1, label="Umbral del filtro de pérdida de contacto (0,12 s)")
+    ax.bar(x - 0.18, media, 0.36, **BARRAS[0], label="Duración media")
+    ax.bar(x + 0.18, maxi, 0.36, **BARRAS[1], label="Duración máxima")
+    ax.axhline(0.12, color="black", ls=(0, (5, 2)), lw=1.1, label="Umbral del filtro de pérdida de contacto (0,12 s)")
     ax.set_xticks(x, [n for _, n in patas])
     ax.set_xlabel("Pata")
     ax.set_ylabel("Tiempo sin contacto (s)")

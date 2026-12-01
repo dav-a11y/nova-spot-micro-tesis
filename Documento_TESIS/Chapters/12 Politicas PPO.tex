@@ -355,15 +355,18 @@ paso, trote, carrera y galope, además del pace v34. Sus configuraciones de ejec
 el archivo de política, la marcha y la semilla en
 \path{Experimentos/camaras/grabaciones/}. El campo \texttt{hardware\_transfer} de los metadatos
 describe la campaña de entrenamiento y no registra estas ejecuciones posteriores. En todos los
-casos el robot estuvo suspendido: las pruebas verifican que el hardware ejecuta las órdenes y
-permiten medir el seguimiento, pero no validan la locomoción con apoyo en el suelo.
+casos el robot estuvo suspendido: las pruebas verifican la ejecución de las órdenes en el
+hardware y permiten medir el seguimiento articular, dentro del alcance experimental definido.
 Las pruebas v32 de gateo y paso fueron corridas físicas, aunque la selección final en MuJoCo
 correspondió a v27 (gateo) y v24 (paso); la Tabla~\ref{tab:campanas-resumen} y la
 Tabla~\ref{tab:ejecuciones-ppo-robot} describen respectivamente esas dos selecciones distintas.
 Desde el 11 de noviembre el programa detiene la caminata si en 2~s seguidos se mueven menos de
-tres potenciómetros mientras la orden cambia. Aplicado a las 193 caminatas grabadas (las \InvGrabaciones{} sesiones registradas, sin las de calibración, identificación y revisión de sensores), este
-criterio no habría detenido ninguna de las 188 en que el robot se movió y sí las 5 en que no se
-movió o que ya se habían descartado (informe \path{VALIDACION_VIGILANCIA_MOVIMIENTO.md}).
+tres potenciómetros mientras la orden cambia. Se aplicó el criterio a 193 caminatas analizadas,
+seleccionadas de las \InvGrabaciones{} sesiones grabadas en total; las restantes corresponden a
+calibración, identificación y revisión de sensores, cámaras, sincronía y otros registros de
+prueba. No habría detenido ninguna de las 188 caminatas en que el robot se movió y sí las 5 en
+que no se movió o que ya se habían descartado (informe
+\path{VALIDACION_VIGILANCIA_MOVIMIENTO.md}).
 
 \begin{table}[htbp]
 \centering

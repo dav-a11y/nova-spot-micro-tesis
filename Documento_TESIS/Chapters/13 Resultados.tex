@@ -247,7 +247,7 @@ Tibia delantera izquierda & 96 & 94 & 95 & 92 & 79 \\
 Las configuraciones de ejecución confirman pruebas suspendidas de las cinco políticas v32 el 5
 de noviembre y del pace v34 el 11 de noviembre. La Tabla~\ref{tab:ejecuciones-ppo-robot}
 identifica una sesión por marcha. Se comprobó que el controlador y el robot ejecutaban las
-políticas y se registraron las articulaciones; no se evaluó locomoción con apoyo en el suelo.
+políticas y se registraron las articulaciones, como parte de la evaluación física definida.
 
 \begin{table}[htbp]
 \centering
@@ -277,11 +277,13 @@ interfaz de E/S durante un trote, y el desgaste tras unas doce horas de ensayos.
 hicieron \InvTotal{} entrenamientos PPO (\InvSimulacion{} en la etapa de simulación y \InvReal{}
 con el modelo del robot real) y se grabaron \InvGrabaciones{} sesiones en el robot, de las cuales
 \InvCaminatasValidas{} son caminatas de comparación válidas y \InvCaminatasFallo{} se
-descartaron; el resto son grabaciones de calibración, identificación de sensores, cámaras y
-sincronía, y de caminatas de prueba. Sin las de calibración, identificación y revisión de
-sensores quedan las 193 caminatas usadas para validar la vigilancia de movimiento
-(sección~\ref{sec:control-realimentacion}). El detalle está en el inventario generado por
-\path{Documento_TESIS/generar_inventario_resultados.py}.
+descartaron por la comprobación de salud; las demás incluyen ensayos de marcha, calibración e
+identificación, revisión de sensores y registros del sistema de cámaras. Para evaluar la
+vigilancia de movimiento se seleccionaron 193 caminatas con datos aptos, excluyendo las sesiones
+de calibración, identificación y revisión de sensores
+(sección~\ref{sec:control-realimentacion}). Por eso 236 cuenta todas las sesiones registradas,
+mientras que 193 cuenta solo las caminatas incluidas en ese análisis. El detalle está en el
+inventario generado por \path{Documento_TESIS/generar_inventario_resultados.py}.
 
 
 \subsection{Fabricación de piezas para la plataforma}

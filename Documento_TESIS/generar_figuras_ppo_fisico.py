@@ -32,9 +32,9 @@ SALIDA = AQUI / "Figures" / "Resultados"
 COLORES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 TINTA, TINTA2, REJILLA = "#0b0b0b", "#52514e", "#e4e3df"
 
-plt.rcParams.update({"font.size": 9, "axes.edgecolor": TINTA2, "axes.labelcolor": TINTA, "xtick.color": TINTA2,
-                     "ytick.color": TINTA2, "axes.spines.top": False, "axes.spines.right": False,
-                     "figure.facecolor": "white", "axes.facecolor": "white", "font.family": "DejaVu Sans"})
+from estilo_figuras import BARRAS, LINEAS, aplicar, decimal  # noqa: E402
+
+aplicar()  # 17-nov: estilo monocromo común
 
 
 def traza(carpeta):
@@ -61,16 +61,18 @@ def suavizar(y, n=15):
 def figura_curvas():
     campanas = [("ppo_v14_gateo", "Gateo v14 (5 semillas)"), ("ppo_v15_trote", "Trote v15 (7 semillas)"),
                 ("ppo_trote", "Trote inicial (8 semillas)")]
-    fig, ejes = plt.subplots(1, 3, figsize=(10.5, 3.3))
+    fig, ejes = plt.subplots(1, 3, figsize=(10.5, 3.8))
     for eje, (carpeta, titulo) in zip(ejes, campanas):
         for i, (semilla, (x, y)) in enumerate(sorted(traza(carpeta).items())):
-            eje.plot(x, suavizar(y), color=COLORES[i % len(COLORES)], lw=1.6, label=f"{semilla}")
-        eje.set_title(titulo, color=TINTA, fontsize=9.5, loc="left")
-        eje.set_xlabel("Pasos de entrenamiento (millones)")
-        eje.grid(True, color=REJILLA, lw=0.6); eje.set_axisbelow(True)
-        eje.legend(title="Semilla", fontsize=7, title_fontsize=7, frameon=False, loc="lower right")
+            est = LINEAS[i % len(LINEAS)]
+            eje.plot(x, suavizar(y), color=est["color"], ls=est["ls"], lw=1.4, label=f"{semilla}")
+        eje.set_title(titulo, color=TINTA, fontsize=15, loc="left")
+        eje.set_xlabel("Pasos (M)", fontsize=14)
+        eje.tick_params(axis="both", labelsize=12)
+        decimal(eje, "x")
+        eje.legend(title="Semilla", fontsize=11.5, title_fontsize=11.5, frameon=False, loc="lower right")
     for eje in ejes:
-        eje.set_ylabel("Recompensa media por episodio")
+        eje.set_ylabel("Recompensa media por episodio", fontsize=14)
     fig.tight_layout()
     fig.savefig(SALIDA / "ppo_curvas_semillas.png", dpi=200)
     plt.close(fig)
@@ -102,7 +104,7 @@ def figura_ciclo():
     p = puntuaciones_ciclo()
     paneles = [("Gateo", [("gateo_base", "Nominal"), ("gateo_ppo1", "PPO v14"), ("gateo_ppo2", "PPO nueva")]),
                ("Trote", [("trote_base", "Nominal"), ("trote_ppo1", "PPO v15")])]
-    fig, ejes = plt.subplots(1, 2, figsize=(10.5, 3.4), gridspec_kw={"width_ratios": [3, 2]})
+    fig, ejes = plt.subplots(1, 2, figsize=(7.4, 3.3), gridspec_kw={"width_ratios": [3, 2]})
     for eje, (titulo, conds) in zip(ejes, paneles):
         vueltas = [v for v in sorted(p) if any(c in p[v] for c, _ in conds)]
         ancho = 0.8 / len(conds)
@@ -111,17 +113,20 @@ def figura_ciclo():
             for i, v in enumerate(vueltas):
                 if cond in p[v]:
                     xs.append(i + (j - (len(conds) - 1) / 2) * ancho); ys.append(p[v][cond][0]); ns.append(p[v][cond][1])
-            barras = eje.bar(xs, ys, width=ancho - 0.04, color=COLORES[j], label=etiqueta, edgecolor="white", linewidth=1)
+            barras = eje.bar(xs, ys, width=ancho - 0.04, label=etiqueta, **BARRAS[j])
             for b, y, n in zip(barras, ys, ns):
-                eje.text(b.get_x() + b.get_width() / 2, y + 0.03, f"{y:.2f}" + ("*" if n == 1 else ""),
-                         ha="center", va="bottom", fontsize=7.5, color=TINTA)
+                eje.text(b.get_x() + b.get_width() / 2, y + 0.03, f"{y:.2f}".replace(".", ",") + ("*" if n == 1 else ""),
+                         ha="center", va="bottom", fontsize=8.5, color=TINTA)
         eje.set_xticks(range(len(vueltas)), [f"Vuelta {v}" for v in vueltas])
-        eje.set_title(titulo, color=TINTA, fontsize=9.5, loc="left")
-        eje.grid(True, axis="y", color=REJILLA, lw=0.6); eje.set_axisbelow(True)
-        eje.legend(frameon=False, fontsize=7.5, loc="upper right", ncol=len(conds))
-        eje.set_ylim(0, 2.9)
-    ejes[0].set_ylabel("Puntuación en el robot (°, menor es mejor)")
-    fig.text(0.01, 0.005, "* una sola repetición válida", fontsize=7, color=TINTA2)
+        eje.set_xlim(-0.6, len(vueltas) - 0.4)
+        eje.tick_params(axis="x", top=False)
+        eje.set_title(titulo, color=TINTA, fontsize=11, loc="left")
+        eje.grid(axis="x", visible=False)
+        decimal(eje)
+        eje.legend(frameon=False, fontsize=8.5, loc="upper left", ncol=len(conds), handlelength=1.4, columnspacing=0.8)
+        eje.set_ylim(0, 3.1)
+    ejes[0].set_ylabel("Puntuación (°; menor es mejor)")
+    fig.text(0.01, 0.005, "* una sola repetición válida", fontsize=8.5, color=TINTA2)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     fig.savefig(SALIDA / "ppo_ciclo_robot.png", dpi=200)
     plt.close(fig)
