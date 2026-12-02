@@ -1,0 +1,6 @@
+# Copias intermedias (una cada 25 000 pasos, ~60 MB por política): solo se suben las usadas en los videos.
+ppo_*/intermedias/*
+!ppo_levantarse/intermedias/policy_00000000.zip
+!ppo_levantarse/intermedias/policy_00050000.zip
+!ppo_acostarse/intermedias/policy_00000000.zip
+log_visor.txt
