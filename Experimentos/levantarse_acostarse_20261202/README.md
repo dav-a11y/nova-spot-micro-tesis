@@ -41,3 +41,21 @@ Levantarse con el torque fijo: 97 % con 0,9 N·m y 100 % con 1,0 N·m (30 episod
   por caída proporcional a los pasos que faltaban.
 
 Se usa `../../.venv-mujoco/bin/python` (tiene mujoco, stable-baselines3, matplotlib y PIL).
+
+## ¿Se puede llevar al robot? (3-dic-2026)
+
+`alcance_robot.py` convierte la trayectoria base a grados de servo con la misma conversión que usa
+`ejecutar_politica_robot.py` y marca los servos que se salen de lo permitido. **Hoy el robot solo puede
+bajar de 23,5 a ~22,7 cm.** La política lo lleva hasta 7,1 cm.
+
+- La tibia 2 es la primera en salirse. Para acostarse necesita 273° de servo, pero su tope es 155-180°
+  y el servo solo gira de 0 a 180°.
+- La tibia 4 necesita 251° (tope 130-175°). Los fémures 1 y 3 necesitan ~197°, y el modo `@` del
+  firmware además los limita a ±45° de su base.
+- Eso no se arregla en el firmware. Habría que volver a montar los cuernos de las tibias 2 y 4 (y
+  revisar los de los fémures) para que el servo tenga recorrido hacia el lado de plegar.
+- Otra opción es reentrenar en simulación con los topes reales y una postura «agachado» que el robot sí
+  alcance, en lugar de acostado del todo.
+
+Por eso todavía no hay ejecutor para el robot: con estos topes el firmware recortaría casi todo el
+movimiento.
