@@ -30,7 +30,7 @@ El detalle de cada política está en [`05_Locomocion/`](05_Locomocion/README.md
 | Carpeta | Qué contiene |
 |---|---|
 | [`01_Documentos/`](01_Documentos/README.md) | **Informe final de la tesis** (PDF y fuente LaTeX), anteproyecto, presentaciones de la sustentación y modelo matemático. |
-| [`02_Hardware/`](02_Hardware/README.md) | Robot físico: firmware Arduino (PCA9685, sensores), esquemáticos KiCad, Raspberry Pi y caracterización de servos y medidas. |
+| [`02_Hardware/`](02_Hardware/README.md) | Robot físico: **firmware y sistemas embebidos** (Arduino Uno, protocolo serie, protecciones; Raspberry Pi), esquemáticos KiCad y caracterización de servos y medidas. |
 | [`03_ROS2/`](03_ROS2/README.md) | Paquetes ROS 2 Humble: modelo del robot (URDF y MJCF) y controlador de marchas con supervisor de seguridad. |
 | [`04_Simulacion/`](04_Simulacion/README.md) | MuJoCo y Gazebo: gemelo digital, equivalencia entre simuladores, contactos y perturbaciones. |
 | [`05_Locomocion/`](05_Locomocion/README.md) | **Modos de locomoción:** las seis marchas, su diseño y ajuste, y levantarse/acostarse. |
@@ -40,7 +40,7 @@ El detalle de cada política está en [`05_Locomocion/`](05_Locomocion/README.md
 | [`09_Videos/`](09_Videos/README.md) | Enlace al video de YouTube y animaciones cortas. |
 | [`10_Historial/`](10_Historial/README.md) | Bitácora diaria (`CONTINUIDAD.md`), informes de sesiones, curso y seguimiento con el profesor. |
 
-En la raíz solo quedan este README, `requirements.txt`, `entorno.sh` (carga ROS 2 y el entorno de Python),
+En la raíz solo quedan este README, `requirements.txt`, `entorno.sh` (carga ROS 2 y el entorno de Python), `abrir_interfaz.sh` (abre la interfaz gráfica),
 `CLAUDE.md` e `index.html` (página de progreso).
 
 ## Cómo replicar el proyecto
@@ -80,11 +80,14 @@ cd 06_Aprendizaje_PPO/entrenamiento_real_20261016
 
 ### 4. Interfaz gráfica
 
+Desde la carpeta del repositorio, un solo comando:
+
 ```bash
-.venv-mujoco/bin/python 08_Interfaz_grafica/panel_web/servidor_panel.py
+./abrir_interfaz.sh                    # arranca el panel y abre el navegador en http://localhost:8080
+./abrir_interfaz.sh --serie /dev/ttyACM1   # si el Arduino está en otro puerto
 ```
 
-Abre <http://localhost:8080>, elige la marcha, el modo (nominal o PPO) y la duración. Sin el robot
+En la página elige la marcha, el modo (nominal o PPO) y la duración. Sin el robot
 conectado camina en modo **Simulado**.
 
 ### 5. Levantarse y acostarse
@@ -109,7 +112,7 @@ ros2 launch nova_gait_controller demo.launch.py          # gateo y paso nominale
 ### 7. Robot físico
 
 1. Montar la electrónica de [`02_Hardware/`](02_Hardware/README.md) y cargar el firmware
-   `02_Hardware/Arduino/movimiento_suspendido_11_servos/` en el Arduino Uno.
+   `02_Hardware/Firmware_y_sistemas_embebidos/movimiento_suspendido_11_servos/` en el Arduino Uno.
 2. Con el robot **suspendido**, usar el panel en modo **Robot real** o ejecutar
    `06_Aprendizaje_PPO/entrenamiento_real_20261016/ejecutar_politica_robot.py`
    (ver [`07_Robot_real/`](07_Robot_real/README.md)).

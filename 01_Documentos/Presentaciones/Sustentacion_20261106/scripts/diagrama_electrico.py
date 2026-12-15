@@ -1,6 +1,6 @@
 """Diagrama eléctrico de la diapositiva 12 (8-nov-2026): potenciómetros -> CD74HC4067, encoders AS5600 -> TCA9548A,
 PCA9685 con la fuente de los servos, todo hacia un Arduino Uno.
-Conexiones del firmware vigente (02_Hardware/Arduino/movimiento_suspendido_11_servos.ino, desde el 19-oct):
+Conexiones del firmware vigente (02_Hardware/Firmware_y_sistemas_embebidos/movimiento_suspendido_11_servos.ino, desde el 19-oct):
 MUX S0-S3 = D4-D7, SIG = A0, EN = GND; I2C en A4/A5; servos en el PCA9685 (tibias CH12, 9, 10, 14).
 Canales de los potenciómetros y encoders: sensores_robot.json y diapositiva «Conexión del hardware».
 Uso: python3 diagrama_electrico.py salida.png"""

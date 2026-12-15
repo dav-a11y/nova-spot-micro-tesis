@@ -75,7 +75,7 @@ En `07_Robot_real/camaras/grabaciones/<carpeta>/` están `caminata.csv` (órdene
    ```
 5. En el robot:
    - Cargar el firmware `firmware_movimiento_suspendido_11_servos_20261105.hex` (fuente en
-     `02_Hardware/Arduino/movimiento_suspendido_11_servos/`), por ejemplo con
+     `02_Hardware/Firmware_y_sistemas_embebidos/movimiento_suspendido_11_servos/`), por ejemplo con
      `avrdude -p atmega328p -c arduino -P /dev/ttyACM0 -b 115200 -D -U flash:w:<hex>:i`.
    - Ejecutar la política con el robot colgado:
      ```

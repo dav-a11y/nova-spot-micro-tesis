@@ -9,14 +9,14 @@ Nada de esto está en el repositorio: el usuario pidió trabajarlo en local y de
 |---|---|
 | Firmware modificado (cargado en el Arduino Uno) | `~/CODIGO/movimiento_suspendido_11_servos/movimiento_suspendido_11_servos.ino` (sha1 `aeb9b2a0…`) |
 | Copia de respaldo del mismo firmware | `~/CODIGO/movimiento_suspendido_11_servos_20261119_final.ino` |
-| Firmware original (sin cambios) | repo: `02_Hardware/Arduino/movimiento_suspendido_11_servos/` (sha1 `fa961fe2…`) |
+| Firmware original (sin cambios) | repo: `02_Hardware/Firmware_y_sistemas_embebidos/movimiento_suspendido_11_servos/` (sha1 `fa961fe2…`) |
 | Herramientas de diagnóstico | `~/CODIGO/herramientas_20261119/` (ver abajo) |
 | Videos y registros de hoy | repo: `07_Robot_real/camaras/grabaciones/*20261119*` (sin commit) |
 | Scripts de cámaras cambiados | repo: `07_Robot_real/camaras/ver_4_camaras.sh` (modo `SIN_USB2=1`) y `ver_usb2.sh` (nuevo), sin commit |
 | arduino-cli | `~/.local/bin/arduino-cli` 1.6.0 + núcleo `arduino:avr` 1.8.8 |
 
 Cargar el firmware: `cd ~/CODIGO/movimiento_suspendido_11_servos && ~/.local/bin/arduino-cli compile -b arduino:avr:uno . && ~/.local/bin/arduino-cli upload -b arduino:avr:uno -p /dev/ttyACM0 .`
-Volver al original: lo mismo desde `02_Hardware/Arduino/movimiento_suspendido_11_servos/` del repo.
+Volver al original: lo mismo desde `02_Hardware/Firmware_y_sistemas_embebidos/movimiento_suspendido_11_servos/` del repo.
 
 ## Qué se resolvió hoy
 
