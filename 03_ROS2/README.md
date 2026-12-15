@@ -12,9 +12,10 @@ Paquetes del espacio de trabajo y las pruebas del nodo supervisor.
 
 ## Compilar y ejecutar
 
-Hace falta ROS 2 Humble, Gazebo Harmonic con `ros-humble-ros-gzharmonic` y `gz_ros2_control`. Para el modelo de
-MuJoCo en ROS 2, `nova_sm3_description` necesita además el paquete `mujoco_ros2_control_plugins`, que en el
-proyecto se compiló en un espacio de trabajo aparte (`~/nova_spot_ws`).
+Hace falta ROS 2 Humble, Gazebo Harmonic con `ros-humble-ros-gzharmonic` y `gz_ros2_control`. Para MuJoCo
+dentro de ROS 2 (`mujoco_demo.launch.py`) hace falta además `mujoco_ros2_control_plugins`, que en el proyecto se
+compiló en un espacio de trabajo aparte (`~/nova_spot_ws`). Es opcional: sin él, `colcon build` termina con un
+aviso, no compila el plugin de observaciones de MuJoCo y todo lo demás (Gazebo y pruebas) funciona.
 
 ```bash
 source /opt/ros/humble/setup.bash
