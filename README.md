@@ -1,92 +1,147 @@
 # Nova Spot Micro — locomoción de un robot cuadrúpedo con aprendizaje por refuerzo
 
-Este es el repositorio de la tesis sobre el robot cuadrúpedo **Nova Spot Micro**. Contiene:
+Repositorio de la tesis sobre el robot cuadrúpedo **Nova Spot Micro**. Se entrenaron con PPO seis marchas
+(gateo, paso, trote, carrera, galope y pace), además de levantarse y acostarse. Se entrenó en MuJoCo con un
+modelo ajustado al robot real y luego se probaron las marchas en el robot físico, suspendido de una barra.
 
-- el modelo del robot para los simuladores;
-- un controlador de marchas en ROS 2, para Gazebo y MuJoCo;
-- políticas PPO residuales: una red neuronal que corrige una marcha base;
-- el firmware de la interfaz de E/S, el programa de control del robot físico y los datos de todos los ensayos;
-- el documento de tesis.
+- **Informe final de la tesis (entregable):** [`01_Documentos/Tesis/Tesis_Nova_Spot_Micro.pdf`](01_Documentos/Tesis/Tesis_Nova_Spot_Micro.pdf)
+- **Video de evidencia:** <https://www.youtube.com/watch?v=IaDDU7bV1ag>
+- **Interfaz gráfica para reproducir las marchas:** [`08_Interfaz_grafica/`](08_Interfaz_grafica/README.md)
 
-## Estado al 9 de noviembre de 2026
+![Trote con la política PPO en MuJoCo](09_Videos/gif/mujoco_trote_ppo_v32.gif)
 
-Hay cinco marchas, cada una con su mejor política elegida. Todas se probaron en el robot físico **suspendido** de una
-barra, con 60 s de caminata y 4 o 5 cámaras sincronizadas.
+## Resultados
 
-| Marcha | Política | Viabilidad en simulación | Parecido robot–simulación |
+| Marcha | Política elegida | Viabilidad en simulación | Parecido robot–simulación |
 |---|---|---|---|
 | Gateo | v27, semilla 7013 | 100 % | 90 % |
 | Paso | v24, semilla 4109 | 100 % | 85 % |
 | Carrera | v32, semilla 9301 | 95 % | 83 % |
 | Galope | v32, semilla 9407 | 60 % | 82 % |
 | Trote | v32, semilla 9209 | 60 % | 80 % |
+| Pace | v34, semilla 9517 | 100 % | no medido |
+| Levantarse / acostarse | 2 políticas (solo simulación) | 98 % / 100 % | — |
 
-Para el detalle, las limitaciones y cómo verificar los resultados, ver
-[`Experimentos/entrenamiento_real_20261016/politicas_elegidas_20261105/README.md`](Experimentos/entrenamiento_real_20261016/politicas_elegidas_20261105/README.md).
-La versión exacta de esas políticas está fijada con la etiqueta `politicas-elegidas-20261105`.
+El detalle de cada política está en [`05_Locomocion/`](05_Locomocion/README.md) y en
+[`06_Aprendizaje_PPO/`](06_Aprendizaje_PPO/README.md).
 
-## Mapa de carpetas
+## Cómo está organizado
 
 | Carpeta | Qué contiene |
 |---|---|
-| [`Experimentos/`](Experimentos/README.md) | **Todo lo medido y entrenado.** Simulación (agosto–septiembre), entrenamiento PPO con el modelo del robot real y ensayos en el robot físico (octubre–noviembre). Cada subcarpeta tiene su informe. |
-| ↳ [`Experimentos/entrenamiento_real_20261016/`](Experimentos/entrenamiento_real_20261016/README.md) | Programas de entrenamiento, evaluación y ejecución en el robot. Campañas v2 a v33, políticas elegidas (`ppo_v10_robot/`) y gráficas. |
-| ↳ [`Experimentos/camaras/`](Experimentos/camaras/README.md) | Grabación sincronizada de cámaras y sensores, análisis de video y datos de cada caminata (`grabaciones/`). |
-| [`Documento_TESIS/`](Documento_TESIS/README.md) | Documento de tesis en LaTeX (`Thesis.tex`, `Chapters/`), con sus figuras, tablas generadas y `compilar.sh`. |
-| [`Documentacion/`](Documentacion/README.md) | Notas técnicas, protocolos, explicaciones matemáticas, presentaciones y gráficas para exponer. |
-| [`src/`](src/README.md) | Paquetes ROS 2: `nova_sm3_description` (modelo URDF y MJCF, mundos, lanzadores de Gazebo y MuJoCo) y `nova_gait_controller` (máquina de marchas, métricas y supervisor). |
-| [`Arduino/`](Arduino/README.md) | Firmware de la interfaz de E/S (PCA9685, multiplexores y sensores) y bocetos de prueba. El vigente es `movimiento_suspendido_11_servos/`. |
-| [`Raspberry/`](Raspberry/README.md) | Preparación de la Raspberry Pi 4 (controlador previsto), pruebas de hardware y documentación de conexiones. |
-| [`gif/`](gif/README.md) | Animaciones cortas: trote PPO en MuJoCo y gateo nominal en Gazebo. |
-| [`Curso_y_seguimiento/`](Curso_y_seguimiento/README.md) | Material del curso Proyecto de Grado II, seguimiento con el profesor y página web de progreso. |
-| `scripts/` | Utilidades: preparar y verificar la Raspberry Pi y ejemplos del modelo matemático. |
-| `CONTINUIDAD.md` | **Bitácora diaria** del proyecto: qué se hizo, con qué datos y qué quedó pendiente. Es el mejor punto de partida para retomar. |
+| [`01_Documentos/`](01_Documentos/README.md) | **Informe final de la tesis** (PDF y fuente LaTeX), anteproyecto, presentaciones de la sustentación y modelo matemático. |
+| [`02_Hardware/`](02_Hardware/README.md) | Robot físico: firmware Arduino (PCA9685, sensores), esquemáticos KiCad, Raspberry Pi y caracterización de servos y medidas. |
+| [`03_ROS2/`](03_ROS2/README.md) | Paquetes ROS 2 Humble: modelo del robot (URDF y MJCF) y controlador de marchas con supervisor de seguridad. |
+| [`04_Simulacion/`](04_Simulacion/README.md) | MuJoCo y Gazebo: gemelo digital, equivalencia entre simuladores, contactos y perturbaciones. |
+| [`05_Locomocion/`](05_Locomocion/README.md) | **Modos de locomoción:** las seis marchas, su diseño y ajuste, y levantarse/acostarse. |
+| [`06_Aprendizaje_PPO/`](06_Aprendizaje_PPO/README.md) | **Algoritmo de aprendizaje:** entrenamiento PPO residual, campañas, políticas elegidas y gráficas de convergencia. |
+| [`07_Robot_real/`](07_Robot_real/README.md) | Pruebas en el robot: 5 cámaras sincronizadas, grabaciones de cada caminata, diagnóstico y protocolos. |
+| [`08_Interfaz_grafica/`](08_Interfaz_grafica/README.md) | Panel web para elegir la marcha y hacerla caminar (simulado o en el robot) y visor 3D del robot. |
+| [`09_Videos/`](09_Videos/README.md) | Enlace al video de YouTube y animaciones cortas. |
+| [`10_Historial/`](10_Historial/README.md) | Bitácora diaria (`CONTINUIDAD.md`), informes de sesiones, curso y seguimiento con el profesor. |
 
-En la raíz quedan solo este README, `CONTINUIDAD.md`, `index.html` (abre la página de progreso) y
-`visor_interactivo.html` (visor web del robot). Los informes de sesiones concretas están en
-`Documentacion/informes/`.
+En la raíz solo quedan este README, `requirements.txt`, `entorno.sh` (carga ROS 2 y el entorno de Python),
+`CLAUDE.md` e `index.html` (página de progreso).
 
-Cada archivo está una sola vez. Las copias que había, como los datos repetidos dentro de cada cámara, la carpeta
-«Caminata final» y el paquete «GRABACION_FINAL», existen solo en el PC del laboratorio; su contenido útil está en
-la carpeta que indica la tabla.
+## Cómo replicar el proyecto
 
-## Empezar en otro PC
+Se usó **Ubuntu 22.04**, **Python 3.10**, **ROS 2 Humble**, **Gazebo Harmonic** y **MuJoCo 3.9**.
+
+### 1. Clonar e instalar
 
 ```bash
-git clone https://github.com/davidediaz/nova-spot-micro-tesis.git
+git clone https://github.com/dav-a11y/nova-spot-micro-tesis.git
 cd nova-spot-micro-tesis
 python3.10 -m venv .venv-mujoco
-.venv-mujoco/bin/pip install -r Experimentos/entrenamiento_real_20261016/politicas_elegidas_20261105/requirements.txt \
+.venv-mujoco/bin/pip install -r 06_Aprendizaje_PPO/entrenamiento_real_20261016/politicas_elegidas_20261105/requirements.txt \
     --extra-index-url https://download.pytorch.org/whl/cpu
-cd Experimentos/entrenamiento_real_20261016
-# Ver una política caminando en MuJoCo (ventana; --video x.mp4 para guardarla; --suspendido para verla colgada)
-../../.venv-mujoco/bin/python ver_politica_mujoco.py ppo_v10_robot/ppo_v32_trote_semilla_9209_650k
-# Comprobar los archivos y repetir la viabilidad de las 5 políticas
-PY=../../.venv-mujoco/bin/python politicas_elegidas_20261105/verificar.sh
 ```
 
-- **Gazebo:** el controlador ROS 2 (gateo y paso nominales) se compila y lanza como se explica en
-  [`src/README.md`](src/README.md). Las políticas PPO se entrenan y evalúan en MuJoCo; todavía no corren en Gazebo.
-- **Robot físico:** ver la sección «Cómo reproducirlo» del README de las políticas elegidas.
+Ese `requirements.txt` fija las versiones exactas con que se entrenó. El de la raíz trae además `pyserial`,
+`platformio` y `pytest`, para el robot y las pruebas.
+
+### 2. Comprobar las políticas y repetir la viabilidad (MuJoCo)
+
+```bash
+PY=.venv-mujoco/bin/python 06_Aprendizaje_PPO/entrenamiento_real_20261016/politicas_elegidas_20261105/verificar.sh --rapido
+PY=.venv-mujoco/bin/python 06_Aprendizaje_PPO/entrenamiento_real_20261016/politica_pace_20261106/verificar.sh --rapido
+```
+
+Comprueba con SHA-256 que las redes son las elegidas y las hace caminar en simulación. Con `--rapido` usa
+4 episodios; sin la opción, 20 (pace: 60), y deben salir los valores de la tabla.
+
+### 3. Ver una marcha en MuJoCo
+
+```bash
+cd 06_Aprendizaje_PPO/entrenamiento_real_20261016
+../../.venv-mujoco/bin/python ver_politica_mujoco.py ppo_v10_robot/ppo_v32_trote_semilla_9209_650k
+#   --video trote.mp4 para guardarla, --suspendido para verla colgada como el robot
+```
+
+### 4. Interfaz gráfica
+
+```bash
+.venv-mujoco/bin/python 08_Interfaz_grafica/panel_web/servidor_panel.py
+```
+
+Abre <http://localhost:8080>, elige la marcha, el modo (nominal o PPO) y la duración. Sin el robot
+conectado camina en modo **Simulado**.
+
+### 5. Levantarse y acostarse
+
+```bash
+cd 05_Locomocion/levantarse_acostarse_20261202
+../../.venv-mujoco/bin/python evaluar_postura.py levantarse ppo_levantarse/policy.zip --episodios 20
+../../.venv-mujoco/bin/python ver_postura.py --modo ambos
+```
+
+### 6. ROS 2 (Gazebo y MuJoCo)
+
+Ver [`03_ROS2/README.md`](03_ROS2/README.md). En resumen:
+
+```bash
+source /opt/ros/humble/setup.bash
+colcon build --base-paths 03_ROS2 --symlink-install
+source install/setup.bash
+ros2 launch nova_gait_controller demo.launch.py          # gateo y paso nominales en Gazebo
+```
+
+### 7. Robot físico
+
+1. Montar la electrónica de [`02_Hardware/`](02_Hardware/README.md) y cargar el firmware
+   `02_Hardware/Arduino/movimiento_suspendido_11_servos/` en el Arduino Uno.
+2. Con el robot **suspendido**, usar el panel en modo **Robot real** o ejecutar
+   `06_Aprendizaje_PPO/entrenamiento_real_20261016/ejecutar_politica_robot.py`
+   (ver [`07_Robot_real/`](07_Robot_real/README.md)).
+
+### 8. Entrenar de nuevo
+
+```bash
+cd 06_Aprendizaje_PPO/entrenamiento_real_20261016
+../../.venv-mujoco/bin/python entrenar_ppo_real.py --help
+../../.venv-mujoco/bin/python entrenar_en_vivo.py        # el gateo entrenando en cámara lenta, con el actor y el crítico en pantalla
+```
+
+Los parámetros exactos de cada política están en su `metadata.json`.
+
+### 9. Compilar la tesis
+
+```bash
+cd 01_Documentos/Tesis && ./compilar.sh      # necesita TeX Live con biber
+```
 
 ## Qué no está en el repositorio
 
-- **Videos de las cámaras e imágenes de las cámaras.** Son pesados y en algunos aparecen personas. Están en el PC del
-  laboratorio y en un disco externo («Vidios tesis»). Los videos de evidencia del 5-nov se publicarán en YouTube.
-- **Copias de un mismo archivo:** los datos repetidos dentro de cada cámara, la carpeta «Caminata final» (copia de
-  `Experimentos/camaras/grabaciones`) y el paquete «GRABACION_FINAL» (PDF y gráficas que ya están en
-  `Documento_TESIS/` y `Documentacion/`).
-- **Copias intermedias de los entrenamientos** (`intermedias/`, cientos de MB). Sí están la política final, la
+- **Videos de las cámaras.** Son pesados y en algunos aparecen personas. Están en el PC del laboratorio y en un
+  disco externo; la evidencia pública es el video de YouTube.
+- **Copias intermedias de los entrenamientos** (`intermedias/`, cientos de MB). Sí están la política final, su
   configuración y los registros de cada semilla.
-- **Entornos y compilaciones locales:** `.venv-mujoco/`, `build/`, `install/`, `log/` y los repositorios de
-  referencia (`referencias/`).
+- **Entornos y compilaciones locales:** `.venv*/`, `build/`, `install/`, `log/`.
 
 ## Ramas y etiquetas
 
 | Nombre | Qué es |
 |---|---|
-| `main` | Versión principal y actualizada. |
-| `entrenamiento/ppo-robot-real-20261016` | Rama de trabajo desde octubre; se integra en `main`. |
-| `politicas-elegidas-20261105` | Etiqueta fija con las 5 políticas elegidas el 5-nov-2026. |
+| `main` | Versión final y organizada. |
+| `politicas-elegidas-20261105`, `politica-pace-20261106` | Etiquetas con las políticas elegidas (organización anterior, todo en `Experimentos/`). |
 | `gh-pages` | Página web de seguimiento. |
-| `resultados/mujoco-step-80-semillas-20260928` | Resultados de la campaña de 80 semillas de septiembre. |
