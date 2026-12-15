@@ -6,7 +6,7 @@ hace de interfaz de entrada y salida, con protecciones, y el PC ejecuta la polí
 
 | Carpeta | Contenido |
 |---|---|
-| [`Arduino/`](Arduino/README.md) | **Firmware.** El vigente es `movimiento_suspendido_11_servos/`; `firmware_local_20261119/` es la variante tolerante a encoders que bloquean el bus I²C (19-nov). Incluye cómo compilarlo y cargarlo. |
+| [`Firmware_y_sistemas_embebidos/`](Firmware_y_sistemas_embebidos/README.md) | **Firmware y sistemas embebidos:** conexiones del Uno, protocolo serie, protecciones, versiones y cómo compilar y cargar. El de la tesis es `movimiento_suspendido_11_servos/`; `firmware_local_20261119/` es la variante tolerante a encoders que bloquean el bus I²C (19-nov). Incluye cómo compilarlo y cargarlo. |
 | `Electronica/kicad_nova/` | Esquemáticos en KiCad. |
 | `caracterizacion/` | Medidas y masas del robot (`medidas_robot_fisico.svg`, CSV), características del servo y protocolos de caracterización. |
 | [`Raspberry/`](Raspberry/README.md) | Raspberry Pi 4, propuesta como controlador a bordo (trabajo futuro): conexiones, pruebas de hardware y `preparacion/` (scripts para instalar ROS 2 en la Pi). |
@@ -14,7 +14,7 @@ hace de interfaz de entrada y salida, con protecciones, y el PC ejecuta la polí
 ## Cargar el firmware
 
 ```bash
-cd 02_Hardware/Arduino/movimiento_suspendido_11_servos
+cd 02_Hardware/Firmware_y_sistemas_embebidos/movimiento_suspendido_11_servos
 arduino-cli compile --fqbn arduino:avr:uno --output-dir build .
 avrdude -p atmega328p -c arduino -P /dev/ttyACM0 -b 115200 -D -U flash:w:build/movimiento_suspendido_11_servos.ino.hex:i
 ```

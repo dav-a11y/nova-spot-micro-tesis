@@ -1,6 +1,6 @@
 """Agrega al deck del usuario (diapositiva 16, duplicada de «Arquitectura del sistema») el esquema de conexiones
 del hardware usado en los ensayos: PC -> Arduino Uno -> PCA9685, TCA9548A (0x70, 0x71) y CD74HC4067.
-Fuentes: 02_Hardware/Arduino/movimiento_suspendido_11_servos.ino y Documento_TESIS caps. 12 y 13."""
+Fuentes: 02_Hardware/Firmware_y_sistemas_embebidos/movimiento_suspendido_11_servos.ino y Documento_TESIS caps. 12 y 13."""
 import sys
 from pathlib import Path
 

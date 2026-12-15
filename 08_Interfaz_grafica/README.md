@@ -4,6 +4,15 @@
 
 Página que corre en el PC y se abre en el navegador, también desde el celular en la misma red.
 
+Desde la raíz del repositorio:
+
+```bash
+./abrir_interfaz.sh                    # arranca el panel y abre el navegador en http://localhost:8080
+```
+
+Es lo mismo que lanzar el servidor a mano con el entorno `.venv-mujoco` (con `python3` del sistema falla,
+porque falta `mujoco`) y abrir la dirección en el navegador:
+
 ```bash
 .venv-mujoco/bin/python 08_Interfaz_grafica/panel_web/servidor_panel.py       # http://localhost:8080
 .venv-mujoco/bin/python 08_Interfaz_grafica/panel_web/servidor_panel.py --serie /dev/ttyACM1

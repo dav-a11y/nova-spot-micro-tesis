@@ -12,7 +12,8 @@
 | Antes | Ahora |
 |---|---|
 | `Documento_TESIS/`, `Anteproyecto/` | `01_Documentos/Tesis/`, `01_Documentos/Anteproyecto/` |
-| `Arduino/`, `Raspberry/`, `Electronica/` | `02_Hardware/…` |
+| `Arduino/` | `02_Hardware/Firmware_y_sistemas_embebidos/` |
+| `Raspberry/`, `Electronica/` | `02_Hardware/…` |
 | `src/` | `03_ROS2/` |
 | `Experimentos/entrenamiento_real_20261016/` y campañas PPO | `06_Aprendizaje_PPO/` |
 | `Experimentos/camaras/` | `07_Robot_real/camaras/` |

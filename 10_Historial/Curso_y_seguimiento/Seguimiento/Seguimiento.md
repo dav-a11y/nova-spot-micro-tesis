@@ -464,7 +464,7 @@ seguridad e instrumentación pendientes**.
 Revisión del estado: ya están demostrados la microSD identificada, Ubuntu
 22.04.5 ARM64 con SSH, la compilación del workspace ROS 2, Wi-Fi/DDS con
 `ROS_DOMAIN_ID=42` y la detección I²C del PCA9685 en `0x40`. También existe
-una prueba 02_Hardware/Arduino/Mega que mueve `CH5`--`CH10` a 60 Hz con un barrido limitado,
+una prueba 02_Hardware/Firmware_y_sistemas_embebidos/Mega que mueve `CH5`--`CH10` a 60 Hz con un barrido limitado,
 pero no es todavía una interfaz `ros2_control` calibrada ni una validación de
 PWM con instrumento. No hay evidencia de prototipo AS5600, TCA9548A, BNO055,
 contactos físicos o INA228 conectados; la arquitectura sensórica sigue siendo

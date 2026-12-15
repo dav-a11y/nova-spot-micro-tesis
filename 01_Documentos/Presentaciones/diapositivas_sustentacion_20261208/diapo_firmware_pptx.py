@@ -1,6 +1,6 @@
 """Diapositiva editable: diagrama de flujo del firmware del Arduino Uno (8-dic-2026).
 
-Basado en 02_Hardware/Arduino/firmware_local_20261119/movimiento_suspendido_11_servos_20261119_final.ino:
+Basado en 02_Hardware/Firmware_y_sistemas_embebidos/firmware_local_20261119/movimiento_suspendido_11_servos_20261119_final.ino:
 arranque, espera de comandos del PC, modo caminata con protecciones y lectura de sensores.
 Azul = comunicación con el PC, rojo = protecciones, verde = motores y sensores.
 Uso: python diapo_firmware_pptx.py Tesis_Presentacion_davidv.3.pptx Diapositiva_firmware.pptx
@@ -284,7 +284,7 @@ p.alignment = PP_ALIGN.LEFT
 runs(p, "Modelo del servo (retardo y zona muerta): ", 8.5, ROJO, True)
 runs(p, "no está en el firmware; está en el simulador del PC, entrenar_ppo_real.py → NovaRealEnv.step(). ", 8.5, TXT)
 runs(p, "Firmware: ", 8.5, VERDE, True)
-runs(p, "02_Hardware/Arduino/firmware_local_20261119/  ·  topes en escribirServo()  ·  bus en recuperarBus()", 8.5, TXT)
+runs(p, "02_Hardware/Firmware_y_sistemas_embebidos/firmware_local_20261119/  ·  topes en escribirServo()  ·  bus en recuperarBus()", 8.5, TXT)
 
 prs.save(SALIDA)
 print(SALIDA)

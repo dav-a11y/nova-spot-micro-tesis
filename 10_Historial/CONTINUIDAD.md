@@ -3086,3 +3086,11 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
   instalado en el portátil) ni se probó con el robot.
 - `verificar.sh` ya no se detiene porque el código cambió después del 5-nov: exige que coincidan las políticas
   y solo avisa por el código.
+
+## 15-dic-2026 (tarde): sección de firmware y sistemas embebidos; interfaz con un comando
+
+- `02_Hardware/Arduino/` pasó a `02_Hardware/Firmware_y_sistemas_embebidos/`, con un README completo: conexiones
+  del Uno, canales y topes, protocolo serie (`@`, `+`, `S,…` / `R,…`), protecciones, cambios del 19-nov, cómo
+  compilar y cargar (ambas versiones compilan: 86 % y 92 % de flash) y la Raspberry Pi como trabajo futuro.
+- `./abrir_interfaz.sh` arranca el panel web con `.venv-mujoco` y abre el navegador (con `python3` del
+  sistema fallaba por falta de `mujoco`).

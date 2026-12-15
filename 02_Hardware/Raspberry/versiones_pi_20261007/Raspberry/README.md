@@ -76,7 +76,7 @@ servos. Las rutas de sensor usan el mapa confirmado, incluido Fémur 2 en
 
 ## Estado actual del hardware
 
-El archivo `02_Hardware/Arduino/prueba_servos_uno/prueba_servos_uno.ino` es actualmente un
+El archivo `02_Hardware/Firmware_y_sistemas_embebidos/prueba_servos_uno/prueba_servos_uno.ino` es actualmente un
 escáner I2C, no un controlador de movimiento. Para la prueba inicial de un
 servomotor continuo usa el programa individual de Thonny descrito arriba.
 

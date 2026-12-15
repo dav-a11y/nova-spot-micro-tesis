@@ -13,7 +13,7 @@ import subprocess
 
 from comun import EXP, HERE, RAIZ
 
-FIRMWARE = RAIZ / "02_Hardware/Arduino/movimiento_suspendido_11_servos/movimiento_suspendido_11_servos.ino"
+FIRMWARE = RAIZ / "02_Hardware/Firmware_y_sistemas_embebidos/movimiento_suspendido_11_servos/movimiento_suspendido_11_servos.ino"
 # Archivos con secciones; las del panel se listan en este orden.
 PYTHON = [EXP / "entrenar_ppo_real.py", EXP / "ejecutar_politica_robot.py",
           HERE / "comun.py", HERE / "caminata.py", HERE / "sensores.py", HERE / "camaras.py", HERE / "codigo.py",
