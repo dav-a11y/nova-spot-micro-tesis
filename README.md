@@ -47,7 +47,23 @@ En la raíz solo quedan este README, `requirements.txt`, `entorno.sh` (carga ROS
 
 Se usó **Ubuntu 22.04**, **Python 3.10**, **ROS 2 Humble**, **Gazebo Harmonic** y **MuJoCo 3.9**.
 
+### 0. Requisitos previos (instalar antes)
+
+Con lo básico ya se puede ver la simulación, las marchas con PPO, levantarse y acostarse, el entrenamiento y la
+interfaz gráfica. El resto se instala solo si se va a usar esa parte.
+
+| Para qué | Qué instalar | Cómo |
+|---|---|---|
+| **Todo (básico)** | Ubuntu 22.04, Git, Python 3.10 con `venv` | `sudo apt install git python3.10 python3.10-venv python3-pip curl` |
+| ROS 2 y Gazebo (`03_ROS2/`) | ROS 2 Humble, Gazebo Harmonic y el puente `ros-humble-ros-gzharmonic` | [Instalar ROS 2 Humble](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html) · [Instalar Gazebo Harmonic](https://gazebosim.org/docs/harmonic/ros_installation) · `sudo apt install python3-colcon-common-extensions ros-humble-ros-gzharmonic` |
+| Robot físico (`02_Hardware/`, `07_Robot_real/`) | `arduino-cli` con el núcleo `arduino:avr`, y permiso para el puerto USB | [Instalar arduino-cli](https://arduino.github.io/arduino-cli/latest/installation/) · `arduino-cli core install arduino:avr` · `sudo usermod -aG dialout $USER` (cerrar sesión y volver a entrar) |
+| Cámaras del robot | FFmpeg y v4l-utils | `sudo apt install ffmpeg v4l-utils` |
+| Compilar la tesis (opcional, el PDF ya está) | TeX Live con `biber` | `sudo apt install texlive-full biber` |
+
 ### 1. Clonar e instalar
+
+Descarga el proyecto completo e instala, en un entorno aparte, las librerías de Python con las versiones
+exactas que se usaron (MuJoCo, PyTorch, stable-baselines3, etc.):
 
 ```bash
 git clone https://github.com/dav-a11y/nova-spot-micro-tesis.git
