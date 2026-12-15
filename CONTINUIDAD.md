@@ -3019,3 +3019,39 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
   la coxa 2 fijas, suelta y repone el sostén de la tibia 1, PARAR manda Ctrl+C solo al ejecutor, abre en «Robot real» con el Uno
   conectado y en pantalla la tibia 1 se mueve con la señal del fémur 1 (violeta, estimada). Probado: `panel_paso_v32_10s_t1fija40_20261130_195122`.
   Uso: `.venv-mujoco/bin/python .worktrees/panel/Panel/servidor_panel.py --puerto 8080` → http://localhost:8080 (o http://10.0.0.1:8080).
+## Panel de control web — etapa 1 (30 de noviembre de 2026)
+
+- Rama `panel/control-web`, carpeta `Panel/`. Servidor en Python (solo biblioteca estándar y el código de
+  `Experimentos/entrenamiento_real_20261016`) y una página sin dependencias externas.
+- Permite elegir la marcha (gateo, paso, trote, carrera, galope, pace), el modo (nominal o PPO) y la
+  duración; caminar con confirmación de robot suspendido y parar. Muestra el diagrama de apoyos, el robot
+  visto desde arriba, una gráfica de ángulo ordenado contra medido y el comando real de
+  `ejecutar_politica_robot.py`.
+- Todavía no abre el puerto del Arduino: la caminata se simula con `generar_marcha`, y el «medido» es la
+  orden retrasada con ruido.
+- Etapa 2 (mismo día): **Destino → Robot real** lanza `ejecutar_politica_robot.py` (vigilancia activa) y
+  muestra en vivo su CSV y su salida. PARAR envía SIGINT; el programa sale por su `finally` (X) y el
+  firmware sostiene las coxas. Corregido: con el panel en segundo plano el hijo heredaba SIGINT ignorado
+  (ahora `preexec_fn` lo restaura). Probado con un Uno simulado (pty), **todavía no con el robot**.
+  Único cambio en el ejecutor: el CSV se escribe línea a línea.
+- Etapa 3 (mismo día): pestañas Sensores, Cámaras y Código.
+  - **Sensores:** líneas S/R y una tabla por sensor. Los que faltan o no siguen la orden (r < 0,5 en 3 s)
+    se estiman con la orden retrasada 87 ms por la ganancia media de los que funcionan.
+  - **Cámaras:** las imágenes de `vivo/` o una cámara USB directa con ffmpeg.
+  - **Código:** secciones `# ══ SECCIÓN … ══` (solo comentarios en `entrenar_ppo_real.py` y
+    `ejecutar_politica_robot.py`) y funciones del firmware; se pueden abrir en VS Code.
+  - El servidor quedó dividido en módulos (`Panel/*.py`).
+- Código comentado para la sustentación (mismo día):
+  - Secciones nuevas `ppo-*` en `entrenar_ppo_real.py`: entorno, observación, recompensa término por
+    término, paso de simulación, aleatorización, evaluación y entrenamiento.
+  - Comentarios en el bucle de `ejecutar_politica_robot.py`. En los dos archivos, el árbol sintáctico es
+    idéntico al de antes.
+  - Firmware del repositorio comentado en las 5 funciones que muestra el panel (sin comentarios es
+    idéntico; `~/CODIGO` no se tocó).
+  - Explicación en cada función del panel. La pestaña Código tiene el grupo «Entrenamiento PPO».
+- Encuadre de las 5 cámaras (mismo día):
+  - Pestaña Cámaras → «Encuadrar las 5 cámaras»: cada cámara con su formato de grabación, guías y una foto
+    de referencia superpuesta con transparencia (`Experimentos/camaras/encuadre/`).
+  - Probado con HP, Logitech y General (USB).
+  - Portátil 2 y PC Windows no respondían por SSH (10.0.0.2 y 10.0.0.3): falta probarlas encendidas.
+- Siguiente: primera prueba en el robot suspendido, con una marcha probada (paso o gateo) y 10 s.

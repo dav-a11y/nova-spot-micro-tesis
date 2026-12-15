@@ -142,6 +142,8 @@ const byte TOPE_MIN[16] = {105, 10, 25,  60,  30, 45, 40, 25,  25,155,  11,  0, 
 // encima de ~135 y T4 por encima de ~105; se limitan ahi.
 const byte TOPE_MAX[16] = {170, 85, 90, 105, 140,135,160,135, 160,180, 160,180, 160, 180, 175, 180};
 
+// Escribe un servo: recorta el angulo a los topes de su canal (TOPE_MIN/TOPE_MAX, medidos en el robot)
+// y lo convierte en el ancho de pulso del PCA9685 (0-180 grados -> PULSO_MIN..PULSO_MAX).
 void escribirServo(byte canal, int angulo) {
   angulo = limitarAngulo(angulo);
   if (canal < 16) angulo = constrain(angulo, TOPE_MIN[canal], TOPE_MAX[canal]);
@@ -167,6 +169,8 @@ void seleccionarCanalMux(byte canal) {
 // 19-oct: el modo @ baja a 4 muestras para cumplir el periodo de 30 ms.
 byte muestrasMux = 8;
 
+// Lee un potenciometro por el multiplexor analogico 4067: elige el canal con S0-S3, espera a que cargue
+// el condensador del ADC, descarta 3 lecturas y devuelve el promedio de muestrasMux lecturas (0-1023).
 int leerCanalMux(byte canal) {
   seleccionarCanalMux(canal);
   // El condensador de muestreo del ADC debe cargarse tras cambiar el 4067.
@@ -1238,6 +1242,9 @@ void escanearI2C() {
   Serial.println(F("FIN_I2C"));
 }
 
+// Lee un encoder magnetico AS5600 (direccion 0x36) detras de un multiplexor I2C TCA9548A (0x70 o 0x71):
+// abre el canal del TCA, lee el angulo crudo de 12 bits (0-4095 = 0-360 grados) y vuelve a cerrar el canal.
+// Devuelve -1 si el TCA o el encoder no responden.
 int leerAS5600(byte tca, byte canal) {
   Wire.beginTransmission(tca); Wire.write(1 << canal);
   if (Wire.endTransmission() != 0) return -1;
@@ -1292,6 +1299,9 @@ bool diagCompleto = false;
 // 27-oct: con la orden '+' el modo de caminata también aplica las órdenes de las coxas (galope) y no las
 // fija con corregirCoxas(); los topes absolutos de escribirServo() siguen protegiéndolas.
 bool coxasLibres = false;
+// Fin del modo streaming (llega X o pasan 300 ms sin ordenes): apaga el PWM de femures y tibias (canales
+// 4-11, el robot queda suelto) pero deja las coxas sostenidas en su equilibrio, porque la coxa 2 cae por
+// su peso si se suelta. Responde FIN_STREAM y el motivo.
 void terminarStreaming(const __FlashStringHelper *motivo) {
   diagCompleto = false;
   coxasLibres = false;
@@ -1301,8 +1311,14 @@ void terminarStreaming(const __FlashStringHelper *motivo) {
   muestrasMux = 8;
   Serial.print(F("FIN_STREAM ")); Serial.println(motivo);
 }
+// Modo streaming ('@', o '+' para aplicar tambien las coxas): el PC manda la marcha linea a linea.
+//   PC -> Uno:  S,a0,...,a11   12 angulos de servo (0-3 coxas, 4-7 femures, 8-11 tibias)
+//   Uno -> PC:  R,ms,C5,C6,C9,C1,C3,C2,C10,C11,ENC_T2,C0,C8,ENC_T1,ENC_F1,ENC_F4,IMU...
+// Seguridad: cada servo queda a +/-45 grados de su base, cambia como mucho 3 grados por linea y respeta
+// sus topes; sin lineas durante 300 ms, o con X, se termina (terminarStreaming).
 void modoStreaming() {
   apagarTodos();
+  // 1) Lleva los 12 servos a su base uno por uno (300 ms entre servos) y toma la referencia de las coxas.
   const byte arranque[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
   for (byte k = 0; k < sizeof(arranque); ++k) {
     byte i = arranque[k];
@@ -1313,6 +1329,7 @@ void modoStreaming() {
   delay(500);
   capturarReferenciaCoxas();
   iniciarIMU();
+  // 2) Listo: con 4 muestras por potenciometro la lectura de todos los sensores cabe en el periodo de 30 ms.
   estadoActual = "STREAM";
   muestrasMux = 4;
   Serial.println(F("STREAM_LISTO"));
@@ -1320,6 +1337,7 @@ void modoStreaming() {
   unsigned long ultimo = millis();
   while (true) {
     if (!Serial.available()) {
+      // Sin ordenes del PC durante 300 ms (programa cerrado o cable suelto): parada segura.
       if (millis() - ultimo > 300) { terminarStreaming(F("timeout")); return; }
       continue;
     }
@@ -1328,11 +1346,14 @@ void modoStreaming() {
     if (n == 0) continue;
     if (linea[0] == 'X' || linea[0] == 'x') { terminarStreaming(F("orden")); return; }
     if (linea[0] != 'S') continue;
+    // 3) Separa los 12 angulos de la linea S; si falta alguno, la linea se ignora.
     int valores[NUM_SERVOS]; byte cuenta = 0;
     char *tok = strtok(linea + 1, ",");
     while (tok && cuenta < NUM_SERVOS) { valores[cuenta++] = atoi(tok); tok = strtok(NULL, ","); }
     if (cuenta != NUM_SERVOS) continue;
     ultimo = millis();
+    // 4) Aplica cada servo con sus limites. En modo '@' las coxas no se mandan desde el PC: quedan en su
+    //    equilibrio con la correccion de corregirCoxas(); en modo '+' se aplican tambien las coxas.
     for (byte i = coxasLibres ? 0 : 4; i < NUM_SERVOS; ++i) {
       int lim = 45;  // 16-oct: los topes absolutos de escribirServo() protegen el rango
       int pedido = valores[i];
@@ -1346,6 +1367,7 @@ void modoStreaming() {
       escribirServo(servo[i].canal, obj);
     }
     if (coxasLibres) corregirCoxasLibres(); else corregirCoxas();
+    // 5) Responde R con la hora (ms) y todos los sensores, en el orden de SENSORES de ejecutar_politica_robot.py.
     Serial.print(F("R,")); Serial.print(millis());
     // 16-oct: se anaden C10 y C11 al final de la respuesta.
     const byte canales[8] = {5, 6, 9, 1, 3, 2, 10, 11};
