@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Los setup.bash de ROS usan variables sin definir: se cargan con «set +u».
+set +u
 source /opt/ros/humble/setup.bash
 source install/setup.bash
+set -u
 
 RESULTADOS=${1:-03_ROS2/pruebas_dinamicas_supervisor}
 export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-93}
