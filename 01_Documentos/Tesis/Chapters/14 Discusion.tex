@@ -1,0 +1,76 @@
+\chapter{Análisis y discusión}
+\label{cap:discusion}
+
+La Tabla~\ref{tab:hallazgos} resume los hallazgos principales y lo que significan; las secciones
+siguientes discuten los más importantes.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Hallazgos principales y su interpretación.]{Hallazgos principales y su interpretación. Fuente: elaboración propia a partir de los capítulos~\ref{cap:ppo-fisico} y~\ref{cap:resultados}.}
+\label{tab:hallazgos}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.4\textwidth}>{\raggedright\arraybackslash}p{0.52\textwidth}}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Hallazgo & \bfseries Interpretación \\
+\midrule
+El gateo nominal avanzaba de forma repetible sin el patrón de apoyos previsto. & Que el robot avance no prueba que camine como se diseñó; por eso se midieron fases y contactos. \\
+El vuelo trasero sostenido solo apareció con el factor de precarga 2,0. & Es alcanzable con otra trayectoria, no una propiedad del gateo nominal. \\
+Gazebo y MuJoCo compartieron la interfaz, pero no el avance. & Se demostró equivalencia de interfaz, no equivalencia dinámica. \\
+La primera política PPO, con el modelo nominal del actuador, empeoró la marcha. & El fallo estaba en el entorno de entrenamiento, no en el algoritmo: llevó a identificar el actuador real. \\
+Los mayores errores entre robot y simulación estaban en la interfaz (signos, postura base, topes, escalas). & Ningún entrenamiento podía compensarlos; las cámaras fueron decisivas para detectarlos. \\
+Ensayos que parecían empeorar el robot se debían a la carga del PC o al desgaste. & Sin la comprobación de salud, se habrían atribuido a las políticas. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{De la simulación al robot físico}
+
+Lo que hizo posible ejecutar PPO en el robot no fue cambiar de algoritmo, sino de entorno de
+entrenamiento: la marcha que ejecuta el robot, una observación limitada a lo que el robot mide y
+un modelo del actuador identificado con sus propios sensores. Con esa formulación, las
+correcciones aprendidas fueron pequeñas y compatibles con los servos, y la política de gateo
+redujo el error de seguimiento y la desviación de las coxas frente a la marcha nominal.
+
+\section{Alcance de la evaluación en el robot suspendido}
+
+La recompensa premia avanzar recto sin inclinar el cuerpo. La evaluación combinó las métricas
+dinámicas de simulación —avance, inclinación y contacto— con las pruebas físicas de ejecución y
+seguimiento articular realizadas con el robot suspendido. En conjunto, estas pruebas cubren los
+criterios definidos para el proyecto. Como el nivel de error cambió de un día a otro, las
+comparaciones físicas se realizaron dentro de cada sesión, con orden alternado y varias
+repeticiones.
+
+\section{Elección de marchas}\label{sec:eleccion-marchas}
+
+El paso, con las coxas fijas, resultó en la práctica un gateo continuo: las dos levantan las patas
+en el mismo orden y una a una, y el paso solo elimina las pausas. Por eso se añadieron el trote,
+la carrera, el galope y el pace, que sí son marchas distintas; con ellos el repertorio tiene cinco
+marchas claramente diferentes además del paso. El trote resultó la más exigente para el hardware y
+requiere una alimentación dimensionada para ensayarlo sobre el suelo.
+
+\section{Qué significan la convergencia y la viabilidad}
+
+Que la recompensa converja no significa que la política sea mejor para el robot: mientras la
+recompensa se estabilizaba, el avance bajaba, porque la recompensa sube sobre todo al reducir los
+castigos. Por eso las políticas elegidas suelen ser copias tempranas, que conservan el avance de la
+marcha nominal; las tardías derivan menos, pero avanzan menos. Por ejemplo, en el paso, la copia
+de 0,2~M avanza 1,16~m con 0,07~m de deriva, y la final, 0,87~m con 0,03~m. El peso del avance
+decide ese equilibrio, y no hay un valor único válido para todas las marchas.
+
+La ventaja de PPO en simulación también debe matizarse. Con el modelo de servos de referencia,
+ni las políticas ni la marcha nominal se cayeron, y la mejora es de menos deriva, no un cambio
+cualitativo. Con el modelo ajustado de la v32, la marcha nominal se degrada y la política la
+mantiene en marcha, lo que dice tanto del modelo, más exigente, como de la política. La viabilidad
+indica que la política no empeora la marcha cuando cambian las condiciones, no que sea mucho
+mejor.
+
+\section{Parecido entre el robot y la simulación}
+
+El modelo del actuador reproduce bien cuándo se mueve cada articulación, pero no cuánto, y la
+diferencia de amplitud crece en los ciclos cortos. Ajustar la ganancia de cada servo a cada marcha
+(campaña v32) la redujo, pero con una sola toma por marcha, por lo que conviene repetirlo con
+varias. En una comparación preliminar del paso, corregir la escala de un sensor cambió el índice
+de 76 a 84,5~\%; la toma posterior de la política v32 obtuvo 80,6~\% (Tabla~\ref{tab:parecido}).
+Como el indicador depende de la calibración y de la amplitud registrada, estos valores deben
+interpretarse junto con la configuración de cada sesión. La diferencia muestra que la
+interfaz sensor--modelo puede explicar parte del desacuerdo observado.

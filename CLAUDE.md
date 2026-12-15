@@ -13,7 +13,7 @@ más adelante, con el control del robot mediante Arduino.
 - No modifiques el repositorio de `davidediaz` ni la carpeta local `~/Documents/Cuadrupedo`;
   solo léelos si te lo piden.
 - Sube los cambios en ramas y comparte cada una mediante un Pull Request hacia `main`.
-- `CONTINUIDAD.md` y `README.md` describen el historial y el uso del proyecto original.
+- `10_Historial/CONTINUIDAD.md` y `README.md` describen el historial y el uso del proyecto original.
 
 ## Entorno
 
@@ -23,7 +23,7 @@ Antes de ejecutar algo, carga el entorno con `source entorno.sh`.
   `ros-humble-ros-gzharmonic`.
 - `.venv` (fuera de Git) contiene las dependencias de `requirements.txt`. Para reproducir los
   entrenamientos originales, usa las versiones de
-  `Experimentos/campana_distribuida_step_s23_20260928/requirements-lock.txt`
+  `06_Aprendizaje_PPO/campana_distribuida_step_s23_20260928/requirements-lock.txt`
   (rama `entrenamiento/ppo-robot-real-20261016`).
 
 Al terminar un avance importante, regístralo con fecha para que la siguiente sesión pueda

@@ -1,128 +1,147 @@
-# Control discreto del cuadrúpedo NovaSM3
+# Nova Spot Micro — locomoción de un robot cuadrúpedo con aprendizaje por refuerzo
 
-Este workspace controla las 12 articulaciones del modelo NovaSM3 mediante una
-máquina de estados finitos. El alcance principal incluye:
+Repositorio de la tesis sobre el robot cuadrúpedo **Nova Spot Micro**. Se entrenaron con PPO seis marchas
+(gateo, paso, trote, carrera, galope y pace), además de levantarse y acostarse. Se entrenó en MuJoCo con un
+modelo ajustado al robot real y luego se probaron las marchas en el robot físico, suspendido de una barra.
 
-- **Gateo (`crawl`)**: ciclo cartesiano de 24 referencias, con orden previsto
-  FL--RR--FR--RL.
-- **Marcha paso (`step`)**: ciclo cartesiano de 32 referencias con transferencia
-  lateral de peso, validado en Gazebo y MuJoCo.
+- **Informe final de la tesis (entregable):** [`01_Documentos/Tesis/Tesis_Nova_Spot_Micro.pdf`](01_Documentos/Tesis/Tesis_Nova_Spot_Micro.pdf)
+- **Video de evidencia:** <https://www.youtube.com/watch?v=IaDDU7bV1ag>
+- **Interfaz gráfica para reproducir las marchas:** [`08_Interfaz_grafica/`](08_Interfaz_grafica/README.md)
 
-El **galope (`gallop`)** conserva cinco estados dinámicos únicamente como
-experimento opcional de simulación. Está deshabilitado por defecto, no forma
-parte de la validación principal y no está autorizado para hardware.
+![Trote con la política PPO en MuJoCo](09_Videos/gif/mujoco_trote_ppo_v32.gif)
 
-## Compilar
+## Resultados
+
+| Marcha | Política elegida | Viabilidad en simulación | Parecido robot–simulación |
+|---|---|---|---|
+| Gateo | v27, semilla 7013 | 100 % | 90 % |
+| Paso | v24, semilla 4109 | 100 % | 85 % |
+| Carrera | v32, semilla 9301 | 95 % | 83 % |
+| Galope | v32, semilla 9407 | 60 % | 82 % |
+| Trote | v32, semilla 9209 | 60 % | 80 % |
+| Pace | v34, semilla 9517 | 100 % | no medido |
+| Levantarse / acostarse | 2 políticas (solo simulación) | 98 % / 100 % | — |
+
+El detalle de cada política está en [`05_Locomocion/`](05_Locomocion/README.md) y en
+[`06_Aprendizaje_PPO/`](06_Aprendizaje_PPO/README.md).
+
+## Cómo está organizado
+
+| Carpeta | Qué contiene |
+|---|---|
+| [`01_Documentos/`](01_Documentos/README.md) | **Informe final de la tesis** (PDF y fuente LaTeX), anteproyecto, presentaciones de la sustentación y modelo matemático. |
+| [`02_Hardware/`](02_Hardware/README.md) | Robot físico: firmware Arduino (PCA9685, sensores), esquemáticos KiCad, Raspberry Pi y caracterización de servos y medidas. |
+| [`03_ROS2/`](03_ROS2/README.md) | Paquetes ROS 2 Humble: modelo del robot (URDF y MJCF) y controlador de marchas con supervisor de seguridad. |
+| [`04_Simulacion/`](04_Simulacion/README.md) | MuJoCo y Gazebo: gemelo digital, equivalencia entre simuladores, contactos y perturbaciones. |
+| [`05_Locomocion/`](05_Locomocion/README.md) | **Modos de locomoción:** las seis marchas, su diseño y ajuste, y levantarse/acostarse. |
+| [`06_Aprendizaje_PPO/`](06_Aprendizaje_PPO/README.md) | **Algoritmo de aprendizaje:** entrenamiento PPO residual, campañas, políticas elegidas y gráficas de convergencia. |
+| [`07_Robot_real/`](07_Robot_real/README.md) | Pruebas en el robot: 5 cámaras sincronizadas, grabaciones de cada caminata, diagnóstico y protocolos. |
+| [`08_Interfaz_grafica/`](08_Interfaz_grafica/README.md) | Panel web para elegir la marcha y hacerla caminar (simulado o en el robot) y visor 3D del robot. |
+| [`09_Videos/`](09_Videos/README.md) | Enlace al video de YouTube y animaciones cortas. |
+| [`10_Historial/`](10_Historial/README.md) | Bitácora diaria (`CONTINUIDAD.md`), informes de sesiones, curso y seguimiento con el profesor. |
+
+En la raíz solo quedan este README, `requirements.txt`, `entorno.sh` (carga ROS 2 y el entorno de Python),
+`CLAUDE.md` e `index.html` (página de progreso).
+
+## Cómo replicar el proyecto
+
+Se usó **Ubuntu 22.04**, **Python 3.10**, **ROS 2 Humble**, **Gazebo Harmonic** y **MuJoCo 3.9**.
+
+### 1. Clonar e instalar
 
 ```bash
-cd ~/Documentos/Cuadrupedo
+git clone https://github.com/dav-a11y/nova-spot-micro-tesis.git
+cd nova-spot-micro-tesis
+python3.10 -m venv .venv-mujoco
+.venv-mujoco/bin/pip install -r 06_Aprendizaje_PPO/entrenamiento_real_20261016/politicas_elegidas_20261105/requirements.txt \
+    --extra-index-url https://download.pytorch.org/whl/cpu
+```
+
+Ese `requirements.txt` fija las versiones exactas con que se entrenó. El de la raíz trae además `pyserial`,
+`platformio` y `pytest`, para el robot y las pruebas.
+
+### 2. Comprobar las políticas y repetir la viabilidad (MuJoCo)
+
+```bash
+PY=.venv-mujoco/bin/python 06_Aprendizaje_PPO/entrenamiento_real_20261016/politicas_elegidas_20261105/verificar.sh --rapido
+PY=.venv-mujoco/bin/python 06_Aprendizaje_PPO/entrenamiento_real_20261016/politica_pace_20261106/verificar.sh --rapido
+```
+
+Comprueba con SHA-256 que las redes son las elegidas y las hace caminar en simulación. Con `--rapido` usa
+4 episodios; sin la opción, 20 (pace: 60), y deben salir los valores de la tabla.
+
+### 3. Ver una marcha en MuJoCo
+
+```bash
+cd 06_Aprendizaje_PPO/entrenamiento_real_20261016
+../../.venv-mujoco/bin/python ver_politica_mujoco.py ppo_v10_robot/ppo_v32_trote_semilla_9209_650k
+#   --video trote.mp4 para guardarla, --suspendido para verla colgada como el robot
+```
+
+### 4. Interfaz gráfica
+
+```bash
+.venv-mujoco/bin/python 08_Interfaz_grafica/panel_web/servidor_panel.py
+```
+
+Abre <http://localhost:8080>, elige la marcha, el modo (nominal o PPO) y la duración. Sin el robot
+conectado camina en modo **Simulado**.
+
+### 5. Levantarse y acostarse
+
+```bash
+cd 05_Locomocion/levantarse_acostarse_20261202
+../../.venv-mujoco/bin/python evaluar_postura.py levantarse ppo_levantarse/policy.zip --episodios 20
+../../.venv-mujoco/bin/python ver_postura.py --modo ambos
+```
+
+### 6. ROS 2 (Gazebo y MuJoCo)
+
+Ver [`03_ROS2/README.md`](03_ROS2/README.md). En resumen:
+
+```bash
 source /opt/ros/humble/setup.bash
-source ~/nova_spot_ws/install/setup.bash
-colcon build --symlink-install
+colcon build --base-paths 03_ROS2 --symlink-install
 source install/setup.bash
+ros2 launch nova_gait_controller demo.launch.py          # gateo y paso nominales en Gazebo
 ```
 
-## Ejecutar
+### 7. Robot físico
+
+1. Montar la electrónica de [`02_Hardware/`](02_Hardware/README.md) y cargar el firmware
+   `02_Hardware/Arduino/movimiento_suspendido_11_servos/` en el Arduino Uno.
+2. Con el robot **suspendido**, usar el panel en modo **Robot real** o ejecutar
+   `06_Aprendizaje_PPO/entrenamiento_real_20261016/ejecutar_politica_robot.py`
+   (ver [`07_Robot_real/`](07_Robot_real/README.md)).
+
+### 8. Entrenar de nuevo
 
 ```bash
-ros2 launch nova_gait_controller demo.launch.py
+cd 06_Aprendizaje_PPO/entrenamiento_real_20261016
+../../.venv-mujoco/bin/python entrenar_ppo_real.py --help
+../../.venv-mujoco/bin/python entrenar_en_vivo.py        # el gateo entrenando en cámara lenta, con el actor y el crítico en pantalla
 ```
 
-Para ejecutar el mismo cuadrúpedo y controlador en MuJoCo 3.9.0:
+Los parámetros exactos de cada política están en su `metadata.json`.
+
+### 9. Compilar la tesis
 
 ```bash
-ros2 launch nova_gait_controller mujoco_demo.launch.py
+cd 01_Documentos/Tesis && ./compilar.sh      # necesita TeX Live con biber
 ```
 
-Agrega `headless:=true` para simular sin abrir la ventana gráfica. El entorno
-Python independiente de MuJoCo está en `.venv-mujoco`.
+## Qué no está en el repositorio
 
-En otra terminal, selecciona una marcha:
+- **Videos de las cámaras.** Son pesados y en algunos aparecen personas. Están en el PC del laboratorio y en un
+  disco externo; la evidencia pública es el video de YouTube.
+- **Copias intermedias de los entrenamientos** (`intermedias/`, cientos de MB). Sí están la política final, su
+  configuración y los registros de cada semilla.
+- **Entornos y compilaciones locales:** `.venv*/`, `build/`, `install/`, `log/`.
 
-```bash
-ros2 topic pub --once /nova/gait_command std_msgs/msg/String "{data: gateo}"
-ros2 topic pub --once /nova/gait_command std_msgs/msg/String "{data: paso}"
-ros2 topic pub --once /nova/gait_command std_msgs/msg/String "{data: stand}"
-ros2 topic pub --once /nova/gait_command std_msgs/msg/String "{data: stop}"
-```
+## Ramas y etiquetas
 
-Para una prueba opcional exclusivamente en Gazebo o MuJoCo:
-
-```bash
-ros2 param set /gait_controller enable_experimental_gallop true
-ros2 topic pub --once /nova/gait_command std_msgs/msg/String "{data: galope}"
-```
-
-El parámetro vuelve a `false` al reiniciar con la configuración normal.
-
-Los tiempos se ajustan en `src/nova_gait_controller/config/gaits.yaml`. Antes de
-usar estas marchas en hardware real deben calibrarse límites, sentido de cada
-servo, centro PWM, ganancias y detección de contacto.
-
-El gateo cartesiano dispone de estos parámetros seguros:
-
-- `crawl_phase_duration`: tiempo entre muestras; entre 0,08 y 1,0 s.
-- `crawl_samples`: muestras por ciclo; múltiplo de 4 entre 8 y 80.
-- `crawl_step_length`: longitud del paso; entre 0,002 y 0,040 m.
-- `crawl_step_height`: elevación del pie; entre 0,004 y 0,030 m.
-
-Los valores se validan al recibir el comando `gateo`. Si una configuración es
-inválida o produce un objetivo cinemático inalcanzable, el controlador rechaza
-la marcha y conserva la postura. La línea base probada en Gazebo es 24 muestras,
-0,18 s por muestra, paso de 0,018 m y elevación de 0,014 m.
-
-## Métricas y supervisor de simulación
-
-`demo.launch.py` inicia también `nova_metrics` y `nova_safety_supervisor`. Las
-muestras sincronizadas de pose 3D y las 12 articulaciones se publican en:
-
-```bash
-ros2 topic echo /nova/metrics/json
-ros2 topic echo /nova/metrics/diagnostics
-```
-
-Los umbrales provisionales están en `config/monitoring.yaml`: altura entre
-0,16 y 0,32 m e inclinación absoluta máxima de 20 grados, con tres muestras
-inseguras consecutivas y ocho segundos de gracia al arrancar. Al activarse, el
-supervisor publica `stand` y enclava `/nova/safety/triggered`. Son valores para
-Gazebo, no criterios validados ni autorización para operar el robot físico.
-
-`demo.launch.py` también inicia dos procesos de contacto. `contact_monitor`
-consolida los cuatro sensores de Gazebo en `/nova/foot_contacts` y
-`contact_comparator` publica la comparación con el plan en
-`/nova/contact_diagnostics`. El controlador publica la fase sincronizada en
-`/nova/gait_phase`. Esta comparación sigue siendo informativa y no detiene la
-marcha.
-
-Para registrar una prueba reproducible nueva:
-
-```bash
-ros2 bag record /world/empty/dynamic_pose/info /joint_states \
-  /nova/metrics/json /nova/metrics/diagnostics /nova/safety/triggered \
-  /nova/gait_command /nova/gait_phase /nova/foot_contacts \
-  /nova/contact_diagnostics
-```
-
-## Modelo matemático
-
-Además de FK/IK, el módulo `mathematical_model.py` implementa Jacobianos,
-matriz de masa, Coriolis, gravedad, dinámica inversa, transformación
-fuerza-par, centro de masa, actuadores MG996R, contacto con fricción y margen
-estático del polígono de apoyo. La formulación multicuerpo, parámetros,
-resultados nominales, supuestos y protocolo de identificación están en
-`Documentacion/MODELO_MATEMATICO_LATEX/main.pdf`. Es un modelo nominal
-computable: los parámetros físicos estimados deben medirse antes de llamarlo
-gemelo digital.
-
-## Estado experimental
-
-La cadencia corregida del gateo fue reproducida en dos ensayos independientes
-con ciclos de 4,32 s y diferencias menores al 0,2 % en las medias comparadas.
-La marcha paso completó dos ensayos de 12 ciclos en Gazebo y 12 ciclos en
-MuJoCo. La medición posterior de contactos mostró una limitación importante del
-gateo actual: coincidencia simultánea del 32,550 %, retardos en las patas
-delanteras y ausencia de despegue de las traseras. Por ello, el gateo camina y
-avanza, pero aún no cumple el patrón ideal de tres apoyos que declara su plan.
-
-El estado, las evidencias y el orden de trabajo vigentes están en
-`Seguimiento/Seguimiento.md` y `CONTINUIDAD.md`.
+| Nombre | Qué es |
+|---|---|
+| `main` | Versión final y organizada. |
+| `politicas-elegidas-20261105`, `politica-pace-20261106` | Etiquetas con las políticas elegidas (organización anterior, todo en `Experimentos/`). |
+| `gh-pages` | Página web de seguimiento. |

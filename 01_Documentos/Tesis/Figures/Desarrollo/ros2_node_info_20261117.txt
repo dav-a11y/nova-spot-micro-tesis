@@ -1,0 +1,271 @@
+### /controller_manager
+### /gait_controller
+/gait_controller
+  Subscribers:
+    /nova/gait_command: std_msgs/msg/String
+  Publishers:
+    /nova/gait_phase: std_msgs/msg/String
+    /nova/nominal_trajectory: trajectory_msgs/msg/JointTrajectory
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /gait_controller/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /gait_controller/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /gait_controller/get_parameters: rcl_interfaces/srv/GetParameters
+    /gait_controller/list_parameters: rcl_interfaces/srv/ListParameters
+    /gait_controller/set_parameters: rcl_interfaces/srv/SetParameters
+    /gait_controller/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+### /gz_ros2_control
+/gz_ros2_control
+  Subscribers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+  Publishers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /gz_ros2_control/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /gz_ros2_control/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /gz_ros2_control/get_parameters: rcl_interfaces/srv/GetParameters
+    /gz_ros2_control/list_parameters: rcl_interfaces/srv/ListParameters
+    /gz_ros2_control/set_parameters: rcl_interfaces/srv/SetParameters
+    /gz_ros2_control/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+### /joint_state_broadcaster
+/joint_state_broadcaster
+  Subscribers:
+    /clock: rosgraph_msgs/msg/Clock
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+  Publishers:
+    /dynamic_joint_states: control_msgs/msg/DynamicJointState
+    /joint_state_broadcaster/transition_event: lifecycle_msgs/msg/TransitionEvent
+    /joint_states: sensor_msgs/msg/JointState
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /joint_state_broadcaster/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /joint_state_broadcaster/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /joint_state_broadcaster/get_parameters: rcl_interfaces/srv/GetParameters
+    /joint_state_broadcaster/list_parameters: rcl_interfaces/srv/ListParameters
+    /joint_state_broadcaster/set_parameters: rcl_interfaces/srv/SetParameters
+    /joint_state_broadcaster/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+### /joint_trajectory_controller
+/joint_trajectory_controller
+  Subscribers:
+    /clock: rosgraph_msgs/msg/Clock
+    /joint_trajectory_controller/joint_trajectory: trajectory_msgs/msg/JointTrajectory
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+  Publishers:
+    /joint_trajectory_controller/controller_state: control_msgs/msg/JointTrajectoryControllerState
+    /joint_trajectory_controller/state: control_msgs/msg/JointTrajectoryControllerState
+    /joint_trajectory_controller/transition_event: lifecycle_msgs/msg/TransitionEvent
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /joint_trajectory_controller/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /joint_trajectory_controller/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /joint_trajectory_controller/get_parameters: rcl_interfaces/srv/GetParameters
+    /joint_trajectory_controller/list_parameters: rcl_interfaces/srv/ListParameters
+    /joint_trajectory_controller/query_state: control_msgs/srv/QueryTrajectoryState
+    /joint_trajectory_controller/set_parameters: rcl_interfaces/srv/SetParameters
+    /joint_trajectory_controller/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+    /joint_trajectory_controller/follow_joint_trajectory: control_msgs/action/FollowJointTrajectory
+  Action Clients:
+
+### /nova_contact_comparator
+/nova_contact_comparator
+  Subscribers:
+    /nova/foot_contacts: std_msgs/msg/String
+    /nova/gait_phase: std_msgs/msg/String
+  Publishers:
+    /nova/contact_diagnostics: std_msgs/msg/String
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /nova_contact_comparator/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /nova_contact_comparator/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /nova_contact_comparator/get_parameters: rcl_interfaces/srv/GetParameters
+    /nova_contact_comparator/list_parameters: rcl_interfaces/srv/ListParameters
+    /nova_contact_comparator/set_parameters: rcl_interfaces/srv/SetParameters
+    /nova_contact_comparator/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+### /nova_contact_monitor
+### /nova_metrics
+/nova_metrics
+  Subscribers:
+    /clock: rosgraph_msgs/msg/Clock
+    /joint_states: sensor_msgs/msg/JointState
+    /world/empty/dynamic_pose/info: tf2_msgs/msg/TFMessage
+  Publishers:
+    /nova/metrics/diagnostics: diagnostic_msgs/msg/DiagnosticArray
+    /nova/metrics/json: std_msgs/msg/String
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /nova_metrics/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /nova_metrics/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /nova_metrics/get_parameters: rcl_interfaces/srv/GetParameters
+    /nova_metrics/list_parameters: rcl_interfaces/srv/ListParameters
+    /nova_metrics/set_parameters: rcl_interfaces/srv/SetParameters
+    /nova_metrics/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+### /nova_safety_supervisor
+/nova_safety_supervisor
+  Subscribers:
+    /clock: rosgraph_msgs/msg/Clock
+    /joint_trajectory_controller/joint_trajectory: trajectory_msgs/msg/JointTrajectory
+    /nova/contact_diagnostics: std_msgs/msg/String
+    /nova/stability: std_msgs/msg/String
+    /world/empty/dynamic_pose/info: tf2_msgs/msg/TFMessage
+  Publishers:
+    /nova/gait_command: std_msgs/msg/String
+    /nova/safety/status: std_msgs/msg/String
+    /nova/safety/triggered: std_msgs/msg/Bool
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /nova_safety_supervisor/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /nova_safety_supervisor/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /nova_safety_supervisor/get_parameters: rcl_interfaces/srv/GetParameters
+    /nova_safety_supervisor/list_parameters: rcl_interfaces/srv/ListParameters
+    /nova_safety_supervisor/set_parameters: rcl_interfaces/srv/SetParameters
+    /nova_safety_supervisor/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+### /nova_stability_monitor
+/nova_stability_monitor
+  Subscribers:
+    /clock: rosgraph_msgs/msg/Clock
+    /joint_states: sensor_msgs/msg/JointState
+    /nova/foot_contacts: std_msgs/msg/String
+    /world/empty/dynamic_pose/info: tf2_msgs/msg/TFMessage
+  Publishers:
+    /nova/stability: std_msgs/msg/String
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /nova_stability_monitor/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /nova_stability_monitor/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /nova_stability_monitor/get_parameters: rcl_interfaces/srv/GetParameters
+    /nova_stability_monitor/list_parameters: rcl_interfaces/srv/ListParameters
+    /nova_stability_monitor/set_parameters: rcl_interfaces/srv/SetParameters
+    /nova_stability_monitor/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+### /ppo_residual_node
+/ppo_residual_node
+  Subscribers:
+    /joint_states: sensor_msgs/msg/JointState
+    /nova/contacts/front_left: ros_gz_interfaces/msg/Contacts
+    /nova/contacts/front_right: ros_gz_interfaces/msg/Contacts
+    /nova/contacts/rear_left: ros_gz_interfaces/msg/Contacts
+    /nova/contacts/rear_right: ros_gz_interfaces/msg/Contacts
+    /nova/imu: sensor_msgs/msg/Imu
+    /nova/nominal_trajectory: trajectory_msgs/msg/JointTrajectory
+    /nova/rl_action: std_msgs/msg/Float32MultiArray
+    /world/empty/dynamic_pose/info: tf2_msgs/msg/TFMessage
+  Publishers:
+    /joint_trajectory_controller/joint_trajectory: trajectory_msgs/msg/JointTrajectory
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /ppo_residual_node/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /ppo_residual_node/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /ppo_residual_node/get_parameters: rcl_interfaces/srv/GetParameters
+    /ppo_residual_node/list_parameters: rcl_interfaces/srv/ListParameters
+    /ppo_residual_node/set_parameters: rcl_interfaces/srv/SetParameters
+    /ppo_residual_node/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+### /robot_state_publisher
+/robot_state_publisher
+  Subscribers:
+    /clock: rosgraph_msgs/msg/Clock
+    /joint_states: sensor_msgs/msg/JointState
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+  Publishers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /robot_description: std_msgs/msg/String
+    /rosout: rcl_interfaces/msg/Log
+    /tf: tf2_msgs/msg/TFMessage
+    /tf_static: tf2_msgs/msg/TFMessage
+  Service Servers:
+    /robot_state_publisher/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /robot_state_publisher/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /robot_state_publisher/get_parameters: rcl_interfaces/srv/GetParameters
+    /robot_state_publisher/list_parameters: rcl_interfaces/srv/ListParameters
+    /robot_state_publisher/set_parameters: rcl_interfaces/srv/SetParameters
+    /robot_state_publisher/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+### /ros_gz_bridge
+/ros_gz_bridge
+  Subscribers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+  Publishers:
+    /nova/contacts/front_left: ros_gz_interfaces/msg/Contacts
+    /nova/contacts/front_right: ros_gz_interfaces/msg/Contacts
+    /nova/contacts/rear_left: ros_gz_interfaces/msg/Contacts
+    /nova/contacts/rear_right: ros_gz_interfaces/msg/Contacts
+    /nova/imu: sensor_msgs/msg/Imu
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+    /world/empty/dynamic_pose/info: tf2_msgs/msg/TFMessage
+  Service Servers:
+    /ros_gz_bridge/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /ros_gz_bridge/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /ros_gz_bridge/get_parameters: rcl_interfaces/srv/GetParameters
+    /ros_gz_bridge/list_parameters: rcl_interfaces/srv/ListParameters
+    /ros_gz_bridge/set_parameters: rcl_interfaces/srv/SetParameters
+    /ros_gz_bridge/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+

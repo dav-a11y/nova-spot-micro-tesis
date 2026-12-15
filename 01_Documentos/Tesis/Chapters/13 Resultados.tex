@@ -1,0 +1,352 @@
+\chapter{Resultados verificados}
+\label{cap:resultados}
+
+\section{Síntesis de resultados y nivel de evidencia}
+
+La Tabla~\ref{tab:sintesis-resultados} resume los resultados principales y hasta dónde llega
+la evidencia de cada uno. El capítulo presenta primero los de la etapa de simulación con ROS~2
+(sección~\ref{sec:resultados-simulacion}) y después los del robot físico
+(sección~\ref{sec:resultados-robot-fisico}).
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.5\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}}
+\caption[Síntesis de resultados y evidencia.]{Resultados principales y etapa de evaluación. Fuente: este capítulo y capítulo~\ref{cap:ppo-fisico}.}
+\label{tab:sintesis-resultados}\\
+\toprule
+\rowcolor{cabeceratabla} \bfseries Qué se evaluó & \bfseries Resultado principal & \bfseries Dónde \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{cabeceratabla} \bfseries Qué se evaluó & \bfseries Resultado principal & \bfseries Dónde \\
+\midrule
+\endhead
+Gateo sin corrección & Repetible: 191 ciclos con 0,024~m de avance por ciclo y diferencias menores al 0,2~\% entre ejecuciones. & Simulación \\
+Marcha paso & Ciclos de 5,76~s y 0,022~m de avance por ciclo, sin activar el supervisor. & Simulación \\
+Supervisor de seguridad & Detuvo el robot en los 9 escenarios de falla provocados. & Simulación \\
+Primera política PPO & Empeoró la marcha y se descartó. & Simulación \\
+Modelo del robot & Geometría y actuador medidos; masas, inercias y fricción no identificadas, por lo que la dinámica es nominal. & Robot y simulación \\
+Seis marchas & Ejecutadas por el robot; repeticiones muy parecidas entre sí (variación del 2 al 11~\%). & Robot suspendido \\
+Políticas PPO & Menos error que la marcha sin corrección: del 15 al 19~\% en gateo y del 19~\% en trote. & Robot suspendido \\
+Políticas elegidas & Ninguna se cayó; viables en el 100~\% de los episodios en gateo, paso y pace, 95~\% en carrera y 60~\% en trote y galope. & Simulación \\
+Parecido robot--simulación & 75,9--83,7~\% en cinco políticas v32; sin índice para pace. & Robot suspendido \\
+Convergencia & El entrenamiento se estabiliza entre 0,9 y 2,1~M de pasos; el galope no se estabiliza. & Simulación \\
+\bottomrule
+\end{longtable}
+}
+
+\section{Resultados de la etapa de simulación}
+\label{sec:resultados-simulacion}
+
+La Tabla~\ref{tab:resultados-simulacion} reúne los ensayos de la etapa de simulación con el
+controlador de ROS~2, hechos en Gazebo y MuJoCo antes de la fase física. Los informes completos
+de cada campaña, con sus bolsas de datos, están en la carpeta \path{Experimentos/} del
+repositorio.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}}
+\caption[Resultados de simulación con ROS~2.]{Ensayos en Gazebo y MuJoCo. Fuente: informes de campaña en \texttt{Experimentos/}.}
+\label{tab:resultados-simulacion}\\
+\toprule
+\rowcolor{cabeceratabla} \bfseries Ensayo & \bfseries Resultado & \bfseries Qué significa \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{cabeceratabla} \bfseries Ensayo & \bfseries Resultado & \bfseries Qué significa \\
+\midrule
+\endhead
+Sensibilidad del modelo & Cambiar las masas un 10~\% cambia el par de los motores un 9~\%; cambiar la fricción un 50~\%, solo un 4,7~\%, y el amortiguamiento casi nada. & Lo primero que conviene medir son las masas. \\
+Gateo (Gazebo) & 191 ciclos de 4,32~s con 0,024~m de avance por ciclo; dos ejecuciones difirieron menos del 0,2~\% (Figura~\ref{fig:gateo-repro}). & La marcha es repetible. \\
+Paso (Gazebo y MuJoCo) & Mismo ciclo (5,76~s) en ambos simuladores, pero MuJoCo avanzó unas 18 veces menos (Figura~\ref{fig:comparacion-gazebo-mujoco}). & Los simuladores comparten la interfaz, no la dinámica. \\
+Gateo más rápido & Con el ciclo hasta dos veces más rápido no se activó el supervisor, pero las patas se coordinan peor a partir de 1,25 veces. & 1,25 veces es el aumento seguro. \\
+Vuelo de las patas traseras & Con el gateo normal, ninguna pata trasera quedó en el aire más de 0,12~s; aumentando la precarga a 2,0, todas lo lograron (Figura~\ref{fig:contacto-persistencia}). & Se logra con otra trayectoria, no con el gateo normal. \\
+Supervisor & Detuvo el robot en los 9 escenarios provocados y rechazó una orden inválida. & La seguridad funciona en simulación. \\
+Primera política PPO & Redujo el avance un 26~\% y aumentó el cabeceo un 24~\%; reentrenada, el avance cayó un 96~\%. & Se descartó y se midió el actuador real. \\
+\bottomrule
+\end{longtable}
+}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{Resultados/gateo_reproducibilidad.png}
+\caption[Repetibilidad de la marcha de gateo.]{Repetibilidad de la marcha de gateo: dos ejecuciones en Gazebo, 13 ciclos de 4,32~s; la franja gris es el ciclo de arranque. Fuente: \path{Experimentos/analisis/}, ensayos en Gazebo, y \path{generar_figuras_simulacion.py}.}
+\label{fig:gateo-repro}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{Resultados/comparacion_gazebo_mujoco.png}
+\caption[Comparación del paso entre Gazebo y MuJoCo.]{Comparación del paso entre Gazebo y MuJoCo con la misma interfaz, 11 ciclos. Fuente: \path{comparacion_simuladores.csv} y \path{generar_figuras_simulacion.py}.}
+\label{fig:comparacion-gazebo-mujoco}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{Resultados/contacto_persistencia_cruda.png}
+\caption[Persistencia de episodios sin contacto.]{Duración de los episodios sin contacto de cada pata en Gazebo, frente al umbral del filtro de pérdida de contacto. Fuente: \path{episodios_sin_contacto_crudo.csv} y \path{generar_figuras_simulacion.py}.}
+\label{fig:contacto-persistencia}
+\end{figure}
+
+\section{Evaluación de las políticas PPO en el robot físico suspendido}
+\label{sec:resultados-robot-fisico}
+
+Las pruebas se hicieron entre el 19 de octubre y el 11 de noviembre de 2026, con el robot
+suspendido, los sensores articulares registrados a 30~Hz y cuatro o cinco cámaras
+sincronizadas. Cada caminata de 3~min es una réplica, y las condiciones se alternaron entre
+rondas. Para cada caminata se calculan:
+\begin{itemize}
+    \item el \textbf{error de seguimiento} de cada fémur y tibia, RMS entre orden y posición
+    medida tras compensar el retardo;
+    \item la \textbf{desviación de las coxas} respecto a su orden fija;
+    \item la \textbf{puntuación}, media de los dos anteriores (en grados; menor es mejor), y
+    la \textbf{repetibilidad}, como coeficiente de variación (CV) entre repeticiones.
+\end{itemize}
+
+\subsection{Repetibilidad}
+
+Dentro de una sesión las repeticiones fueron muy parecidas (CV del 2 al 11~\% el 20 de
+octubre), pero el nivel cambió de un día a otro, por lo que las comparaciones se hacen siempre
+dentro de una misma sesión (Tabla~\ref{tab:seguimiento-robot}). En estas primeras sesiones,
+anteriores a las correcciones de la interfaz del 21 de octubre, el gateo PPO igualó o mejoró
+ligeramente a la marcha nominal y fue más repetible, mientras que el paso PPO quedó por detrás. La Tabla~\ref{tab:seguimiento-robot} reúne todas las comparaciones de seguimiento articular hechas en el robot.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Seguimiento articular en el robot, sin y con PPO.]{Puntuación de seguimiento en el robot suspendido (°; menor es mejor), por sesión. Cambio = (con PPO $-$ sin corrección)/sin corrección. Fuente: \path{Experimentos/camaras/repetibilidad_*.csv}.}
+\label{tab:seguimiento-robot}
+\begin{tabular}{llrrr}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Política & \bfseries Sin corrección & \bfseries Con PPO & \bfseries Cambio \\
+\midrule
+\rowcolor{cabeceratabla!50}\multicolumn{5}{l}{\textit{Primeras sesiones, 19 y 20 de octubre (tres repeticiones)}} \\
+Gateo, 19 oct. & v10 (11) & 1,04 & 0,99 & $-5$~\% \\
+Paso, 19 oct. & v10 (71) & 0,99 & 1,14 & $+15$~\% \\
+Gateo, 20 oct. & v10 (11) & 1,31 & 1,29 & $-2$~\% \\
+Paso, 20 oct. & v10 (71) & 1,55 & 1,76 & $+14$~\% \\
+Paso, 20 oct., tarde & v10 (71) & 1,59 & 1,69 & $+6$~\% \\
+\rowcolor{cabeceratabla!50}\multicolumn{5}{l}{\textit{Ciclo de mejora, desde el 21 de octubre}} \\
+Gateo, vuelta 1 & v14 & 1,87 & 1,52 & $-19$~\% \\
+Gateo, vuelta 2 & v14 & 1,49 & 1,26 & $-15$~\% \\
+Gateo, vuelta 2 & reentrenada\textsuperscript{a} & 1,49 & 1,31 & $-12$~\% \\
+Gateo, vuelta 3\textsuperscript{b} & v14 & 1,66 & 1,63 & $-2$~\% \\
+Gateo, vuelta 3\textsuperscript{b} & reentrenada\textsuperscript{a} & 1,66 & 1,24 & $-25$~\% \\
+Trote, vuelta 1 & v15 & 1,69 & 1,67 & $-1$~\% \\
+Trote, vuelta 2 & v15 & 2,36 & 1,92 & $-19$~\% \\
+\rowcolor{cabeceratabla!50}\multicolumn{5}{l}{\textit{Postura de trabajo del 27 de octubre (dos repeticiones)}} \\
+Gateo & v14 (43) & 2,92 & 3,07 & $+5$~\% \\
+Paso & v16 (563) & 3,13 & 2,24 & $-28$~\% \\
+Trote & v15 (307) & 6,10 & 3,06 & $-50$~\% \\
+Galope, patas\textsuperscript{c} & v20 (811) & 4,63 & 4,07 & $-12$~\% \\
+Galope, coxas\textsuperscript{c} & v20 (811) & 6,31 & 9,52 & $+51$~\% \\
+\bottomrule
+\rowcolor{white}\multicolumn{5}{p{0.86\textwidth}}{\footnotesize \textsuperscript{a} Reentrenada con el actuador medido en la vuelta previa. \textsuperscript{b} Una repetición válida por condición. \textsuperscript{c} Error de fémures y tibias, y desviación de las coxas; la v20 fue la mejor de tres políticas de galope (v18, v19 y v20) comparadas el 27 de octubre; las v28 y v32 se eligieron después por viabilidad en simulación.} \\
+\end{tabular}
+\end{table}
+
+
+
+\subsection{Ciclo de mejora en el robot}
+
+Tras las correcciones del 21 de octubre se hicieron tres vueltas del ciclo de mejora
+(Tabla~\ref{tab:seguimiento-robot} y Figura~\ref{fig:ciclo-robot}). La política PPO v14 de gateo
+redujo la puntuación un 19 y un 15~\% en las vueltas 1 y 2, y quedó prácticamente igual en la 3
+(1,63 frente a $1{,}66^\circ$, con una sola repetición nominal); la entrenada con el actuador
+medido obtuvo la menor puntuación del ciclo ($1{,}24^\circ$). En el trote, la política empató en
+la vuelta 1 y mejoró un 19~\% en la 2.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Resultados/ppo_ciclo_robot.png}
+\caption[Seguimiento articular durante el ciclo de mejora.]{Seguimiento articular durante el ciclo de mejora. Fuente: \texttt{Experimentos/camaras/repetibilidad\_*.csv} y \texttt{generar\_figuras\_ppo\_fisico.py}.}
+\label{fig:ciclo-robot}
+\end{figure}
+
+\subsection{Comparación con la postura de trabajo del 27 de octubre}
+\label{sec:postura27}
+
+Con la postura nueva (Tabla~\ref{tab:seguimiento-robot}), la puntuación baja un 28~\% en el paso y un
+50~\% en el trote, y sube un 5~\% en el gateo. Solo hay dos repeticiones, y el error de la tibia 2
+está sobrestimado porque su escala se corrigió al día siguiente.
+
+
+\subsection{Viabilidad de las políticas en simulación}
+\label{sec:viabilidad-resultados}
+
+La Tabla~\ref{tab:viabilidad} muestra las políticas elegidas con el criterio de
+viabilidad~\eqref{eq:viabilidad}. Ninguna se cayó. Con el modelo de servos de referencia (gateo y
+paso), la ventaja de PPO es modesta: menos deriva y un avance similar. Con el modelo ajustado a
+cada marcha, con el que incluso la marcha nominal empeora, la política es la que mantiene en
+marcha al robot. Con 20 episodios, el intervalo de confianza de Wilson al 95~\% va de 84 a
+100~\% para el 100~\%, y de 39 a 78~\% para el 60~\%; las copias se eligieron con esos mismos
+episodios, salvo el pace, confirmado con 40 nuevos.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Viabilidad de las políticas en simulación.]{Episodios que cumplen el criterio de la ecuación~\eqref{eq:viabilidad} (20 por marcha; 60 para pace). Fuente: \texttt{evaluar\_viabilidad.py}.}
+\label{tab:viabilidad}
+\begin{tabular}{llrrrrrr}
+\toprule
+\rowcolor{cabeceratabla}& & & \multicolumn{2}{c}{\bfseries Avance (m)} & \multicolumn{2}{c}{\bfseries Desvío lateral (m)} & \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Política (semilla) & \bfseries Viables & \bfseries PPO & \bfseries Sin corr. & \bfseries PPO & \bfseries Sin corr. & \bfseries Caídas \\
+\midrule
+Gateo & v27 (7013) & 100~\% & 0,99 & 1,03 & 0,03 & 0,14 & 0 \\
+Paso & v24 (4109) & 100~\% & 1,16 & 1,10 & 0,07 & 0,22 & 0 \\
+Trote\textsuperscript{a} & v32 (9209) & 60~\% & 1,26 & 1,17 & 0,30 & 0,75 & 0 \\
+Carrera\textsuperscript{a} & v32 (9301) & 95~\% & 1,18 & 0,06 & 0,30 & 0,10 & 0 \\
+Galope\textsuperscript{a} & v32 (9407) & 60~\% & 0,30 & $-0{,}05$ & 0,39 & 0,05 & 0 \\
+Pace\textsuperscript{a} & v34 (9517) & 100~\% & 3,75 & 3,27 & 0,22 & 0,58 & 0 \\
+\bottomrule
+\rowcolor{white}\multicolumn{8}{p{0.92\textwidth}}{\footnotesize \textsuperscript{a} Modelo de servos ajustado por marcha; la carrera sin PPO cayó en 19 de 20 episodios.}
+\end{tabular}
+\end{table}
+
+\subsection{Parecido entre el robot y la simulación}
+\label{sec:parecido-sim-real}
+
+Cada caminata grabada se repite en MuJoCo con el robot colgado. Para cada articulación con
+sensor, $r_j$ es la correlación entre el ciclo medio del robot y el de la simulación, y $A_j$ la
+razón entre sus recorridos:
+\begin{equation}
+    \text{parecido}_j = 100\,\max(0;\,r_j)\,\min\!\left(A_j,\frac{1}{A_j}\right),
+    \label{eq:parecido}
+\end{equation}
+La Tabla~\ref{tab:parecido} muestra una toma de 60~s por política PPO v32, con la semilla
+indicada en la leyenda; los registros de órdenes, sensores y cámaras permiten repetir el análisis.
+El índice compara la forma y la amplitud del movimiento articular. La tibia trasera izquierda se
+muestra, pero se excluye de la media; la tibia trasera derecha no se incluye porque carecía de
+una lectura válida. El pace v34 se registró en video, pero no se calculó su parecido con la
+simulación.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Similitud del movimiento real y simulado.]{Similitud por articulación (\%; 100 indica coincidencia) en una toma de 60~s por marcha: v32, semillas 9009, 9109, 9209, 9301 y 9407. La tibia trasera izquierda se excluye de la media. Fuente: \texttt{comparacion\_sim\_real.json} y \texttt{caminata.config.json} de cada sesión del 5 de noviembre.}
+\label{tab:parecido}
+\begin{tabular}{lrrrrr}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Articulación & \bfseries Gateo & \bfseries Paso & \bfseries Trote & \bfseries Carrera & \bfseries Galope \\
+\midrule
+Fémur delantero derecho & 100 & 81 & 95 & 97 & 83 \\
+Fémur delantero izquierdo & 79 & 95 & 77 & 77 & 67 \\
+Fémur trasero derecho & 98 & 81 & 66 & 98 & 88 \\
+Fémur trasero izquierdo & 46 & 52 & 66 & 51 & 64 \\
+Tibia delantera izquierda & 96 & 94 & 95 & 92 & 79 \\
+\textit{Tibia trasera izquierda} & \textit{11} & \textit{10} & \textit{8} & \textit{9} & \textit{44} \\
+\midrule
+\textbf{Media de la marcha} & \textbf{83,7} & \textbf{80,6} & \textbf{79,6} & \textbf{83,0} & \textbf{75,9} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ejecución de las políticas PPO en el robot}
+\label{sec:robot-noviembre}
+
+Las configuraciones de ejecución confirman pruebas suspendidas de las cinco políticas v32 el 5
+de noviembre y del pace v34 el 11 de noviembre. La Tabla~\ref{tab:ejecuciones-ppo-robot}
+identifica una sesión por marcha. Se comprobó que el controlador y el robot ejecutaban las
+políticas y se registraron las articulaciones, como parte de la evaluación física definida.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Sesiones físicas de políticas PPO recientes.]{Una sesión registrada por marcha, con el robot suspendido. Fuente: \texttt{caminata.config.json} y \texttt{caminata.csv} de cada carpeta en \texttt{Experimentos/camaras/grabaciones/}.}
+\label{tab:ejecuciones-ppo-robot}
+\begin{tabular}{lll>{\raggedright\arraybackslash}p{0.31\textwidth}}
+\toprule
+\rowcolor{cabeceratabla} \bfseries Marcha & \bfseries Política (semilla) & \bfseries Duración & \bfseries Registro \\
+\midrule
+Gateo & v32 (9009) & 60~s & \path{robot05_gateo_v32_60s_1919} \\
+Paso & v32 (9109) & 60~s & \path{robot05_paso_v32_60s_1922} \\
+Trote & v32 (9209) & 60~s & \path{robot05_trote_v32_60s_1925} \\
+Carrera & v32 (9301) & 60~s & \path{robot05_carrera_v32_60s_1927} \\
+Galope & v32 (9407) & 60~s & \path{robot05_galope_v32_60s_1930} \\
+Pace & v34 (9517) & 20~s & \path{pace_v34_9517_20261111_121726} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ensayos descartados e inventario}
+
+Los ensayos que no superaron la comprobación de salud se conservan con su causa. Las tres causas
+encontradas fueron: un bucle de control retrasado por la carga del PC (dos trotes con 448 y 714
+pasos tardíos, que no se repitió tras reservar núcleos para el control), un reinicio de la
+interfaz de E/S durante un trote, y el desgaste tras unas doce horas de ensayos. En total se
+hicieron \InvTotal{} entrenamientos PPO (\InvSimulacion{} en la etapa de simulación y \InvReal{}
+con el modelo del robot real) y se grabaron \InvGrabaciones{} sesiones en el robot, de las cuales
+\InvCaminatasValidas{} son caminatas de comparación válidas y \InvCaminatasFallo{} se
+descartaron por la comprobación de salud; las demás incluyen ensayos de marcha, calibración e
+identificación, revisión de sensores y registros del sistema de cámaras. Para evaluar la
+vigilancia de movimiento se seleccionaron 193 caminatas con datos aptos, excluyendo las sesiones
+de calibración, identificación y revisión de sensores
+(sección~\ref{sec:control-realimentacion}). Por eso 236 cuenta todas las sesiones registradas,
+mientras que 193 cuenta solo las caminatas incluidas en ese análisis. El detalle está en el
+inventario generado por \path{Documento_TESIS/generar_inventario_resultados.py}.
+
+
+\subsection{Fabricación de piezas para la plataforma}
+\label{sec:resultado-impresion}
+
+La Figura~\ref{fig:impresion-piezas} documenta el laminado y la impresión de dos piezas
+estructurales del cuadrúpedo. Según la identificación usada durante las pruebas, la pieza
+amarilla se imprimió con filamento de 1,75~mm y la negra con filamento de 2,5~mm. En el montaje y
+el contacto de la pata con el suelo se observó cualitativamente mayor flexibilidad en la pieza
+negra, lo que aportó una respuesta elástica ante el impacto. Esta observación no proviene de un
+ensayo mecánico instrumentado.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.32\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{Resultados/modelo_laminador_pieza.png}\\[-1mm]
+\small Modelo en el laminador
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{Resultados/impresion_pieza_amarilla.jpg}\\[-1mm]
+\small Impresión amarilla
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{Resultados/impresion_pieza_negra.png}\\[-1mm]
+\small Impresión negra
+\end{minipage}
+\caption[Modelo e impresión de las piezas.]{Modelo e impresión de las piezas. Fuente: elaboración propia, laminador y fotografías del laboratorio.}
+\label{fig:impresion-piezas}
+\end{figure}
+
+Las fotografías de la Figura~\ref{fig:pieza-impresa-montada} muestran la pieza amarilla ya
+impresa y su integración en una pata del robot.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[c]{0.47\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=5.4cm,keepaspectratio]{Resultados/pieza_impresa_amarilla.jpg}\\[-1mm]
+\small Pieza impresa
+\end{minipage}\hfill
+\begin{minipage}[c]{0.47\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=5.4cm,keepaspectratio]{Resultados/pieza_montada_pata.jpg}\\[-1mm]
+\small Pieza integrada en la pata
+\end{minipage}
+\caption[Pieza impresa y montaje en la pata.]{Pieza impresa y montaje en la pata. Fuente: fotografías del laboratorio.}
+\label{fig:pieza-impresa-montada}
+\end{figure}
+
+\subsection{Mejores políticas por marcha y alcance}
+
+Según la Tabla~\ref{tab:seguimiento-robot}, la mejor política en el robot fue la v14 (semilla 43)
+en el gateo, que mejoró en dos de tres vueltas; la v15 (semilla 307) en el trote; la v16
+(semilla 563) en el paso, con la postura del 27 de octubre, y la v20 (semilla 811) en el galope,
+que mejoró las patas pero no las coxas.
+
+
+Estos resultados comprueban en el robot la ejecución cinemática del sistema: las articulaciones
+siguieron las trayectorias de cada marcha, con y sin la corrección aprendida. El avance, el
+desvío, la inclinación del cuerpo y los contactos se evaluaron en simulación; las pruebas físicas
+se enfocaron en seguimiento articular, repetibilidad y ejecución con el robot suspendido. En
+conjunto, estas pruebas cubren los criterios de evaluación establecidos para el proyecto. El
+número de repeticiones por condición fue de una a tres.

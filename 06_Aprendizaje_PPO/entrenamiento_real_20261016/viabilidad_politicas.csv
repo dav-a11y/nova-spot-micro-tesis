@@ -1,0 +1,2 @@
+copia,marcha,viabilidad,episodios,avance_m,avance_nominal_m,deriva_m,deriva_nominal_m,caidas,caidas_nominal,inclinacion_max_deg
+ppo_v10_robot/ppo_v34_pace_semilla_9517_1600k/policy.zip,pace,100.0,4,3.738,3.499,0.284,0.609,0,0,7.52

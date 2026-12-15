@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "panel",
+      "runtimeExecutable": "/home/pavilion/Documentos/Cuadrupedo/.venv-mujoco/bin/python",
+      "runtimeArgs": ["/home/pavilion/Documentos/Cuadrupedo/.worktrees/panel/Panel/servidor_panel.py", "--puerto", "8080",
+                      "--vivo", "/home/pavilion/Documentos/Cuadrupedo/Experimentos/camaras/vivo"],
+      "port": 8080
+    }
+  ]
+}

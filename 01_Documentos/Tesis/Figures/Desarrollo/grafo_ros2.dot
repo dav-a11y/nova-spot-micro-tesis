@@ -1,0 +1,59 @@
+digraph G {
+rankdir=LR; splines=true; nodesep=0.18; ranksep=0.55; newrank=true; compound=true;
+node [fontname="TeX Gyre Pagella", fontsize=15];
+edge [arrowsize=0.7, penwidth=1.0, color="#444444"];
+graph [fontname="TeX Gyre Pagella", fontsize=16];
+subgraph cluster_0 { label="Simulación (Gazebo)"; style="rounded,filled"; fillcolor="#e8f1e4"; color="#999999";
+"/ros_gz_bridge" [shape=ellipse, style=filled, fillcolor=white];
+"/joint_state_broadcaster" [shape=ellipse, style=filled, fillcolor=white];
+}
+subgraph cluster_1 { label="Control de la marcha"; style="rounded,filled"; fillcolor="#e3ecf7"; color="#999999";
+"/gait_controller" [shape=ellipse, style=filled, fillcolor=white];
+"/ppo_residual_node" [shape=ellipse, style=filled, fillcolor=white];
+"/joint_trajectory_controller" [shape=ellipse, style=filled, fillcolor=white];
+}
+subgraph cluster_2 { label="Monitoreo y seguridad"; style="rounded,filled"; fillcolor="#fbeee2"; color="#999999";
+"/nova_stability_monitor" [shape=ellipse, style=filled, fillcolor=white];
+"/nova_contact_comparator" [shape=ellipse, style=filled, fillcolor=white];
+"/nova_metrics" [shape=ellipse, style=filled, fillcolor=white];
+"/nova_safety_supervisor" [shape=ellipse, style=filled, fillcolor=white];
+"/robot_state_publisher" [shape=ellipse, style=filled, fillcolor=white];
+}
+"t/joint_states" [label="/joint_states", shape=box, fontsize=13, style=filled, fillcolor="#f4f4f4"];
+"/joint_state_broadcaster" -> "t/joint_states";
+"t/joint_states" -> "/nova_metrics";
+"t/joint_states" -> "/nova_stability_monitor";
+"t/joint_states" -> "/ppo_residual_node";
+"t/joint_states" -> "/robot_state_publisher";
+"t/joint_trajectory_controller/joint_trajectory" [label="/joint_trajectory_controller/\njoint_trajectory", shape=box, fontsize=13, style=filled, fillcolor="#f4f4f4"];
+"/ppo_residual_node" -> "t/joint_trajectory_controller/joint_trajectory";
+"t/joint_trajectory_controller/joint_trajectory" -> "/joint_trajectory_controller";
+"t/joint_trajectory_controller/joint_trajectory" -> "/nova_safety_supervisor";
+"t/nova/contact_diagnostics" [label="/nova/contact_diagnostics", shape=box, fontsize=13, style=filled, fillcolor="#f4f4f4"];
+"/nova_contact_comparator" -> "t/nova/contact_diagnostics";
+"t/nova/contact_diagnostics" -> "/nova_safety_supervisor";
+"t/nova/contacts/*" [label="/nova/contacts/*\n(4 patas)", shape=box, fontsize=13, style=filled, fillcolor="#f4f4f4"];
+"/ros_gz_bridge" -> "t/nova/contacts/*";
+"t/nova/contacts/*" -> "/ppo_residual_node";
+"t/nova/gait_command" [label="/nova/gait_command", shape=box, fontsize=13, style=filled, fillcolor="#f4f4f4"];
+"/nova_safety_supervisor" -> "t/nova/gait_command";
+"t/nova/gait_command" -> "/gait_controller";
+"t/nova/gait_phase" [label="/nova/gait_phase", shape=box, fontsize=13, style=filled, fillcolor="#f4f4f4"];
+"/gait_controller" -> "t/nova/gait_phase";
+"t/nova/gait_phase" -> "/nova_contact_comparator";
+"t/nova/imu" [label="/nova/imu", shape=box, fontsize=13, style=filled, fillcolor="#f4f4f4"];
+"/ros_gz_bridge" -> "t/nova/imu";
+"t/nova/imu" -> "/ppo_residual_node";
+"t/nova/nominal_trajectory" [label="/nova/nominal_trajectory", shape=box, fontsize=13, style=filled, fillcolor="#f4f4f4"];
+"/gait_controller" -> "t/nova/nominal_trajectory";
+"t/nova/nominal_trajectory" -> "/ppo_residual_node";
+"t/nova/stability" [label="/nova/stability", shape=box, fontsize=13, style=filled, fillcolor="#f4f4f4"];
+"/nova_stability_monitor" -> "t/nova/stability";
+"t/nova/stability" -> "/nova_safety_supervisor";
+"t/world/empty/dynamic_pose/info" [label="/world/empty/\ndynamic_pose/info", shape=box, fontsize=13, style=filled, fillcolor="#f4f4f4"];
+"/ros_gz_bridge" -> "t/world/empty/dynamic_pose/info";
+"t/world/empty/dynamic_pose/info" -> "/nova_metrics";
+"t/world/empty/dynamic_pose/info" -> "/nova_safety_supervisor";
+"t/world/empty/dynamic_pose/info" -> "/nova_stability_monitor";
+"t/world/empty/dynamic_pose/info" -> "/ppo_residual_node";
+}
