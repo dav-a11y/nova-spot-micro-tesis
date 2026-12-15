@@ -1,0 +1,50 @@
+{
+  "modo": "levantarse",
+  "pasos": 3000000,
+  "entornos": 5,
+  "semilla": 1,
+  "control_dt": 0.02,
+  "t_movimiento_s": 2.5,
+  "t_quieto_s": 1.5,
+  "de_pie": [
+    0.42,
+    -0.84
+  ],
+  "acostado": [
+    1.6,
+    -2.7
+  ],
+  "escala_residual": [
+    0.1,
+    0.3,
+    0.3,
+    0.1,
+    0.3,
+    0.3,
+    0.1,
+    0.3,
+    0.3,
+    0.1,
+    0.3,
+    0.3
+  ],
+  "cambio_max": 0.05,
+  "modelo": "nova_sm3_postura.xml",
+  "torque_Nm": [
+    0.9,
+    1.2
+  ],
+  "terminos": [
+    "altura",
+    "meta",
+    "actitud",
+    "deslizamiento",
+    "golpe",
+    "esfuerzo",
+    "correccion",
+    "suavidad",
+    "caida"
+  ],
+  "nota": "Tibia 1 entrenada como las demás; en el robot físico repetirá el movimiento de la tibia 2.",
+  "fecha": "2026-12-02"
+}
