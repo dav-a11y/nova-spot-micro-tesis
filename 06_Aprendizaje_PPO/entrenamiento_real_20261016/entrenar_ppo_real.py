@@ -576,6 +576,8 @@ def main():
     p.add_argument("--target-kl", type=float, help="límite de cambio de la política por actualización")
     p.add_argument("--n-steps", type=int, default=1024)
     p.add_argument("--continuar", type=Path, help="policy.zip desde la que seguir entrenando")
+    p.add_argument("--arquitectura", choices=("base", "a1", "a3", "a4", "a5"),
+                   help="16-dic: red de la ablación (arquitecturas.py); sin la opción, la MlpPolicy por defecto (64-64 tanh)")
     p.add_argument("--guardar-cada", type=int, default=100_000, help="pasos entre copias intermedias")
     p.add_argument("--registrar-perdidas", action="store_true",
                    help="29-oct: guarda en perdidas.csv las pérdidas de PPO de cada actualización")
@@ -617,8 +619,14 @@ def main():
         model.seed = a.seed
     else:
         # Red MLP por defecto de Stable-Baselines3 (actor y crítico de 2 capas de 64); 1024 pasos por actualización.
-        model = PPO("MlpPolicy", env, seed=a.seed, verbose=0, n_steps=a.n_steps, batch_size=256,
-                    learning_rate=a.lr, target_kl=a.target_kl)
+        politica, kw = "MlpPolicy", {}
+        if a.arquitectura:
+            # 16-dic: ablación de arquitecturas; actor y crítico con las capas y activaciones de arquitecturas.py.
+            sys.path.insert(0, str(HERE))  # con python -I la carpeta del script no está en sys.path
+            from arquitecturas import PoliticaArquitectura
+            politica, kw = PoliticaArquitectura, dict(policy_kwargs=dict(arquitectura=a.arquitectura))
+        model = PPO(politica, env, seed=a.seed, verbose=0, n_steps=a.n_steps, batch_size=256,
+                    learning_rate=a.lr, target_kl=a.target_kl, **kw)
     if a.registrar_perdidas:
         # 29-oct: pérdida total, de la política, del crítico, entropía, KL y varianza explicada por actualización.
         from stable_baselines3.common.logger import configure
@@ -639,6 +647,7 @@ def main():
     (out / "metadata.json").write_text(json.dumps(dict(
         seed=a.seed, timesteps=int(model.num_timesteps),
         continuado_desde=str(a.continuar) if a.continuar else None, ciclos_episodio=a.ciclos_episodio,
+        arquitectura=a.arquitectura,
         ppo=dict(lr=a.lr, target_kl=a.target_kl, n_steps=a.n_steps), eval_seeds=a.eval_seeds, control_dt=a.dt,
         marcha=dict(tipo=a.marcha, femur_deg=a.femur, tibia_deg=a.tibia, fase_s=a.fase,
                     ciclo_paso_s=a.ciclo_paso, ciclo_trote_s=a.ciclo_trote, apertura_deg=a.apertura, coxa_deg=a.coxa), pesos=NovaRealEnv.pesos,
