@@ -35,6 +35,7 @@ from stable_baselines3 import PPO
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "06_Aprendizaje_PPO"))
+sys.path.insert(0, str(HERE))  # 17-dic: arquitecturas.py, también al continuar una política con python -I
 from entrenar_ppo_mujoco import (  # noqa: E402
     JOINTS, STAND, MetricsCallback, NovaMujocoResidualEnv, _quat_roll_pitch,
 )
@@ -576,6 +577,8 @@ def main():
     p.add_argument("--target-kl", type=float, help="límite de cambio de la política por actualización")
     p.add_argument("--n-steps", type=int, default=1024)
     p.add_argument("--continuar", type=Path, help="policy.zip desde la que seguir entrenando")
+    p.add_argument("--normalizar-recompensa", action="store_true",
+                   help="17-dic: escala la recompensa con VecNormalize (solo para aprender; monitor.csv guarda la cruda)")
     p.add_argument("--arquitectura", choices=("base", "a1", "a3", "a4", "a5"),
                    help="16-dic: red de la ablación (arquitecturas.py); sin la opción, la MlpPolicy por defecto (64-64 tanh)")
     p.add_argument("--guardar-cada", type=int, default=100_000, help="pasos entre copias intermedias")
@@ -609,6 +612,12 @@ def main():
         # 29-oct: monitor.csv con la recompensa cruda de cada episodio (para graficar ruido y convergencia).
         from stable_baselines3.common.monitor import Monitor
         env = Monitor(env, filename=str(out / "monitor"))
+    if a.normalizar_recompensa:
+        # 17-dic: las recompensas llegan a −20 000 por episodio; el error del crítico (millones) se lleva casi todo
+        # el recorte del gradiente (max_grad_norm) y el actor deja de aprender. VecNormalize divide la recompensa
+        # por la desviación de su retorno descontado; las observaciones no se tocan, así que la política se usa igual.
+        from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
+        env = VecNormalize(DummyVecEnv([lambda e=env: e]), norm_obs=False, norm_reward=True)
     if a.continuar:
         model = PPO.load(a.continuar, env=env, device="cpu",
                          custom_objects=dict(learning_rate=a.lr, target_kl=a.target_kl))
@@ -622,7 +631,6 @@ def main():
         politica, kw = "MlpPolicy", {}
         if a.arquitectura:
             # 16-dic: ablación de arquitecturas; actor y crítico con las capas y activaciones de arquitecturas.py.
-            sys.path.insert(0, str(HERE))  # con python -I la carpeta del script no está en sys.path
             from arquitecturas import PoliticaArquitectura
             politica, kw = PoliticaArquitectura, dict(policy_kwargs=dict(arquitectura=a.arquitectura))
         model = PPO(politica, env, seed=a.seed, verbose=0, n_steps=a.n_steps, batch_size=256,
@@ -647,7 +655,7 @@ def main():
     (out / "metadata.json").write_text(json.dumps(dict(
         seed=a.seed, timesteps=int(model.num_timesteps),
         continuado_desde=str(a.continuar) if a.continuar else None, ciclos_episodio=a.ciclos_episodio,
-        arquitectura=a.arquitectura,
+        arquitectura=a.arquitectura, normalizar_recompensa=a.normalizar_recompensa,
         ppo=dict(lr=a.lr, target_kl=a.target_kl, n_steps=a.n_steps), eval_seeds=a.eval_seeds, control_dt=a.dt,
         marcha=dict(tipo=a.marcha, femur_deg=a.femur, tibia_deg=a.tibia, fase_s=a.fase,
                     ciclo_paso_s=a.ciclo_paso, ciclo_trote_s=a.ciclo_trote, apertura_deg=a.apertura, coxa_deg=a.coxa), pesos=NovaRealEnv.pesos,

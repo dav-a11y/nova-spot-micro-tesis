@@ -1,0 +1,11 @@
+  5.0 % viable | ablacion_arquitecturas_20261217/carrera_base/semilla_9902/intermedias/policy_3050320_steps.zip | avance 1.07 (nominal 0.06) m, deriva 0.79 (nominal 0.10) m, caídas 0/20 (nominal 19), incl.máx 10.12°
+  5.0 % viable | ablacion_arquitecturas_20261217/carrera_base/semilla_9902/intermedias/policy_3100320_steps.zip | avance 1.03 (nominal 0.06) m, deriva 0.82 (nominal 0.10) m, caídas 0/20 (nominal 19), incl.máx 10.37°
+  0.0 % viable | ablacion_arquitecturas_20261217/carrera_base/semilla_9902/intermedias/policy_3150320_steps.zip | avance 1.15 (nominal 0.06) m, deriva 0.78 (nominal 0.10) m, caídas 0/20 (nominal 19), incl.máx 10.5°
+  5.0 % viable | ablacion_arquitecturas_20261217/carrera_base/semilla_9902/intermedias/policy_3200320_steps.zip | avance 1.09 (nominal 0.06) m, deriva 0.79 (nominal 0.10) m, caídas 0/20 (nominal 19), incl.máx 10.0°
+  5.0 % viable | ablacion_arquitecturas_20261217/carrera_base/semilla_9902/intermedias/policy_3250320_steps.zip | avance 1.11 (nominal 0.06) m, deriva 0.79 (nominal 0.10) m, caídas 0/20 (nominal 19), incl.máx 9.98°
+  5.0 % viable | ablacion_arquitecturas_20261217/carrera_base/semilla_9902/intermedias/policy_3300320_steps.zip | avance 1.07 (nominal 0.06) m, deriva 0.79 (nominal 0.10) m, caídas 0/20 (nominal 19), incl.máx 10.1°
+  5.0 % viable | ablacion_arquitecturas_20261217/carrera_base/semilla_9902/intermedias/policy_3350320_steps.zip | avance 1.18 (nominal 0.06) m, deriva 0.75 (nominal 0.10) m, caídas 0/20 (nominal 19), incl.máx 10.04°
+ 25.0 % viable | ablacion_arquitecturas_20261217/carrera_base/semilla_9902/intermedias/policy_3400320_steps.zip | avance 1.27 (nominal 0.06) m, deriva 0.60 (nominal 0.10) m, caídas 0/20 (nominal 19), incl.máx 9.96°
+ 35.0 % viable | ablacion_arquitecturas_20261217/carrera_base/semilla_9902/intermedias/policy_3450320_steps.zip | avance 1.32 (nominal 0.06) m, deriva 0.56 (nominal 0.10) m, caídas 0/20 (nominal 19), incl.máx 9.94°
+ 40.0 % viable | ablacion_arquitecturas_20261217/carrera_base/semilla_9902/intermedias/policy_3500320_steps.zip | avance 1.34 (nominal 0.06) m, deriva 0.54 (nominal 0.10) m, caídas 0/20 (nominal 19), incl.máx 9.92°
+ 35.0 % viable | ablacion_arquitecturas_20261217/carrera_base/semilla_9902/policy.zip | avance 1.33 (nominal 0.06) m, deriva 0.56 (nominal 0.10) m, caídas 0/20 (nominal 19), incl.máx 9.89°

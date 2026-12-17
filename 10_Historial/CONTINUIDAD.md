@@ -3102,3 +3102,25 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
 - Confirmado con 60 episodios nuevos: a4 da 100 % en trote y 85 % en galope (las de la tesis, 51,7 % y 33,3 %). La
   carrera desde cero cae con todas las redes (problema de la recompensa), así que sigue valiendo la de la tesis (95 %).
 - Pendiente: repetir base/a4/a5 en galope con más semillas; castigar la caída en la carrera.
+
+## 17-dic-2026 (tarde): ablación de arquitecturas, versión final (reemplaza la de la mañana)
+
+- Se borró la ablación del 16-dic (una semilla; la carrera se entrenaba en una sola etapa con el actuador ajustado,
+  donde la nominal se cae, y por eso daba 0 % con todas las redes). Se repitió desde cero:
+  `06_Aprendizaje_PPO/entrenamiento_real_20261016/ablacion_arquitecturas_20261217/`.
+  - 45 entrenamientos: 5 redes × 3 marchas × 3 semillas.
+  - La carrera se entrenó en dos etapas, como la de la tesis.
+  - Cada mejor copia se confirmó con 60 episodios nuevos.
+- Viabilidad media (tesis → mejor red):
+  - trote: 51,7 → ~85 % (base, a4 y a5 empatadas);
+  - galope: 33,3 → 80 % (a5);
+  - carrera: 95 → 97,8 % (a1).
+- La más robusta en conjunto es a4 (128 ReLU → 64 tanh): 81,8 % de media y ninguna semilla por debajo del 51,7 %.
+- Por qué a3 (64-64 ReLU) falla (`diagnostico_porque.py`):
+  - Con recompensas de miles, su crítico ReLU genera gradientes de ~10⁶.
+  - El recorte global (max_grad_norm 0,5) deja al actor con un 0,2 % de su paso: su exploración no se mueve de
+    1,000 en 5 M de pasos.
+  - Con recompensas pequeñas (carrera, etapa 1) sí aprende.
+  - El cierre tanh acota el crítico (sus neuronas quedan saturadas al 80–100 %).
+- Regla para el proyecto multiagente: capas de entrada anchas con ReLU, última capa oculta tanh y al menos 3
+  semillas.

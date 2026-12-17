@@ -1,0 +1,11 @@
+condicion,semilla_eval,retorno,avance_m,deriva_lateral_m,inclinacion_max_rad,caida
+nominal,801,-100.46,0.2744,0.0029,0.1027,False
+nominal,802,-88.98,0.2631,0.0264,0.098,False
+nominal,803,-91.53,0.2717,0.0059,0.1145,False
+nominal,804,-88.74,0.2451,0.0234,0.1051,False
+nominal,805,-100.86,0.2713,0.0077,0.1152,False
+ppo,801,-293.85,0.4687,0.1015,0.1227,False
+ppo,802,-208.7,0.4445,0.0464,0.1188,False
+ppo,803,-206.2,0.4909,0.0831,0.1312,False
+ppo,804,-203.9,0.4356,0.0182,0.123,False
+ppo,805,-255.03,0.5059,0.1134,0.1302,False

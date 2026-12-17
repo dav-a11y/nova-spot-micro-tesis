@@ -1,0 +1,2 @@
+nominal {'retorno': -94.114, 'avance_m': 0.2651, 'deriva_lateral_m': 0.0133, 'inclinacion_max_rad': 0.1071} caidas 0
+ppo {'retorno': -233.536, 'avance_m': 0.4691, 'deriva_lateral_m': 0.0725, 'inclinacion_max_rad': 0.1252} caidas 0

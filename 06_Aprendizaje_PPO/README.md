@@ -24,7 +24,7 @@ La red no controla todo el robot: **corrige** una marcha base. En cada paso de c
 | [`politicas_elegidas_20261105/`](entrenamiento_real_20261016/politicas_elegidas_20261105/README.md), [`politica_pace_20261106/`](entrenamiento_real_20261016/politica_pace_20261106/README.md) | Elección, sumas SHA-256, `verificar.sh` y entorno exacto (`requirements.txt`). |
 | `ppo_v2` … `ppo_v34_*` | Cada campaña: configuración, registros y política final de cada semilla. |
 | `graficas/` | Convergencia, recompensa y pérdidas. |
-| [`ablacion_arquitecturas_20261216/`](entrenamiento_real_20261016/ablacion_arquitecturas_20261216/README.md) | **Ablación de arquitecturas** (17-dic): 5 redes en trote, galope y carrera. La mejor, 128 ReLU → 64 tanh (`arquitecturas.py`, `--arquitectura a4`): 100 % en trote y 85 % en galope. |
+| [`ablacion_arquitecturas_20261217/`](entrenamiento_real_20261016/ablacion_arquitecturas_20261217/README.md) | **Ablación de arquitecturas** (17-dic): 5 redes × 3 marchas × 3 semillas (45 entrenamientos), con el porqué medido dentro de las redes. La más robusta, 128 ReLU → 64 tanh (`--arquitectura a4`): 81,8 % de media. Las mejores por marcha: trote, base/a4/a5 (~85 %); galope, a5 (80 %); carrera, a1 (97,8 %). Un crítico todo ReLU (a3) no aprende con recompensas grandes. |
 | `actuadores_*.json`, `identificacion_*`, `sensores_robot.json` | Modelo del servo y calibración de sensores medidos en el robot. |
 | `log_*.txt`, `seleccion_*`, `viabilidad_*` | Registros de entrenamiento, selección de copias y viabilidad. |
 
