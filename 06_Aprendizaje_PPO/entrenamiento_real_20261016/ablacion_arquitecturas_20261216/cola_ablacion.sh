@@ -41,6 +41,7 @@ echo "$(date '+%F %T') ENTRENADO" >> $D/cola.log
 
 for m in galope trote carrera; do
   for q in base a1 a3 a4 a5; do
+    [ -f $D/viabilidad_${m}_$q.csv ] && continue   # ya evaluada (para poder relanzar la cola)
     P=""; for f in $D/${m}_$q/semilla_$SEMILLA/intermedias/policy_*_steps.zip $D/${m}_$q/semilla_$SEMILLA/policy.zip; do
       [ -f "$f" ] && P="$P --politica $f"; done
     OMP_NUM_THREADS=1 $PY -I evaluar_viabilidad.py $P --actuador actuadores_${m}_articulacion.json --procesos $PARALELO \
@@ -52,6 +53,7 @@ echo "$(date '+%F %T') VIABILIDAD" >> $D/cola.log
 # Confirmación: la mejor copia de cada red (más viable; a igualdad, la más avanzada) con 60 episodios nuevos.
 for m in galope trote carrera; do
   for q in base a1 a3 a4 a5; do
+    [ -f $D/confirmacion_${m}_$q.csv ] && continue
     mejor=$($PY -c "
 import csv,re
 f=list(csv.DictReader(open('$D/viabilidad_${m}_$q.csv')))
@@ -64,6 +66,7 @@ done
 # Las políticas de la tesis, con los mismos 60 episodios nuevos, como referencia.
 for p in galope_semilla_9407_475k trote_semilla_9209_650k carrera_semilla_9301_500k; do
   m=${p%%_*}
+  [ -f $D/confirmacion_${m}_tesis.csv ] && continue
   OMP_NUM_THREADS=1 $PY -I evaluar_viabilidad.py --politica ppo_v10_robot/ppo_v32_$p/policy.zip --actuador actuadores_${m}_articulacion.json \
     --episodios 60 --semilla-inicial 1021 --procesos $PARALELO --salida $D/confirmacion_${m}_tesis.csv > $D/confirmacion_${m}_tesis.txt 2>&1
 done

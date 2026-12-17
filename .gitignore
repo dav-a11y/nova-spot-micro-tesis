@@ -83,3 +83,7 @@ Caminata final/
 07_Robot_real/camaras/grabaciones/*/extra_*/caminata.config.json
 07_Robot_real/camaras/grabaciones/*/extra_*/caminata.inicio.txt
 Documentacion/graficas_convergencia_20261105/
+
+# Ablación de arquitecturas (16-dic): sin las copias intermedias ni el registro por término (58 MB); la mejor copia está en mejor/
+06_Aprendizaje_PPO/entrenamiento_real_20261016/ablacion_arquitecturas_*/*/semilla_*/intermedias/
+06_Aprendizaje_PPO/entrenamiento_real_20261016/ablacion_arquitecturas_*/*/semilla_*/terminos.csv

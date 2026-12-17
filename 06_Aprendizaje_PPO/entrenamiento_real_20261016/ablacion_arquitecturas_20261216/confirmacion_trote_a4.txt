@@ -1,0 +1,1 @@
+100.0 % viable | ablacion_arquitecturas_20261216/trote_a4/semilla_9900/policy.zip | avance 1.76 (nominal 1.35) m, deriva 0.11 (nominal 0.74) m, caídas 0/60 (nominal 0), incl.máx 10.65°
