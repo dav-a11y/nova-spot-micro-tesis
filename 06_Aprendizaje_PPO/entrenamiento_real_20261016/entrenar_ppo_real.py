@@ -35,6 +35,7 @@ from stable_baselines3 import PPO
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "06_Aprendizaje_PPO"))
+sys.path.insert(0, str(HERE))  # 17-dic: arquitecturas.py, también al continuar una política con python -I
 from entrenar_ppo_mujoco import (  # noqa: E402
     JOINTS, STAND, MetricsCallback, NovaMujocoResidualEnv, _quat_roll_pitch,
 )
@@ -622,7 +623,6 @@ def main():
         politica, kw = "MlpPolicy", {}
         if a.arquitectura:
             # 16-dic: ablación de arquitecturas; actor y crítico con las capas y activaciones de arquitecturas.py.
-            sys.path.insert(0, str(HERE))  # con python -I la carpeta del script no está en sys.path
             from arquitecturas import PoliticaArquitectura
             politica, kw = PoliticaArquitectura, dict(policy_kwargs=dict(arquitectura=a.arquitectura))
         model = PPO(politica, env, seed=a.seed, verbose=0, n_steps=a.n_steps, batch_size=256,
