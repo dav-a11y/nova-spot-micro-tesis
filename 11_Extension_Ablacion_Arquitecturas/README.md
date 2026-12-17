@@ -283,6 +283,7 @@ antes**: episodios de ~66 pasos frente a ~340. Al escalar, caerse dejaba de ser 
 | **Presentación corta** | [`presentacion/Ablacion_arquitecturas.pptx`](presentacion/Ablacion_arquitecturas.pptx) y [`.pdf`](presentacion/Ablacion_arquitecturas.pdf) |
 | Datos, políticas entrenadas y scripts del experimento | [`06_Aprendizaje_PPO/entrenamiento_real_20261016/ablacion_arquitecturas_20261217/`](../06_Aprendizaje_PPO/entrenamiento_real_20261016/ablacion_arquitecturas_20261217/README.md) |
 | Definición de las redes | [`06_Aprendizaje_PPO/entrenamiento_real_20261016/arquitecturas.py`](../06_Aprendizaje_PPO/entrenamiento_real_20261016/arquitecturas.py) |
+| **Ver las 5 redes caminando en MuJoCo** (1 min cada una, con rótulo) | `.venv-mujoco/bin/python 11_Extension_Ablacion_Arquitecturas/ver_arquitecturas_mujoco.py` |
 | Mejor política de cada red y semilla | `…/ablacion_arquitecturas_20261217/<marcha>_<red>/semilla_<s>/mejor/policy.zip` |
 
 ```bash
