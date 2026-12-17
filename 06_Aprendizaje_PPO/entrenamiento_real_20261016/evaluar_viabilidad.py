@@ -78,6 +78,9 @@ def main():
     ap.add_argument("--procesos", type=int, default=10)
     # 5-nov: modelo del actuador de la evaluación (v32: ganancia ajustada por marcha); nominal y copias con el mismo.
     ap.add_argument("--actuador", type=Path, default=HERE / "actuadores_ciclo2.json")
+    # 16-dic: semillas nuevas para confirmar (p. ej. 1021) y archivo de salida propio (ablación de arquitecturas).
+    ap.add_argument("--semilla-inicial", type=int, default=1001)
+    ap.add_argument("--salida", type=Path, help="CSV de salida (por defecto viabilidad_<carpeta>.csv)")
     a = ap.parse_args()
     rutas = [str(p) for p in a.politica]
     if a.carpeta:
@@ -90,7 +93,7 @@ def main():
         sys.exit("Sin políticas: indica --politica o --carpeta con su selección hecha")
     m = marcha_de(rutas[0])
     ciclos = ciclos_para(m)
-    semillas = list(range(1001, 1001 + a.episodios))
+    semillas = list(range(a.semilla_inicial, a.semilla_inicial + a.episodios))
     trabajos = [(r, m, ciclos, s, str(a.actuador)) for r in ["nominal"] + rutas for s in semillas]
     with Pool(a.procesos) as pool:
         res = pool.map(episodio, trabajos)
@@ -120,7 +123,7 @@ def main():
               f"deriva {f['deriva_m']:.2f} (nominal {f['deriva_nominal_m']:.2f}) m, caídas {f['caidas']}/{len(ok)} "
               f"(nominal {f['caidas_nominal']}), incl.máx {f['inclinacion_max_deg']}°", flush=True)
     nombre = a.carpeta.name if a.carpeta else "politicas"
-    with (HERE / f"viabilidad_{nombre}.csv").open("w", newline="") as fh:
+    with (a.salida or HERE / f"viabilidad_{nombre}.csv").open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(salida[0])); w.writeheader(); w.writerows(salida)
 
 

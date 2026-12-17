@@ -3094,3 +3094,11 @@ Cap. 12: mapa de articulaciones (coxa 2 a 42, coxa 3 a 64, tibia 1 en CH12, base
   compilar y cargar (ambas versiones compilan: 86 % y 92 % de flash) y la Raspberry Pi como trabajo futuro.
 - `./abrir_interfaz.sh` arranca el panel web con `.venv-mujoco` y abre el navegador (con `python3` del
   sistema fallaba por falta de `mujoco`).
+
+## 17-dic-2026: ablación de arquitecturas de red (trote, galope y carrera)
+
+- 5 redes (base 64-64 tanh, a1 128-64-32 tanh, a3 64-64 ReLU, a4 128 ReLU-64 tanh, a5 128-64 ReLU-32 tanh), desde
+  cero con la configuración v33. Detalle en `06_Aprendizaje_PPO/entrenamiento_real_20261016/ablacion_arquitecturas_20261216/`.
+- Confirmado con 60 episodios nuevos: a4 da 100 % en trote y 85 % en galope (las de la tesis, 51,7 % y 33,3 %). La
+  carrera desde cero cae con todas las redes (problema de la recompensa), así que sigue valiendo la de la tesis (95 %).
+- Pendiente: repetir base/a4/a5 en galope con más semillas; castigar la caída en la carrera.

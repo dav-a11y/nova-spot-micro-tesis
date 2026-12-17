@@ -1,0 +1,19 @@
+marcha,red,capas,parametros,convergio,convergencia_pasos,convergencia_horas,horas_totales,recompensa_final,mejor_viabilidad_20ep,mejor_copia_pasos,viabilidad_final_20ep,confirmacion_60ep
+trote,base,64 tanh → 64 tanh,12121,sí,1281916,0.67,1.8,-286.2,100.0,3000000,100.0,98.3
+trote,a1,128 tanh → 64 tanh → 32 tanh,27001,sí,2351819,1.51,1.91,-577.5,70.0,600000,25.0,63.3
+trote,a3,64 relu → 64 relu,12121,no,,,1.75,-6856.6,70.0,200000,5.0,70.0
+trote,a4,128 relu → 64 tanh,23257,sí,1471419,0.94,1.94,-282.3,100.0,3000000,100.0,100.0
+trote,a5,128 relu → 64 relu → 32 tanh,27001,sí,1926016,1.28,1.98,-352.9,100.0,3000000,100.0,100.0
+trote,tesis,"64 tanh → 64 tanh (continuada, ppo_v32_trote_semilla_9209_650k (60 %))",,,,,,,,,,51.7
+galope,base,64 tanh → 64 tanh,12121,no,,,2.92,-3188.4,85.0,800000,40.0,66.7
+galope,a1,128 tanh → 64 tanh → 32 tanh,27001,sí,3737517,2.36,3.05,-2178.3,75.0,1500000,0.0,41.7
+galope,a3,64 relu → 64 relu,12121,no,,,2.98,-24869.8,0.0,5000000,0.0,0.0
+galope,a4,128 relu → 64 tanh,23257,no,,,2.94,-3212.8,75.0,4200000,5.0,85.0
+galope,a5,128 relu → 64 relu → 32 tanh,27001,no,,,3.07,-1791.0,90.0,4800000,25.0,63.3
+galope,tesis,"64 tanh → 64 tanh (continuada, ppo_v32_galope_semilla_9407_475k (60 %))",,,,,,,,,,33.3
+carrera,base,64 tanh → 64 tanh,12121,sí,354381,0.2,1.79,-55.0,0.0,3000000,0.0,0.0
+carrera,a1,128 tanh → 64 tanh → 32 tanh,27001,sí,531228,0.33,1.53,-55.2,0.0,3000000,0.0,0.0
+carrera,a3,64 relu → 64 relu,12121,sí,594112,0.37,1.5,-62.1,0.0,3000000,0.0,0.0
+carrera,a4,128 relu → 64 tanh,23257,sí,437956,0.27,1.43,-55.1,0.0,3000000,0.0,0.0
+carrera,a5,128 relu → 64 relu → 32 tanh,27001,sí,567156,0.37,1.4,-52.6,0.0,3000000,0.0,0.0
+carrera,tesis,"64 tanh → 64 tanh (continuada, ppo_v32_carrera_semilla_9301_500k (95 %))",,,,,,,,,,95.0

@@ -1,0 +1,1 @@
+ 51.7 % viable | ppo_v10_robot/ppo_v32_trote_semilla_9209_650k/policy.zip | avance 1.29 (nominal 1.35) m, deriva 0.23 (nominal 0.74) m, caídas 0/60 (nominal 0), incl.máx 5.55°

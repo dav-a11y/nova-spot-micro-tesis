@@ -1,0 +1,2 @@
+copia,marcha,viabilidad,episodios,avance_m,avance_nominal_m,deriva_m,deriva_nominal_m,caidas,caidas_nominal,inclinacion_max_deg
+ppo_v10_robot/ppo_v32_galope_semilla_9407_475k/policy.zip,galope,33.3,60,0.255,-0.022,0.475,0.075,0,3,18.85
