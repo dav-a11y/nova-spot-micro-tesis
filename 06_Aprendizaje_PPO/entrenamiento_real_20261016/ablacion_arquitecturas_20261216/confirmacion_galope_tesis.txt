@@ -1,1 +1,0 @@
- 33.3 % viable | ppo_v10_robot/ppo_v32_galope_semilla_9407_475k/policy.zip | avance 0.26 (nominal -0.02) m, deriva 0.47 (nominal 0.07) m, caídas 0/60 (nominal 3), incl.máx 18.85°

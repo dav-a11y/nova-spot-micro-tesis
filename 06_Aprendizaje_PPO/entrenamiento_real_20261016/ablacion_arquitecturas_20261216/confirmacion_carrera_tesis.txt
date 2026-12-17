@@ -1,1 +1,0 @@
- 95.0 % viable | ppo_v10_robot/ppo_v32_carrera_semilla_9301_500k/policy.zip | avance 1.22 (nominal 0.06) m, deriva 0.25 (nominal 0.17) m, caídas 0/60 (nominal 45), incl.máx 7.49°

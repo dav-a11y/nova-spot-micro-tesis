@@ -1,1 +1,0 @@
- 85.0 % viable | ablacion_arquitecturas_20261216/galope_a4/semilla_9900/intermedias/policy_4200000_steps.zip | avance 1.65 (nominal -0.02) m, deriva 0.29 (nominal 0.07) m, caídas 0/60 (nominal 3), incl.máx 12.83°
