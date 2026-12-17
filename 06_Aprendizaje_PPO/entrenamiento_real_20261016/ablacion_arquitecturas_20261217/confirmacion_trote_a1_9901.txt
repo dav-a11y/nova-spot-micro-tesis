@@ -1,0 +1,1 @@
+ 55.0 % viable | ablacion_arquitecturas_20261217/trote_a1/semilla_9901/intermedias/policy_1200000_steps.zip | avance 1.35 (nominal 1.35) m, deriva 0.22 (nominal 0.74) m, caídas 0/60 (nominal 0), incl.máx 5.37°

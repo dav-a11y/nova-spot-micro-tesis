@@ -1,0 +1,16 @@
+copia,marcha,viabilidad,episodios,avance_m,avance_nominal_m,deriva_m,deriva_nominal_m,caidas,caidas_nominal,inclinacion_max_deg
+ablacion_arquitecturas_20261217/carrera_etapa1_a1/semilla_9900/policy.zip,carrera,0.0,20,0.476,1.14,0.175,0.108,0,0,6.03
+ablacion_arquitecturas_20261217/carrera_etapa1_a1/semilla_9901/policy.zip,carrera,0.0,20,0.458,1.14,0.065,0.108,0,0,5.25
+ablacion_arquitecturas_20261217/carrera_etapa1_a1/semilla_9902/policy.zip,carrera,0.0,20,0.724,1.14,0.024,0.108,0,0,5.3
+ablacion_arquitecturas_20261217/carrera_etapa1_a3/semilla_9900/policy.zip,carrera,90.0,20,1.577,1.14,0.195,0.108,0,0,6.2
+ablacion_arquitecturas_20261217/carrera_etapa1_a3/semilla_9901/policy.zip,carrera,40.0,20,2.022,1.14,0.579,0.108,0,0,7.67
+ablacion_arquitecturas_20261217/carrera_etapa1_a3/semilla_9902/policy.zip,carrera,90.0,20,1.495,1.14,0.218,0.108,0,0,5.96
+ablacion_arquitecturas_20261217/carrera_etapa1_a4/semilla_9900/policy.zip,carrera,100.0,20,1.593,1.14,0.071,0.108,0,0,6.8
+ablacion_arquitecturas_20261217/carrera_etapa1_a4/semilla_9901/policy.zip,carrera,90.0,20,1.075,1.14,0.159,0.108,0,0,6.76
+ablacion_arquitecturas_20261217/carrera_etapa1_a4/semilla_9902/policy.zip,carrera,100.0,20,1.593,1.14,0.071,0.108,0,0,6.8
+ablacion_arquitecturas_20261217/carrera_etapa1_a5/semilla_9900/policy.zip,carrera,100.0,20,1.593,1.14,0.071,0.108,0,0,6.8
+ablacion_arquitecturas_20261217/carrera_etapa1_a5/semilla_9901/policy.zip,carrera,45.0,20,1.02,1.14,0.184,0.108,0,0,6.48
+ablacion_arquitecturas_20261217/carrera_etapa1_a5/semilla_9902/policy.zip,carrera,100.0,20,1.62,1.14,0.063,0.108,0,0,5.15
+ablacion_arquitecturas_20261217/carrera_etapa1_base/semilla_9900/policy.zip,carrera,0.0,20,0.659,1.14,0.057,0.108,0,0,5.12
+ablacion_arquitecturas_20261217/carrera_etapa1_base/semilla_9901/policy.zip,carrera,0.0,20,0.589,1.14,0.056,0.108,0,0,4.88
+ablacion_arquitecturas_20261217/carrera_etapa1_base/semilla_9902/policy.zip,carrera,0.0,20,0.847,1.14,0.148,0.108,0,0,4.81

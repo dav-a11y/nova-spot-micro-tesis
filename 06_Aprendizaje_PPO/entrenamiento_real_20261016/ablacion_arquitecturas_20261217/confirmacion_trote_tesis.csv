@@ -1,0 +1,2 @@
+copia,marcha,viabilidad,episodios,avance_m,avance_nominal_m,deriva_m,deriva_nominal_m,caidas,caidas_nominal,inclinacion_max_deg
+ppo_v10_robot/ppo_v32_trote_semilla_9209_650k/policy.zip,trote,51.7,60,1.292,1.351,0.229,0.744,0,0,5.55

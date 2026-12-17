@@ -1,0 +1,1 @@
+100.0 % viable | ablacion_arquitecturas_20261217/carrera_a5/semilla_9902/policy.zip | avance 0.59 (nominal 0.06) m, deriva 0.10 (nominal 0.17) m, caídas 0/60 (nominal 45), incl.máx 14.69°
