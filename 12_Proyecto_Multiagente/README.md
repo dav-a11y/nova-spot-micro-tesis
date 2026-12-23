@@ -95,6 +95,11 @@ Detalle semana a semana, con criterios de "listo" y riesgos:
 
 ---
 
+## Bitácora
+
+Lo hecho, con fecha, y el **siguiente paso exacto** están en [`BITACORA.md`](BITACORA.md). Se actualiza en cada avance,
+para retomar sin perder el hilo.
+
 ## Cómo se desarrolla
 
 Con lo ya instalado (MuJoCo en la CPU, PyTorch y Gymnasium), fase por fase, con el ciclo diseñar → programar → probar →
@@ -125,6 +130,7 @@ python3 -m pytest 12_Proyecto_Multiagente/codigo/pruebas -q
 ```
 12_Proyecto_Multiagente/
 ├── README.md                         este documento
+├── BITACORA.md                       lo hecho con fecha y el siguiente paso
 ├── docs/
 │   ├── 01_investigacion_estado_del_arte.md   28 fuentes, técnica por fase, publicabilidad
 │   ├── 02_arquitectura_y_redes.md            sistemas, sensores, comando, redes y por qué
