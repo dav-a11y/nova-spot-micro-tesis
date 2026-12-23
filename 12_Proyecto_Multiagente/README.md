@@ -114,10 +114,15 @@ entrenar → evaluar → registrar → subir. Detalle en [`docs/04_como_se_desar
 | Teclado → comando (`codigo/comandos/teclado.py`) | ✅ lógica hecha; falta la ventana que lee las teclas (fase 0) |
 | Fase 1: modelo `codigo/robots/nova12.xml` + `nova12.py` (12 articulaciones móviles, impedancia variable, IMU, contacto, 12 rayos, empujones, observación por pata) | ✅ hecho, con 5 pruebas: se sostiene de pie y aguanta empujones |
 | Diseño de la recompensa: premios positivos, pocos castigos, reglas como fin de episodio ([`docs/05_recompensa.md`](docs/05_recompensa.md)) | ✅ hecho |
-| Fase 1: teclado con las marchas nominales (hito H1) | ⏳ siguiente |
+| Fase 1: **teclado + marchas nominales (hito H1)**: `codigo/teclado/simulacion_teclado.py`, `codigo/marchas/marchas_nominales.py` | ✅ hecho: cambia de marcha y de dirección sin reiniciar ni caer ([video](videos/h1_teclado_marchas_nominales.mp4)); 15 pruebas |
+| Fase 1: entorno multiagente con la recompensa | ⏳ siguiente |
 | Fase 0: velocidad de simulación en la CPU (`codigo/fase0/medir_cpu.py`) | ✅ hecha: ~15 700 pasos de control/s con 12 procesos; 30 M de pasos ≈ 1 h de simulación |
 
+![Hito H1: el Nova manejado por teclado con las marchas nominales](videos/h1_vista.gif)
+
 ```bash
+# Manejar el Nova con el teclado (G/T/W marcha, flechas mover, A/Z altura, espacio empujón)
+.venv-mujoco/bin/python 12_Proyecto_Multiagente/codigo/teclado/simulacion_teclado.py
 # Probar la interfaz de comando
 .venv-mujoco/bin/python 12_Proyecto_Multiagente/codigo/comandos/interfaz_comando.py
 python3 -m pytest 12_Proyecto_Multiagente/codigo/pruebas -q
@@ -142,5 +147,7 @@ python3 -m pytest 12_Proyecto_Multiagente/codigo/pruebas -q
     ├── comandos/    interfaz de comando común + teclado
     ├── fase0/       medición de la velocidad de simulación
     ├── robots/      Nova de 12 articulaciones con impedancia y sensores
+    ├── marchas/     marchas nominales (controlador provisional y línea base)
+    ├── teclado/     simulación manejable con el teclado
     └── pruebas/     pruebas automáticas
 ```
