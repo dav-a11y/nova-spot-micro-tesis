@@ -107,6 +107,9 @@ entrenar → evaluar → registrar → subir. Detalle en [`docs/04_como_se_desar
 | Investigación (28 fuentes) y arquitectura | ✅ hecho |
 | Interfaz de comando común (`codigo/comandos/interfaz_comando.py`): rangos por marcha, Froude, suavizado, transición por fases | ✅ hecho, con 6 pruebas |
 | Teclado → comando (`codigo/comandos/teclado.py`) | ✅ lógica hecha; falta la ventana que lee las teclas (fase 0) |
+| Fase 1: modelo `codigo/robots/nova12.xml` + `nova12.py` (12 articulaciones móviles, impedancia variable, IMU, contacto, 12 rayos, empujones, observación por pata) | ✅ hecho, con 5 pruebas: se sostiene de pie y aguanta empujones |
+| Diseño de la recompensa: premios positivos, pocos castigos, reglas como fin de episodio ([`docs/05_recompensa.md`](docs/05_recompensa.md)) | ✅ hecho |
+| Fase 1: teclado con las marchas nominales (hito H1) | ⏳ siguiente |
 | Fase 0: velocidad de simulación en la CPU (`codigo/fase0/medir_cpu.py`) | ✅ hecha: ~15 700 pasos de control/s con 12 procesos; 30 M de pasos ≈ 1 h de simulación |
 
 ```bash
@@ -127,9 +130,11 @@ python3 -m pytest 12_Proyecto_Multiagente/codigo/pruebas -q
 │   ├── 02_arquitectura_y_redes.md            sistemas, sensores, comando, redes y por qué
 │   ├── 03_cronograma_entregables.md          fases, semanas, entregables, criterios y riesgos
 │   ├── 04_como_se_desarrolla.md              herramientas, ciclo de trabajo, orden del código
+│   ├── 05_recompensa.md                      premios, castigos pequeños y reglas (CaT)
 │   └── fase0_resultados.md                   velocidad de simulación medida en este PC
 └── codigo/
     ├── comandos/    interfaz de comando común + teclado
     ├── fase0/       medición de la velocidad de simulación
+    ├── robots/      Nova de 12 articulaciones con impedancia y sensores
     └── pruebas/     pruebas automáticas
 ```

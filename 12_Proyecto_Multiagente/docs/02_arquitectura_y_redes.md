@@ -104,6 +104,9 @@ Se elige la de **mejor éxito medio, peor semilla aceptable y convergencia más 
 
 ## 7. Reglas de entrenamiento
 
+- La recompensa usa **premios positivos** y pocos castigos pequeños; las reglas prohibidas terminan el episodio
+  (ver `05_recompensa.md`).
+
 - Recompensas en escala moderada: decenas o cientos por episodio, no decenas de miles.
 - Revisar la **KL del actor** desde el inicio: si queda por debajo de 1e-6, el actor no aprende.
 - ≥ 3 semillas en todo, con media ± desviación.
