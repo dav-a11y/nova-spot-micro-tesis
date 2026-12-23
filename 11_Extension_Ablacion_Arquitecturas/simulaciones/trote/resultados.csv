@@ -1,0 +1,6 @@
+marcha,red,capas,semilla,viabilidad_60ep,avance_m,deriva_m,inclinacion_max_deg,caidas
+trote,base,64 tanh-64 tanh,9900,98.3,5.14,0.22,7.0,0
+trote,a1,128 tanh-64 tanh-32 tanh,9902,66.7,2.53,3.82,11.3,0
+trote,a3,64 relu-64 relu,9900,70.0,0.23,3.42,11.5,0
+trote,a4,128 relu-64 tanh,9900,100.0,5.32,0.38,9.8,0
+trote,a5,128 relu-64 relu-32 tanh,9900,100.0,6.42,0.3,9.7,0

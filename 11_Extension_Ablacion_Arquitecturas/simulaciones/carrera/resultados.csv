@@ -1,0 +1,6 @@
+marcha,red,capas,semilla,viabilidad_60ep,avance_m,deriva_m,inclinacion_max_deg,caidas
+carrera,base,64 tanh-64 tanh,9900,96.7,4.03,0.17,8.4,0
+carrera,a1,128 tanh-64 tanh-32 tanh,9900,100.0,2.33,0.76,7.9,0
+carrera,a3,64 relu-64 relu,9900,23.3,-0.11,0.56,13.2,0
+carrera,a4,128 relu-64 tanh,9900,100.0,3.48,0.75,13.7,0
+carrera,a5,128 relu-64 relu-32 tanh,9900,100.0,3.48,0.75,13.7,0

@@ -30,7 +30,8 @@
 6. [Por qué cada red quedó donde quedó](#6-por-qué-cada-red-quedó-donde-quedó)
 7. [Conclusiones y regla para redes futuras](#7-conclusiones-y-regla-para-redes-futuras)
 8. [Límites](#8-límites)
-9. [Archivos, presentación y cómo reproducir](#9-archivos-presentación-y-cómo-reproducir)
+9. [Simulaciones en MuJoCo: cada red caminando](#9-simulaciones-en-mujoco-cada-red-caminando)
+10. [Archivos, presentación y cómo reproducir](#10-archivos-presentación-y-cómo-reproducir)
 
 ---
 
@@ -275,7 +276,73 @@ antes**: episodios de ~66 pasos frente a ~340. Al escalar, caerse dejaba de ser 
 - **La tesis no es una semilla al azar.** Su política salió de una selección entre varias campañas, así que no es
   exactamente comparable con una sola semilla.
 
-## 9. Archivos, presentación y cómo reproducir
+## 9. Simulaciones en MuJoCo: cada red caminando
+
+Cada red se muestra caminando **1 minuto** en el piso de MuJoCo, sin aleatorización. Se usa la mejor copia de la semilla con más viabilidad.
+
+**Ojo:** es **una sola corrida**, sin perturbaciones. La medida confiable sigue siendo la viabilidad en 60 episodios con aleatorización (sección 3). Estas simulaciones sirven para **ver** cómo camina cada red.
+
+- **Videos individuales:** `simulaciones/<marcha>/<marcha>_<red>.mp4`, con un rótulo de marcha, red, semilla y viabilidad.
+- **Comparativos:** `simulaciones/comparacion_<marcha>.mp4`, con las 5 redes a la vez.
+- **Medidas:** `simulaciones/<marcha>/resultados.csv`.
+
+En las tablas, la **deriva** es cuánto se desvía de lado en el minuto completo y **viabilidad** es la de 60 episodios.
+
+### Trote
+
+![Trote: las 5 redes a la vez](simulaciones/vista_trote.gif)
+
+| Red | Semilla | Viabilidad | Avance en 1 min | Deriva lateral | Inclinación máx. | Caídas | Video |
+|---|---|---|---|---|---|---|---|
+| base 64t-64t | 9900 | 98,3 % | 5,14 m | 0,22 m | 7,0° | 0 | [ver](simulaciones/trote/trote_base.mp4) |
+| a1 128t-64t-32t | 9902 | 66,7 % | 2,53 m | **3,82 m** | 11,3° | 0 | [ver](simulaciones/trote/trote_a1.mp4) |
+| a3 64r-64r | 9900 | 70,0 % | **0,23 m** | 3,42 m | 11,5° | 0 | [ver](simulaciones/trote/trote_a3.mp4) |
+| a4 128r-64t | 9900 | 100 % | 5,32 m | 0,38 m | 9,8° | 0 | [ver](simulaciones/trote/trote_a4.mp4) |
+| **a5 128r-64r-32t** | 9900 | 100 % | **6,42 m** | 0,30 m | 9,7° | 0 | [ver](simulaciones/trote/trote_a5.mp4) |
+
+**Por qué:**
+- **base, a4 y a5 caminan derecho y rápido** (5–6,4 m con menos de 0,4 m de desvío). Es el empate de la sección 3: en trote basta una corrección pequeña y las tres la aprenden. a5 avanza más porque su capa extra le da más capacidad para afinar la corrección.
+- **a1 avanza, pero se va de lado** (3,8 m en un minuto: camina en curva). Eso explica su viabilidad baja (62 %): el criterio exige desviarse menos de 0,5 m.
+- **a3 casi no avanza y se desvía.** Su actor no aprendió: el crítico ReLU se lleva el presupuesto de gradiente (sección 5).
+
+### Galope
+
+![Galope: las 5 redes a la vez](simulaciones/vista_galope.gif)
+
+| Red | Semilla | Viabilidad | Avance en 1 min | Deriva lateral | Inclinación máx. | Caídas | Video |
+|---|---|---|---|---|---|---|---|
+| base 64t-64t | 9900 | 66,7 % | **8,60 m** | 0,78 m | 9,6° | 0 | [ver](simulaciones/galope/galope_base.mp4) |
+| a1 128t-64t-32t | 9902 | 96,7 % | 1,53 m | 0,56 m | **5,7°** | 0 | [ver](simulaciones/galope/galope_a1.mp4) |
+| a3 64r-64r | 9900 | 0 % | **−0,23 m** | 0,56 m | **26,5°** | 0 | [ver](simulaciones/galope/galope_a3.mp4) |
+| a4 128r-64t | 9900 | 85,0 % | 2,01 m | **3,28 m** | 10,1° | 0 | [ver](simulaciones/galope/galope_a4.mp4) |
+| **a5 128r-64r-32t** | 9901 | 88,3 % | 5,06 m | **0,31 m** | 10,5° | 0 | [ver](simulaciones/galope/galope_a5.mp4) |
+
+**Por qué:**
+- **a5 es el mejor equilibrio:** avanza 5 m casi derecho (0,31 m). Por eso es la mejor red de galope (80 % de media). Sus capas ReLU anchas le dan capacidad, y el cierre tanh mantiene acotado al crítico.
+- **base es la que más avanza (8,6 m), pero se desvía 0,78 m.** Pasa el límite de 0,5 m, y por eso su viabilidad se queda en 56–67 %. Aprende a correr, pero no a mantener la dirección: le falta capacidad para las dos cosas a la vez.
+- **a1 es la más estable** (solo 5,7° de inclinación), pero lenta. Prioriza no caerse sobre avanzar.
+- **a4 en esta corrida camina en curva** (3,3 m de desvío). En los 60 episodios aleatorios da 85 % con esta semilla, así que una corrida sola puede engañar; por eso se evalúa con 60.
+- **a3 retrocede y se inclina 26,5°.** Sin corrección aprendida, el galope nominal no avanza. Es su 0 % de viabilidad.
+
+### Carrera
+
+![Carrera: las 5 redes a la vez](simulaciones/vista_carrera.gif)
+
+| Red | Semilla | Viabilidad | Avance en 1 min | Deriva lateral | Inclinación máx. | Caídas | Video |
+|---|---|---|---|---|---|---|---|
+| **base 64t-64t** | 9900 | 96,7 % | **4,03 m** | **0,17 m** | 8,4° | 0 | [ver](simulaciones/carrera/carrera_base.mp4) |
+| a1 128t-64t-32t | 9900 | 100 % | 2,33 m | 0,76 m | 7,9° | 0 | [ver](simulaciones/carrera/carrera_a1.mp4) |
+| a3 64r-64r | 9900 | 23,3 % | **−0,11 m** | 0,56 m | 13,2° | 0 | [ver](simulaciones/carrera/carrera_a3.mp4) |
+| a4 128r-64t | 9900 | 100 % | 3,48 m | 0,75 m | 13,7° | 0 | [ver](simulaciones/carrera/carrera_a4.mp4) |
+| a5 128r-64r-32t | 9900 | 100 % | 3,48 m | 0,75 m | 13,7° | 0 | [ver](simulaciones/carrera/carrera_a5.mp4) |
+
+**Por qué:**
+- **Aquí se ve la mejor semilla de cada red.** Por eso base (96,7 %) se ve muy bien, aunque su media es 44 %: sus otras dos semillas fallan (sección 3, figura de semillas). En carrera la red de la tesis depende mucho de la suerte.
+- **a4 y a5 hacen exactamente lo mismo.** No es un error: las dos aprendieron la misma corrección, todos los servos al límite (±0,08 rad) con los mismos signos. Sin aleatorización eso da la misma trayectoria. Las correcciones aplicadas se compararon paso a paso: son idénticas, y solo difieren en las coxas, que el robot no mueve. Esto sugiere que en carrera el límite de ±0,08 rad es estrecho: las redes "empujan" hasta el tope.
+- **a1 es la más pareja entre semillas** (media 97,8 %). En esta corrida se desvía 0,76 m, pero en los 60 episodios aleatorios cumple.
+- **a3 aprendió en la etapa 1, pero no en la 2** (sección 6): aquí no avanza.
+
+## 10. Archivos, presentación y cómo reproducir
 
 | Qué | Dónde |
 |---|---|
@@ -283,7 +350,7 @@ antes**: episodios de ~66 pasos frente a ~340. Al escalar, caerse dejaba de ser 
 | **Presentación corta** | [`presentacion/Ablacion_arquitecturas.pptx`](presentacion/Ablacion_arquitecturas.pptx) y [`.pdf`](presentacion/Ablacion_arquitecturas.pdf) |
 | Datos, políticas entrenadas y scripts del experimento | [`06_Aprendizaje_PPO/entrenamiento_real_20261016/ablacion_arquitecturas_20261217/`](../06_Aprendizaje_PPO/entrenamiento_real_20261016/ablacion_arquitecturas_20261217/README.md) |
 | Definición de las redes | [`06_Aprendizaje_PPO/entrenamiento_real_20261016/arquitecturas.py`](../06_Aprendizaje_PPO/entrenamiento_real_20261016/arquitecturas.py) |
-| **Ver las 5 redes caminando en MuJoCo** (1 min cada una, con rótulo) | `.venv-mujoco/bin/python 11_Extension_Ablacion_Arquitecturas/ver_arquitecturas_mujoco.py` |
+| **Ver las 5 redes caminando en MuJoCo** (1 min cada una, con rótulo) | `.venv-mujoco/bin/python 11_Extension_Ablacion_Arquitecturas/ver_arquitecturas_mujoco.py` (con `--video carpeta` las graba en .mp4) |
 | Mejor política de cada red y semilla | `…/ablacion_arquitecturas_20261217/<marcha>_<red>/semilla_<s>/mejor/policy.zip` |
 
 ```bash
