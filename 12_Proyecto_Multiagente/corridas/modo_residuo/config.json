@@ -1,0 +1,21 @@
+{
+ "salida": "12_Proyecto_Multiagente/corridas/modo_residuo",
+ "modo": "residuo",
+ "candidata": "B",
+ "semilla": 1,
+ "entornos": 6,
+ "pasos_iter": 128,
+ "minutos": 10.0,
+ "pasos_max": 1000000000000.0,
+ "lr_actor": 0.0003,
+ "lr_critico": 0.0005,
+ "epocas": 5,
+ "minilotes": 4,
+ "clip": 0.2,
+ "gamma": 0.99,
+ "lam": 0.95,
+ "entropia": 0.0,
+ "continuar": null,
+ "dim_obs_pata": 42,
+ "dim_obs_global": 188
+}

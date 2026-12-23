@@ -6,16 +6,40 @@ empezar otra conversación). Lo más reciente va arriba.
 ---
 
 ## ▶ SIGUIENTE PASO
-**Fase 2: MAPPO en PyTorch (`codigo/mappo/`).**
-1. `mappo/redes.py`: actor por pata compartido (42 → 256 ReLU → 128 ReLU → 64 tanh → 4 medias + log σ) y crítico
-   central (188 → 512 ReLU → 256 ReLU → 128 tanh → 1).
-2. `mappo/entrenar.py`: varios entornos en procesos paralelos (12 hilos), GAE, PPO con recorte, recompensa común,
-   valor del crítico al truncar por tiempo, simetría izquierda-derecha como aumento de datos, registro de la KL y de
-   la duración de los episodios.
-3. Corrida corta (~10 min) en modo "residuo" y en modo "absoluto" para elegir el modo de acción.
-4. Comparación de las redes candidatas A–D con 3 semillas (docs/02) y luego el entrenamiento largo.
+**Fase 2: acelerar y entrenar en serio.**
+1. **Acelerar la simulación en paralelo:** ahora da unos 930 pasos/s con 6 entornos; el cuello de botella es el
+   paso a paso por tubería. Hacer que cada proceso trabaje con varios entornos y que la red corra en lote. Meta:
+   ≥ 4 000 pasos/s.
+2. **Entrenamiento largo**, modo residuo, red B, 3 semillas (al menos 20–30 M de pasos). Vigilar el galope (hoy
+   cae siempre) y la velocidad del trote (avanza poco).
+3. **Ajustar los pesos de la recompensa** si un premio domina, con corridas cortas, anotando cada cambio.
+4. **Después:** comparación de redes A–D con 3 semillas y video de la política por teclado (`--politica`).
 
 ---
+
+## 23-dic-2026 (noche, 2): MAPPO funcionando y elección del modo de acción
+- **MAPPO en PyTorch** (`codigo/mappo/`):
+  - redes: actor por pata compartido 256-128-64 (ReLU, ReLU, tanh) y crítico central 512-256-128;
+  - entrenamiento en procesos paralelos, con optimizadores y recortes separados para actor y crítico;
+  - valor y observaciones normalizados; γ·V(s_final) al truncar;
+  - registro de la KL, la duración y las caídas.
+  - `evaluar.py` mide caídas y errores de velocidad y giro por marcha, y graba video.
+- **Corridas de 10 min (`corridas/RESULTADOS.md`):**
+  - **residuo:** caídas en entrenamiento de 100 % a 8 %; en evaluación, el gateo reduce a la mitad su error de
+    velocidad y a un tercio el de giro;
+  - **absoluto:** sigue cayendo. **Se elige "residuo".**
+- **Problema conocido:** el galope de la marcha nominal cae siempre antes de 15 s; el MAPPO de 10 min aún no lo
+  corrige.
+- **Dinámica y cinemática:** MuJoCo resuelve la dinámica completa del cuerpo rígido (masas, inercias, contactos,
+  gravedad y actuadores con impedancia) de las 12 articulaciones; la cinemática directa es de MuJoCo y la inversa,
+  analítica (`marchas_nominales.py`). Diferencias encontradas:
+  - el modelo del proyecto parte de `03_ROS2/.../mujoco/nova_sm3_real.xml` (geometría medida el 20-oct: cuerpo de
+    265 mm, tibia de 135 + 20 mm de pie);
+  - el URDF de ROS 2 (`nova_sm3.urdf.xacro`) es anterior: cuerpo de 230 mm, tibia de 136 mm, masa de tibia 0,11 kg
+    frente a 0,14;
+  - las masas e inercias son estimaciones en los dos.
+  - **Pendiente:** un URDF propio del proyecto, coherente con `nova12.xml`, para mostrarlo en Gazebo al final (sin
+    tocar el de la tesis).
 
 ## 23-dic-2026 (noche): caminata fluida, giro tipo carro y entorno multiagente
 - **Caminata fluida con los 12 grados de libertad** (pedido del usuario):

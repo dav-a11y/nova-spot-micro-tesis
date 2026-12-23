@@ -117,7 +117,9 @@ entrenar → evaluar → registrar → subir. Detalle en [`docs/04_como_se_desar
 | Fase 1: **teclado + marchas nominales (hito H1)**: `codigo/teclado/simulacion_teclado.py`, `codigo/marchas/marchas_nominales.py` | ✅ hecho: cambia de marcha y de dirección sin reiniciar ni caer ([video](videos/h1_teclado_marchas_nominales.mp4)); 15 pruebas |
 | Marcha nominal **fluida con los 12 grados de libertad** (coxas activas, vuelo con velocidad continua) y **giro tipo carro** (← → solo giran con ↑ o ↓) | ✅ hecho: coxas 0° → 5,4° por paso; aceleración máx. 405 → 244 rad/s² (trote) |
 | Fase 1: **entorno multiagente** `codigo/entornos/locomocion_multiagente.py` (obs. por pata 42 + global 188, acción 4 por pata, recompensa con premios, reglas CaT, comandos y empujones al azar) | ✅ hecho; 20 pruebas; ~1 700 pasos/s por proceso |
-| Fase 2: MAPPO en PyTorch | ⏳ siguiente |
+| Fase 2: **MAPPO en PyTorch** (`codigo/mappo/`: redes, entrenamiento en paralelo, evaluación) | ✅ funciona: en 10 min las caídas en entrenamiento bajan de 100 % a 8 % ([resultados](corridas/RESULTADOS.md)) |
+| Elección del modo de acción | ✅ **residuo** (corrige la marcha nominal); el absoluto aún se cae |
+| Fase 2: acelerar la simulación en paralelo y entrenamiento largo | ⏳ siguiente |
 | Fase 0: velocidad de simulación en la CPU (`codigo/fase0/medir_cpu.py`) | ✅ hecha: ~15 700 pasos de control/s con 12 procesos; 30 M de pasos ≈ 1 h de simulación |
 
 ![Hito H1: el Nova manejado por teclado con las marchas nominales](videos/h1_vista.gif)
@@ -152,5 +154,6 @@ python3 -m pytest 12_Proyecto_Multiagente/codigo/pruebas -q
     ├── marchas/     marchas nominales (controlador provisional y línea base)
     ├── teclado/     simulación manejable con el teclado
     ├── entornos/    entorno multiagente para entrenar (una observación y una acción por pata)
+    ├── mappo/       redes, entrenamiento MAPPO y evaluación
     └── pruebas/     pruebas automáticas
 ```
