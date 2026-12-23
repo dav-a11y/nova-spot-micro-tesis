@@ -37,10 +37,13 @@ class Marcha:
 
 
 # Desfases clásicos de cada marcha (Hildebrand); las velocidades son iniciales y se calibran en la fase 2.
+# Alturas de paso ×1,5 (23-dic): con el levantamiento suave sin² el pie despega menos tiempo y se arrastraba.
+# Giro como un carro (23-dic, pedido del usuario): solo se gira mientras se avanza o retrocede; giro_max es el giro
+# a la velocidad máxima de la marcha.
 MARCHAS = {
-    "gateo": Marcha("gateo", 1.0, (0.0, 0.5, 0.75, 0.25), 0.75, 0.03, (-0.10, 0.15), 0.4),
-    "trote": Marcha("trote", 2.0, (0.0, 0.5, 0.5, 0.0), 0.5, 0.04, (-0.15, 0.30), 0.6),
-    "galope": Marcha("galope", 2.5, (0.0, 0.1, 0.6, 0.7), 0.4, 0.05, (0.0, 0.45), 0.5),
+    "gateo": Marcha("gateo", 1.0, (0.0, 0.5, 0.75, 0.25), 0.75, 0.045, (-0.10, 0.15), 0.4),
+    "trote": Marcha("trote", 2.0, (0.0, 0.5, 0.5, 0.0), 0.5, 0.06, (-0.15, 0.30), 0.6),
+    "galope": Marcha("galope", 2.5, (0.0, 0.1, 0.6, 0.7), 0.4, 0.075, (0.0, 0.45), 0.5),
 }
 
 

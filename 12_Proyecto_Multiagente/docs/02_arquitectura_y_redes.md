@@ -26,7 +26,7 @@ reutiliza: la misma locomoción sirve para el teclado, el GPS o cualquier navega
 | **Aprende** | Marchas (gateo, trote, galope) y sus transiciones; avanzar, retroceder, ir de lado, girar y agacharse; escalones, terreno irregular y saltos; control de impedancia; recuperarse de empujones |
 | **Agentes** | Uno por pata, con parámetros compartidos e identificador de pata; crítico central (MAPPO) |
 | **Ve cada pata** | Sus 3 ángulos y velocidades, su acción anterior, el contacto del pie, la IMU del cuerpo, el comando, su fase de marcha, su identificador y la información de sus 2 vecinas (unos 40 valores) |
-| **Decide** | Ángulo objetivo de sus 3 articulaciones + rigidez de la pata; MuJoCo lo aplica como resorte con amortiguador |
+| **Decide** | Ángulo objetivo de sus 3 articulaciones (coxa, fémur y tibia: **las 12 del robot se mueven, ninguna fija**) + rigidez de la pata; MuJoCo lo aplica como resorte con amortiguador |
 | **Decide sola** | Lo que está bajo las patas: escalones, baches y huecos |
 | **Se le ordena** | Lo que depende del espacio alrededor: agacharse, ir de lado, girar |
 | **Entrenamiento** | Comandos y cambios de marcha **aleatorios dentro del episodio**, currículo de terreno, empujones, aleatorización de dominio y simetría izquierda-derecha |
@@ -42,6 +42,10 @@ reutiliza: la misma locomoción sirve para el teclado, el GPS o cualquier navega
   la marcha. Los rangos se validan con el número de Froude, Fr = v²/(g·L), con L = 0,23 m (altura de la cadera del
   Nova).
 - **Suavizado.** u_t = u_{t−1} + α(u_objetivo − u_{t−1}), para que no haya giros ni frenazos bruscos.
+- **Giro como un carro** (pedido del usuario): solo se gira mientras se avanza o retrocede, y el giro crece con la
+  velocidad. Las flechas ← → solas no hacen nada; en reversa el giro cambia de signo, como un carro.
+- **Caminata fluida:** el vuelo del pie tiene velocidad continua (curva de Hermite), el levantamiento es sin² y las
+  coxas se mueven en cada paso (apertura en el vuelo y cierre en el apoyo).
 
 ## 4. Sistema 2: navegación completa
 

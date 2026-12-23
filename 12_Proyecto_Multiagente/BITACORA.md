@@ -6,21 +6,36 @@ empezar otra conversación). Lo más reciente va arriba.
 ---
 
 ## ▶ SIGUIENTE PASO
-**Fase 1: entorno multiagente para entrenar (`codigo/entornos/`).**
-1. `entornos/locomocion_multiagente.py`: entorno con una observación por pata (`Nova12.observacion_pata`), una
-   observación global para el crítico (las 4 patas + altura del terreno real + velocidad real) y una acción por pata
-   (3 ángulos + rigidez). La acción es un **residuo sobre la marcha nominal** o un ángulo absoluto: decidirlo con
-   una corrida corta de cada opción.
-2. Recompensa de `docs/05_recompensa.md`: premios exp(−e²/σ), castigos pequeños, suma ≥ 0 y reglas CaT como fin
-   de episodio.
-3. Comandos y cambios de marcha **aleatorios dentro del episodio**, empujones aleatorios y currículo de terreno
-   (empezar en plano).
-4. Pruebas: observaciones bien formadas, recompensa ≥ 0, episodio que termina al caer y que se trunca por tiempo.
-
-Después: `codigo/mappo/` (MAPPO en PyTorch: actor por pata compartido 256-128-64 ReLU-ReLU-tanh y crítico central
-512-256-128).
+**Fase 2: MAPPO en PyTorch (`codigo/mappo/`).**
+1. `mappo/redes.py`: actor por pata compartido (42 → 256 ReLU → 128 ReLU → 64 tanh → 4 medias + log σ) y crítico
+   central (188 → 512 ReLU → 256 ReLU → 128 tanh → 1).
+2. `mappo/entrenar.py`: varios entornos en procesos paralelos (12 hilos), GAE, PPO con recorte, recompensa común,
+   valor del crítico al truncar por tiempo, simetría izquierda-derecha como aumento de datos, registro de la KL y de
+   la duración de los episodios.
+3. Corrida corta (~10 min) en modo "residuo" y en modo "absoluto" para elegir el modo de acción.
+4. Comparación de las redes candidatas A–D con 3 semillas (docs/02) y luego el entrenamiento largo.
 
 ---
+
+## 23-dic-2026 (noche): caminata fluida, giro tipo carro y entorno multiagente
+- **Caminata fluida con los 12 grados de libertad** (pedido del usuario):
+  - las coxas se mueven en cada paso (antes 0°, ahora 5,4°);
+  - el vuelo del pie tiene velocidad continua (Hermite) y el levantamiento es sin²;
+  - el reloj de fase se acumula, así que no salta al cambiar de marcha;
+  - la aceleración máxima bajó de 405 a 244 rad/s² en trote;
+  - las alturas de paso se subieron ×1,5, porque con sin² el pie se arrastraba.
+- **Giro como un carro** (pedido del usuario): ← → solas no hacen nada; se gira solo con ↑ o ↓, y más cuanto más
+  rápido; en reversa el giro cambia de signo. Igual en los comandos de entrenamiento (`girar_en_sitio=False`).
+- **Entorno multiagente** `codigo/entornos/locomocion_multiagente.py`:
+  - observación por pata de 42 valores (con el reloj de fase) y global de 188 para el crítico, con velocidad real,
+    rayos y rigideces;
+  - acción de 4 por pata: 3 articulaciones + rigidez;
+  - modo "residuo" (sobre la marcha nominal) o "absoluto";
+  - recompensa de docs/05: premios, castigos pequeños, suma ≥ 0;
+  - reglas CaT: inclinación > 45°, cuerpo < 10 cm, cuerpo en el suelo, tope > 0,2 s;
+  - comandos, marcha y empujones al azar;
+  - unos 1 700 pasos/s por proceso.
+- Pasan 20 pruebas. Video H1 regrabado: ahora retrocede de verdad y el galope avanza.
 
 ## 23-dic-2026 (tarde): hito H1
 - **Teclado + marchas nominales (H1 cumplido):**

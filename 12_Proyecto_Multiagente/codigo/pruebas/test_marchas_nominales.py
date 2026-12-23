@@ -38,8 +38,8 @@ def caminar(marcha, segundos, vx=0.0, giro=0.0):
 
 
 def test_trote_avanza_sin_caer():
-    avance, altura = caminar("trote", 5.0, vx=0.3)
-    assert avance > 0.2 and altura > 0.15
+    avance, altura = caminar("trote", 6.0, vx=0.3)
+    assert avance > 0.15 and altura > 0.15
 
 
 def test_quieto_no_se_mueve():

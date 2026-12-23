@@ -2,7 +2,7 @@
 """Simulación interactiva: maneja el Nova con el teclado (fase 1, hito H1).
 
     G / T / W     gateo / trote / galope (cambia sin reiniciar; los desfases se deslizan en 1 s)
-    ↑ ↓           avanzar / retroceder            ← →   girar a la izquierda / derecha
+    ↑ ↓           avanzar / retroceder            ← →   dirección (como un carro: solo giran con ↑ o ↓)
     A / Z         subir / bajar el cuerpo          espacio   empujón lateral (prueba de perturbación)
     R             reiniciar                        Esc       salir
 
@@ -82,10 +82,10 @@ class Simulacion:
 def ventana():
     sim = Simulacion()
     raiz = tk.Tk()
-    raiz.title("Nova 12 · teclado (G/T/W marcha, flechas mover, A/Z altura, espacio empujón, R reiniciar)")
+    raiz.title("Nova 12 · teclado (G/T/W marcha, ↑↓ avanzar/retroceder, ←→ dirección con ↑ o ↓, A/Z altura, espacio empujón)")
     lienzo = tk.Label(raiz); lienzo.pack()
     estado = tk.Label(raiz, font=("DejaVu Sans Mono", 11), anchor="w", justify="left"); estado.pack(fill="x")
-    ayuda = tk.Label(raiz, text="G gateo · T trote · W galope · ↑↓ avanzar/retroceder · ←→ girar · A/Z altura · "
+    ayuda = tk.Label(raiz, text="G gateo · T trote · W galope · ↑↓ avanzar/retroceder · ←→ dirección (solo con ↑ o ↓) · A/Z altura · "
                                 "espacio empujón · R reiniciar · Esc salir", fg="#555"); ayuda.pack()
 
     def presionar(e):
