@@ -6,19 +6,37 @@ empezar otra conversación). Lo más reciente va arriba.
 ---
 
 ## ▶ SIGUIENTE PASO
-**Fase 1, hito H1: control por teclado con las marchas nominales.**
-1. `codigo/marchas/marchas_nominales.py`: generar los ángulos de gateo, trote y galope para las 12 articulaciones
-   (coxas incluidas), a partir de los parámetros por fases de `codigo/comandos/interfaz_comando.py` (frecuencia,
-   desfases, apoyo, altura del paso), con avance, retroceso y giro según el comando.
-2. `codigo/teclado/simulacion_teclado.py`: ventana de MuJoCo que lee G/T/W y las flechas
-   (`comandos/teclado.py`) → `GestorComandos` → marcha nominal → `robots/nova12.py`. Si el visor de MuJoCo se
-   cuelga, usar una ventana aparte para el teclado.
-3. Probar los cambios de marcha sin reiniciar y grabar un video de 1 minuto → hito H1.
+**Fase 1: entorno multiagente para entrenar (`codigo/entornos/`).**
+1. `entornos/locomocion_multiagente.py`: entorno con una observación por pata (`Nova12.observacion_pata`), una
+   observación global para el crítico (las 4 patas + altura del terreno real + velocidad real) y una acción por pata
+   (3 ángulos + rigidez). La acción es un **residuo sobre la marcha nominal** o un ángulo absoluto: decidirlo con
+   una corrida corta de cada opción.
+2. Recompensa de `docs/05_recompensa.md`: premios exp(−e²/σ), castigos pequeños, suma ≥ 0 y reglas CaT como fin
+   de episodio.
+3. Comandos y cambios de marcha **aleatorios dentro del episodio**, empujones aleatorios y currículo de terreno
+   (empezar en plano).
+4. Pruebas: observaciones bien formadas, recompensa ≥ 0, episodio que termina al caer y que se trunca por tiempo.
 
-Después: `codigo/entornos/` (entorno multiagente con la recompensa de `docs/05_recompensa.md`) y
-`codigo/mappo/` (MAPPO en PyTorch).
+Después: `codigo/mappo/` (MAPPO en PyTorch: actor por pata compartido 256-128-64 ReLU-ReLU-tanh y crítico central
+512-256-128).
 
 ---
+
+## 23-dic-2026 (tarde): hito H1
+- **Teclado + marchas nominales (H1 cumplido):**
+  - `codigo/marchas/marchas_nominales.py`: fases por pata, largo de paso según el comando (avance, lateral y giro),
+    cinemática inversa de fémur y tibia, y coxa para lo lateral;
+  - `codigo/teclado/simulacion_teclado.py`: ventana de Tk con G/T/W, flechas, A/Z y espacio; también funciona sin
+    ventana, con un guion, y graba video;
+  - video: `videos/h1_teclado_marchas_nominales.mp4`. Pasan 15 pruebas.
+- **Resultado honesto:** el teclado y los cambios de marcha funcionan **sin reiniciar y sin caer**. Pero la marcha
+  nominal, sin aprendizaje, sigue mal el comando:
+  - el trote avanza unos 0,1 m/s cuando se le piden 0,3;
+  - el gateo avanza poco;
+  - el galope casi no avanza;
+  - al retroceder en gateo, el robot avanza un poco.
+  Es lo esperado de un controlador fijo sin realimentación. **Justifica el MAPPO** y queda como línea base para
+  compararlo.
 
 ## 23-dic-2026
 - **Inicio del proyecto (PR #18):** objetivos (uno general y tres específicos), arquitectura, redes y su porqué,
