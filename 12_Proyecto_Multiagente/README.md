@@ -115,7 +115,9 @@ entrenar → evaluar → registrar → subir. Detalle en [`docs/04_como_se_desar
 | Fase 1: modelo `codigo/robots/nova12.xml` + `nova12.py` (12 articulaciones móviles, impedancia variable, IMU, contacto, 12 rayos, empujones, observación por pata) | ✅ hecho, con 5 pruebas: se sostiene de pie y aguanta empujones |
 | Diseño de la recompensa: premios positivos, pocos castigos, reglas como fin de episodio ([`docs/05_recompensa.md`](docs/05_recompensa.md)) | ✅ hecho |
 | Fase 1: **teclado + marchas nominales (hito H1)**: `codigo/teclado/simulacion_teclado.py`, `codigo/marchas/marchas_nominales.py` | ✅ hecho: cambia de marcha y de dirección sin reiniciar ni caer ([video](videos/h1_teclado_marchas_nominales.mp4)); 15 pruebas |
-| Fase 1: entorno multiagente con la recompensa | ⏳ siguiente |
+| Marcha nominal **fluida con los 12 grados de libertad** (coxas activas, vuelo con velocidad continua) y **giro tipo carro** (← → solo giran con ↑ o ↓) | ✅ hecho: coxas 0° → 5,4° por paso; aceleración máx. 405 → 244 rad/s² (trote) |
+| Fase 1: **entorno multiagente** `codigo/entornos/locomocion_multiagente.py` (obs. por pata 42 + global 188, acción 4 por pata, recompensa con premios, reglas CaT, comandos y empujones al azar) | ✅ hecho; 20 pruebas; ~1 700 pasos/s por proceso |
+| Fase 2: MAPPO en PyTorch | ⏳ siguiente |
 | Fase 0: velocidad de simulación en la CPU (`codigo/fase0/medir_cpu.py`) | ✅ hecha: ~15 700 pasos de control/s con 12 procesos; 30 M de pasos ≈ 1 h de simulación |
 
 ![Hito H1: el Nova manejado por teclado con las marchas nominales](videos/h1_vista.gif)
@@ -149,5 +151,6 @@ python3 -m pytest 12_Proyecto_Multiagente/codigo/pruebas -q
     ├── robots/      Nova de 12 articulaciones con impedancia y sensores
     ├── marchas/     marchas nominales (controlador provisional y línea base)
     ├── teclado/     simulación manejable con el teclado
+    ├── entornos/    entorno multiagente para entrenar (una observación y una acción por pata)
     └── pruebas/     pruebas automáticas
 ```

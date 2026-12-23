@@ -48,5 +48,9 @@ def test_teclado():
     assert m == "trote" and c.vx > 0 and c.giro > 0
     c, m = comando_desde_teclas(set(), m)
     assert c.vx == 0 and c.giro == 0 and m == "trote"
+    c, _ = comando_desde_teclas({"left"}, "trote")           # la dirección sola no hace nada (como un carro)
+    assert c.vx == 0 and c.giro == 0
+    c, _ = comando_desde_teclas({"down", "left"}, "trote")   # en reversa el giro cambia de signo
+    assert c.vx < 0 and c.giro < 0
     c, _ = comando_desde_teclas({"up", "down"}, "trote")     # se cancelan parcialmente, sin error
     assert c.vx == MARCHAS["trote"].vx_rango[1] + MARCHAS["trote"].vx_rango[0]
