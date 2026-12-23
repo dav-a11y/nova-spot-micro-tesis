@@ -1,0 +1,129 @@
+# 12 · Proyecto multiagente: robots con patas que caminan, ven y navegan coordinados
+
+> **Proyecto nuevo (iniciado el 23-dic-2026)**, continuación del trabajo de grado. No modifica nada de las carpetas
+> 01–11. Todo se desarrolla **en simulación** (MuJoCo).
+
+**En una frase:** un equipo de robots con patas (4, 6 y 8 patas) en el que **cada pata es un agente que aprende a
+caminar**, cada robot **navega solo** por mapas con puertas y escalones, y un **coordinador** les reparte los
+destinos.
+
+---
+
+## Objetivos
+
+### Objetivo general
+Desarrollar en simulación una **arquitectura de control jerárquica y multiagente basada en aprendizaje por refuerzo**
+que permita a robots con patas caminar de forma estable sobre terreno irregular y navegar coordinados hacia los
+destinos que se les asignen.
+
+### Objetivos específicos
+1. **Locomoción del cuadrúpedo.** Entrenar una política multiagente (un agente por pata, MAPPO) para el cuadrúpedo
+   Nova con sus 12 articulaciones móviles, que:
+   - aprenda el control de impedancia;
+   - ejecute tres marchas (gateo, trote y galope);
+   - obedezca comandos de velocidad y giro dados desde el teclado.
+2. **Percepción y otros cuerpos.** Agregar percepción del terreno a la locomoción y llevar el mismo esquema al
+   hexápodo y al octópodo. Evaluar su estabilidad en escalones y ante empujones.
+3. **Navegación y equipo.** Implementar la navegación de cada robot y la coordinación del equipo (MAPPO entre robots
+   y rutas con A*) en 4–5 mapas, y compararla con alternativas: una red central y una sin jerarquía.
+
+---
+
+## Arquitectura
+
+```
+                        COORDINADOR (A* + asignación de destinos)
+                                 │ destino y ruta         ▲ mensajes
+             ┌───────────────────┼──────────────────────────────┐
+             ▼                   ▼                              ▼
+       NAVEGACIÓN robot 1   NAVEGACIÓN robot 2   …   (MAPPO entre robots)
+       lidar, cámara, GPS, plano, otros robots
+             │
+             │  COMANDO {vx, vy, giro, altura, marcha}  ◄── en la fase 1 lo da el TECLADO
+             ▼
+       LOCOMOCIÓN (MAPPO: un agente por pata + crítico central)
+       encoders, IMU, contacto de pie, terreno cercano
+             │  ángulo objetivo + rigidez de cada articulación (control de impedancia)
+             ▼
+       MuJoCo: robot de 4, 6 u 8 patas sobre terreno irregular, con empujones
+```
+
+- **Dos sistemas independientes que trabajan juntos.** La **locomoción** resuelve *cómo* mover el cuerpo; la
+  **navegación** decide *qué* hacer. Se comunican solo mediante el **comando**, que tiene el mismo formato venga del
+  teclado, del GPS o de la navegación.
+- **La locomoción no sabe a dónde va el robot**, y la **navegación no sabe nada de patas**. Por eso se entrenan por
+  separado: primero la locomoción, que luego se congela, y encima la navegación.
+- **Es multiagente en dos niveles:** las patas dentro de cada robot y los robots dentro del equipo.
+
+Detalle: [`docs/02_arquitectura_y_redes.md`](docs/02_arquitectura_y_redes.md).
+
+---
+
+## Técnicas elegidas (resumen de la investigación)
+
+| Parte | Técnica | Fuente principal |
+|---|---|---|
+| Simulador | MuJoCo Playground / MJX en la GPU | Zakka et al., 2025 |
+| Coordinar las patas | MAPPO por pata, crítico central, parámetros compartidos e identificador de pata | Yu et al., NeurIPS 2022; MASQ, 2024 |
+| Marchas | Parámetros por fases (frecuencia y desfases) + recompensa periódica | Margolis y Agrawal, CoRL 2022; Siekmann et al., ICRA 2021 |
+| Impedancia | Rigidez aprendida por pata | Spoljaric et al., IFAC 2025 |
+| Robustez | Actor-crítico asimétrico, empujones, CaT y simetría | DreamWaQ, ICRA 2023; Chane-Sane et al., 2024; Mittal et al., ICRA 2024 |
+| Percepción | Maestro → alumno y destilación de expertos | Miki et al., Sci. Robotics 2022; Rudin et al., 2025 |
+| Navegación | Jerarquía + cálculo de holgura ("¿cabe y con qué ángulo?") + seguridad alcanzar-evitar | Hoeller et al., Sci. Robotics 2024; He et al., RSS 2024 |
+| Equipo | MAPPO entre robots + A* y asignación | Chen et al., 2025 |
+
+Las 28 fuentes, el análisis por fase y la evaluación de qué tan publicable es el proyecto están en
+[`docs/01_investigacion_estado_del_arte.md`](docs/01_investigacion_estado_del_arte.md).
+
+---
+
+## Fases y cronograma
+
+| Fase | Qué se hace | Meses (2027) | Entregable |
+|---|---|---|---|
+| 0 | Viabilidad técnica: MJX en la RTX 3050, rayos de profundidad | ene (2 sem.) | Informe de rendimiento |
+| 1 | Modelos: Nova de 12 articulaciones, sensores, terrenos; interfaz de comando y teclado | ene–feb | Robot de pie y manejable con las marchas nominales |
+| 2 | Locomoción ciega: MAPPO por pata, impedancia, 3 marchas, empujones; teclado | mar–may | **Cuadrúpedo manejable por teclado** + borrador del artículo 1 |
+| 3 | Percepción: maestro → alumno, escalones y saltos | jun–jul | Locomoción con percepción en escalones |
+| 4 | Hexápodo y octópodo: el mismo agente de pata | ago–sep | 3 robots caminando + borrador del artículo 2 |
+| 5 | Navegación de un robot: pasillos y puertas | oct | Navegación ≥ 90 % sin choques |
+| 6 | Equipo y coordinador en los 4–5 mapas | nov | 3 robots coordinados |
+| 7 | Experimentos E1–E6, informe y código abierto | dic | Informe final + borrador del artículo 3 |
+
+Detalle semana a semana, con criterios de "listo" y riesgos:
+[`docs/03_cronograma_entregables.md`](docs/03_cronograma_entregables.md).
+
+---
+
+## Estado actual
+
+| Elemento | Estado |
+|---|---|
+| Investigación (28 fuentes) y arquitectura | ✅ hecho |
+| Interfaz de comando común (`codigo/comandos/interfaz_comando.py`): rangos por marcha, Froude, suavizado, transición por fases | ✅ hecho, con 6 pruebas |
+| Teclado → comando (`codigo/comandos/teclado.py`) | ✅ lógica hecha; falta la ventana que lee las teclas (fase 0) |
+| Medición de MJX en la GPU (`codigo/fase0/medir_mjx.py`) | ⏳ listo para ejecutar (requiere instalar JAX con CUDA) |
+
+```bash
+# Probar la interfaz de comando
+.venv-mujoco/bin/python 12_Proyecto_Multiagente/codigo/comandos/interfaz_comando.py
+python3 -m pytest 12_Proyecto_Multiagente/codigo/pruebas -q
+# Fase 0: rendimiento de MJX (entorno aparte)
+python3 -m venv .venv-mjx && .venv-mjx/bin/pip install -r 12_Proyecto_Multiagente/codigo/fase0/requirements-mjx.txt
+.venv-mjx/bin/python 12_Proyecto_Multiagente/codigo/fase0/medir_mjx.py --mundos 256 1024 4096
+```
+
+## Estructura
+
+```
+12_Proyecto_Multiagente/
+├── README.md                         este documento
+├── docs/
+│   ├── 01_investigacion_estado_del_arte.md   28 fuentes, técnica por fase, publicabilidad
+│   ├── 02_arquitectura_y_redes.md            sistemas, sensores, comando, redes y por qué
+│   └── 03_cronograma_entregables.md          fases, semanas, entregables, criterios y riesgos
+└── codigo/
+    ├── comandos/    interfaz de comando común + teclado
+    ├── fase0/       medición de MJX en la GPU
+    └── pruebas/     pruebas automáticas
+```
