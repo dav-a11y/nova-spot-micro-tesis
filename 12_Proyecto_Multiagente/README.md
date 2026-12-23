@@ -63,8 +63,8 @@ Detalle: [`docs/02_arquitectura_y_redes.md`](docs/02_arquitectura_y_redes.md).
 
 | Parte | Técnica | Fuente principal |
 |---|---|---|
-| Simulador | MuJoCo Playground / MJX en la GPU | Zakka et al., 2025 |
-| Coordinar las patas | MAPPO por pata, crítico central, parámetros compartidos e identificador de pata | Yu et al., NeurIPS 2022; MASQ, 2024 |
+| Simulador | **MuJoCo en la CPU** (ya instalado, `.venv-mujoco`) + PyTorch; Gazebo/ROS 2 para mostrar | Decisión de la fase 0 |
+| Coordinar las patas | MAPPO por pata (programado en PyTorch), crítico central, parámetros compartidos e identificador de pata | Yu et al., NeurIPS 2022; MASQ, 2024 |
 | Marchas | Parámetros por fases (frecuencia y desfases) + recompensa periódica | Margolis y Agrawal, CoRL 2022; Siekmann et al., ICRA 2021 |
 | Impedancia | Rigidez aprendida por pata | Spoljaric et al., IFAC 2025 |
 | Robustez | Actor-crítico asimétrico, empujones, CaT y simetría | DreamWaQ, ICRA 2023; Chane-Sane et al., 2024; Mittal et al., ICRA 2024 |
@@ -81,7 +81,7 @@ Las 28 fuentes, el análisis por fase y la evaluación de qué tan publicable es
 
 | Fase | Qué se hace | Meses (2027) | Entregable |
 |---|---|---|---|
-| 0 | Viabilidad técnica: MJX en la RTX 3050, rayos de profundidad | ene (2 sem.) | Informe de rendimiento |
+| 0 | Viabilidad técnica: velocidad de MuJoCo en la CPU, rayos de profundidad | ✅ hecha (23-dic) | [`docs/fase0_resultados.md`](docs/fase0_resultados.md) |
 | 1 | Modelos: Nova de 12 articulaciones, sensores, terrenos; interfaz de comando y teclado | ene–feb | Robot de pie y manejable con las marchas nominales |
 | 2 | Locomoción ciega: MAPPO por pata, impedancia, 3 marchas, empujones; teclado | mar–may | **Cuadrúpedo manejable por teclado** + borrador del artículo 1 |
 | 3 | Percepción: maestro → alumno, escalones y saltos | jun–jul | Locomoción con percepción en escalones |
@@ -95,6 +95,11 @@ Detalle semana a semana, con criterios de "listo" y riesgos:
 
 ---
 
+## Cómo se desarrolla
+
+Con lo ya instalado (MuJoCo en la CPU, PyTorch y Gymnasium), fase por fase, con el ciclo diseñar → programar → probar →
+entrenar → evaluar → registrar → subir. Detalle en [`docs/04_como_se_desarrolla.md`](docs/04_como_se_desarrolla.md).
+
 ## Estado actual
 
 | Elemento | Estado |
@@ -102,15 +107,14 @@ Detalle semana a semana, con criterios de "listo" y riesgos:
 | Investigación (28 fuentes) y arquitectura | ✅ hecho |
 | Interfaz de comando común (`codigo/comandos/interfaz_comando.py`): rangos por marcha, Froude, suavizado, transición por fases | ✅ hecho, con 6 pruebas |
 | Teclado → comando (`codigo/comandos/teclado.py`) | ✅ lógica hecha; falta la ventana que lee las teclas (fase 0) |
-| Medición de MJX en la GPU (`codigo/fase0/medir_mjx.py`) | ⏳ listo para ejecutar (requiere instalar JAX con CUDA) |
+| Fase 0: velocidad de simulación en la CPU (`codigo/fase0/medir_cpu.py`) | ✅ hecha: ~15 700 pasos de control/s con 12 procesos; 30 M de pasos ≈ 1 h de simulación |
 
 ```bash
 # Probar la interfaz de comando
 .venv-mujoco/bin/python 12_Proyecto_Multiagente/codigo/comandos/interfaz_comando.py
 python3 -m pytest 12_Proyecto_Multiagente/codigo/pruebas -q
-# Fase 0: rendimiento de MJX (entorno aparte)
-python3 -m venv .venv-mjx && .venv-mjx/bin/pip install -r 12_Proyecto_Multiagente/codigo/fase0/requirements-mjx.txt
-.venv-mjx/bin/python 12_Proyecto_Multiagente/codigo/fase0/medir_mjx.py --mundos 256 1024 4096
+# Fase 0: velocidad de la simulación en la CPU (con lo ya instalado)
+.venv-mujoco/bin/python 12_Proyecto_Multiagente/codigo/fase0/medir_cpu.py
 ```
 
 ## Estructura
@@ -121,9 +125,11 @@ python3 -m venv .venv-mjx && .venv-mjx/bin/pip install -r 12_Proyecto_Multiagent
 ├── docs/
 │   ├── 01_investigacion_estado_del_arte.md   28 fuentes, técnica por fase, publicabilidad
 │   ├── 02_arquitectura_y_redes.md            sistemas, sensores, comando, redes y por qué
-│   └── 03_cronograma_entregables.md          fases, semanas, entregables, criterios y riesgos
+│   ├── 03_cronograma_entregables.md          fases, semanas, entregables, criterios y riesgos
+│   ├── 04_como_se_desarrolla.md              herramientas, ciclo de trabajo, orden del código
+│   └── fase0_resultados.md                   velocidad de simulación medida en este PC
 └── codigo/
     ├── comandos/    interfaz de comando común + teclado
-    ├── fase0/       medición de MJX en la GPU
+    ├── fase0/       medición de la velocidad de simulación
     └── pruebas/     pruebas automáticas
 ```

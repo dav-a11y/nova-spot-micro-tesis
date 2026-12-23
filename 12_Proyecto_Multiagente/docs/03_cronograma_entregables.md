@@ -18,12 +18,10 @@ cumplirlo. Las fechas son una propuesta y se ajustan con los resultados de la fa
 
 ## Fase 0: viabilidad técnica (semanas 1–2)
 - **Tareas:**
-  - instalar MJX y JAX con CUDA en un entorno aparte;
-  - medir los pasos por segundo del Nova con 256, 1024 y 4096 mundos, con y sin rayos de profundidad (ya está el
-    script `codigo/fase0/medir_mjx.py`);
-  - probar MuJoCo Playground con su ejemplo de cuadrúpedo;
+  - medir con lo ya instalado (MuJoCo en la CPU) los pasos por segundo del Nova con 1–12 procesos, con y sin rayos
+    de profundidad (`codigo/fase0/medir_cpu.py`) → **hecho el 23-dic: ~15 700 pasos/s con 12 procesos**;
   - elegir cómo leer el teclado (visor de MuJoCo o ventana aparte).
-- **Entregable E0:** `docs/fase0_resultados.md`, con los pasos/s, la memoria usada y la decisión: MJX o CPU.
+- **Entregable E0:** `docs/fase0_resultados.md`, con los pasos/s y la decisión: **MuJoCo en la CPU, sin instalar nada nuevo**.
 - **Listo cuando:** se sabe cuántos robots en paralelo caben y cuánto tardaría un entrenamiento de locomoción.
 
 ## Fase 1: modelos y comandos (semanas 3–8)
@@ -42,7 +40,7 @@ cumplirlo. Las fechas son una propuesta y se ajustan con los resultados de la fa
 
 ## Fase 2: locomoción ciega del cuadrúpedo (semanas 9–21) · OE1
 - **Tareas:**
-  - mini-ablación de redes A–D (3 semillas);
+  - comparación de las redes candidatas A–D (3 semillas);
   - MAPPO por pata con crítico central, maestro con la altura del terreno, rigidez por pata y marchas por fases;
   - comandos y cambios de marcha aleatorios, empujones y simetría;
   - experimentos:
@@ -134,7 +132,7 @@ cumplirlo. Las fechas son una propuesta y se ajustan con los resultados de la fa
 
 | Riesgo | Plan B |
 |---|---|
-| MJX no alcanza en la RTX 3050 | Stable-Baselines3 en CPU con menos robots en paralelo; se alargan las fases 2–4 |
+| La CPU se queda corta con 6 u 8 patas | Menos robots en paralelo y entrenamientos nocturnos; se alargan las fases 3–4 |
 | 7,5 GB de RAM | Un robot a la vez, lotes más pequeños |
 | MAPPO por pata no converge | Red centralizada (sirve igual como comparación en E1) |
 | El octópodo es demasiado lento | Pasa a trabajo futuro; el núcleo queda en cuadrúpedo + hexápodo |
