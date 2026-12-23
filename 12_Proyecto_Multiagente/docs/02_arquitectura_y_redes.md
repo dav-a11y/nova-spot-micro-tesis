@@ -76,10 +76,10 @@ reutiliza: la misma locomoción sirve para el teclado, el GPS o cualquier navega
 1. **Ancho según la entrada.** La primera capa es varias veces más ancha que la entrada (256 ≈ 6 × 40) y luego se
    angosta hacia la salida: forma piramidal.
 2. **3 capas en la locomoción**, por la dificultad: marchas, transiciones, comandos, impedancia, empujones y terreno.
-   En la ablación del 17-dic (carpeta 11), dos capas de 64 no alcanzaron en galope (56 %) ni en carrera (44 %). Las
-   redes más anchas o con una capa más sí lo lograron (80 % y 97,8 %). En la literatura de locomoción con PPO lo usual
+   Una red pequeña de 2 capas de 64 (la que trae Stable-Baselines3 por defecto) se queda corta para tantas tareas a la vez.
+   En la literatura de locomoción con PPO lo usual
    es 512-256-128; aquí cada pata tiene su propia red con una entrada más chica, por eso basta la mitad.
-3. **ReLU en las capas anchas y tanh en la última oculta**, por la lección de la ablación: un crítico sin techo
+3. **ReLU en las capas anchas y tanh en la última oculta**, porque un crítico sin techo
    (todo ReLU) se "come" el gradiente del actor cuando PPO recorta el gradiente. El cierre tanh lo acota.
 4. **El crítico es más grande** porque ve todo el robot y el terreno real, y estima el valor de la situación
    completa. No va en el robot, así que su tamaño no cuesta al ejecutar. Para 6 y 8 patas, cada pata se resume con
@@ -88,10 +88,10 @@ reutiliza: la misma locomoción sirve para el teclado, el GPS o cualquier navega
    últimos instantes (Miki et al., 2022; RMA, 2021).
 6. **La navegación tiene 2 capas después del codificador**, porque la decisión es más simple (comando + mensaje) y
    el cálculo de holgura ya viene hecho.
-7. **Costo:** el actor de pata tiene unos 52 000 parámetros, compartidos por todas las patas; cabe en la RTX 3050 con
-   miles de robots en paralelo.
+7. **Costo:** el actor de pata tiene unos 52 000 parámetros, compartidos por todas las patas; es liviano para entrenar en
+   la CPU con 12 procesos en paralelo.
 
-**Se confirma con una mini-ablación** (3 semillas) antes de cada entrenamiento largo:
+**Se confirma comparando candidatas** (3 semillas cada una) antes de cada entrenamiento largo:
 
 | Candidata | Capas |
 |---|---|
@@ -100,10 +100,9 @@ reutiliza: la misma locomoción sirve para el teclado, el GPS o cualquier navega
 | C | 512 ReLU → 256 ReLU → 128 tanh |
 | D | 256 → 128 → 64 con ELU (la de la literatura) |
 
-Se elige la de **mejor viabilidad media, peor semilla aceptable y convergencia más rápida**, el mismo criterio de la
-ablación del 17-dic.
+Se elige la de **mejor éxito medio, peor semilla aceptable y convergencia más rápida**.
 
-## 7. Reglas de entrenamiento heredadas de la ablación
+## 7. Reglas de entrenamiento
 
 - Recompensas en escala moderada: decenas o cientos por episodio, no decenas de miles.
 - Revisar la **KL del actor** desde el inicio: si queda por debajo de 1e-6, el actor no aprende.

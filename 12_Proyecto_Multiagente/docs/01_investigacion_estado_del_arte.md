@@ -132,7 +132,7 @@
 ## 3. Arquitectura del flujo de trabajo
 
 ```
- FASE 0  Viabilidad técnica ─► MJX/Playground en la RTX 3050, pasos/s, memoria
+ FASE 0  Viabilidad técnica ─► velocidad de MuJoCo en la CPU (hecho: ~15 700 pasos/s)
     │
  FASE 1  Modelos y entorno ─► Nova de 12 articulaciones (coxas móviles), hexápodo y octópodo derivados del Nova,
     │                         sensores (encoders, IMU, contacto, rayos de profundidad), terrenos con currículo
@@ -158,7 +158,7 @@
     │
  FASE 6  Equipo ─► MAPPO entre robots (cada robot es un agente) + coordinador (A* + asignación)
     │
- FASE 7  Experimentos, ablaciones, informe, código abierto y videos
+ FASE 7  Experimentos comparativos, informe, código abierto y videos
 ```
 
 **La interfaz que une todo** es el comando, siempre con el mismo formato sin importar su origen:
@@ -174,7 +174,7 @@ al estado del arte (★ baja, ★★ media, ★★★ alta); **Reproducible** = 
 
 | Fase | Elegida | Por qué (fuentes) | Alternativa | Novedad | Reproducible |
 |---|---|---|---|---|---|
-| 0–1 Simulador | **MuJoCo Playground / MJX** (JAX, GPU) | Abierto, mismo motor que la tesis, locomoción en una GPU [5] | Isaac Lab [6] (pesado para 6 GB y 7,5 GB de RAM) o legged_gym [4] | ★ | ✅✅ |
+| 0–1 Simulador | **MuJoCo en la CPU, con lo ya instalado** (decisión del 23-dic; ver `fase0_resultados.md`). MJX/Playground en la GPU queda como opción futura | Abierto, mismo motor que la tesis, locomoción en una GPU [5] | Isaac Lab [6] (pesado para 6 GB y 7,5 GB de RAM) o legged_gym [4] | ★ | ✅✅ |
 | 2 Algoritmo | **MAPPO por pata con crítico central y parámetros compartidos + identificador de pata** | MAPPO es estándar [1]; por pata ya mostró aprender más rápido y ser más robusto [2, 3] | PPO centralizado (grupo de comparación) | ★★ | ✅ (código MAPPO abierto [1]) |
 | 2 Marchas | **Parámetros de marcha por fases** (frecuencia + desfase por pata), al estilo "Walk These Ways" + recompensa periódica | Una política, muchas marchas, transiciones suaves [12, 13] | Osciladores CPG-RL [14] (comparación) | ★★ | ✅✅ [12] con código |
 | 2 Impedancia | **Rigidez como acción, por pata** (más amortiguamiento crítico) | Mejora seguimiento y recuperación ante empujones [19]; casi sin trabajos en multiagente | Rigidez fija (grupo de comparación) | ★★★ (combinada con multiagente) | ✅ |
@@ -229,14 +229,14 @@ al estado del arte (★ baja, ★★ media, ★★★ alta); **Reproducible** = 
 
 **Riesgos para la publicación:**
 - **Solo simulación.** Muchos congresos fuertes piden robot real. Hay que compensarlo con experimentos muy completos
-  (≥ 3 semillas, ablaciones, código abierto) y con validación física (Froude, energía por distancia).
+  (≥ 3 semillas, experimentos comparativos, código abierto) y con validación física (Froude, energía por distancia).
 - **Puede aparecer trabajo parecido.** Antes de escribir cada artículo hay que repetir esta búsqueda.
 
 ---
 
 ## 6. Requisitos de reproducibilidad (para no perder peso publicable)
 
-- Código abierto y versiones fijadas: MuJoCo/MJX, JAX y la semilla de cada corrida.
+- Código abierto y versiones fijadas: MuJoCo, PyTorch y la semilla de cada corrida.
 - Los modelos MJCF de los 3 robots publicados.
 - ≥ 3 semillas en todo, con media ± desviación e intervalos de confianza.
 - Mapas y terrenos de evaluación fijos, separados del entrenamiento.
@@ -247,4 +247,4 @@ al estado del arte (★ baja, ★★ media, ★★★ alta); **Reproducible** = 
   - recuperación ante empujones normalizados;
   - Froude por marcha;
   - tiempo de convergencia.
-- Un script que reproduzca cada figura, como en la ablación del 17-dic.
+- Un script que reproduzca cada figura.
