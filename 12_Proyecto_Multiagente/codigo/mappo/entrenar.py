@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Entrenamiento MAPPO de la locomoción del Nova (fase 2): un agente por pata, crítico central.
 
-  · N entornos en procesos paralelos (por defecto 11, uno por hilo dejando uno libre); la red corre en el proceso
-    principal con PyTorch en la CPU.
+  · 11 procesos × 4 entornos (44 en total) con `entornos_paralelos.py`: cada proceso avanza varios entornos y
+    cada proceso ejecuta su copia del actor y devuelve la trayectoria entera; el crítico y la actualización corren
+    en el proceso principal con PyTorch en la CPU.
   · MAPPO (Yu et al., 2022): las 4 patas comparten el actor y la recompensa común; la ventaja (GAE) se calcula con el
     crítico central y es la misma para las 4 patas; cada pata tiene su propio cociente de probabilidades.
   · Actor y crítico con optimizadores y recortes de gradiente SEPARADOS: el error del crítico no le quita gradiente
@@ -13,14 +14,13 @@
 
 Uso:
   .venv-mujoco/bin/python 12_Proyecto_Multiagente/codigo/mappo/entrenar.py --salida corridas/prueba \
-      --modo residuo --minutos 10 [--candidata B] [--semilla 1]
+      --modo residuo --minutos 10 [--procesos 11 --entornos 4] [--candidata B] [--semilla 1]
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import json
-import multiprocessing as mp
 import sys
 import time
 from pathlib import Path
@@ -30,61 +30,8 @@ import torch
 
 CODIGO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CODIGO / "entornos")); sys.path.insert(0, str(CODIGO / "mappo"))
+from entornos_paralelos import EntornosParalelos  # noqa: E402
 from redes import CANDIDATAS, ActorPata, CriticoCentral, Normalizador  # noqa: E402
-
-
-# ── trabajador: un entorno en su propio proceso ───────────────────────────────────────────────────────────────────
-def trabajador(conexion, semilla: int, cfg: dict):
-    torch.set_num_threads(1)
-    from locomocion_multiagente import Configuracion, LocomocionMultiagente
-    env = LocomocionMultiagente(Configuracion(**cfg), semilla=semilla)
-    obs = env.reset()
-    largo, suma = 0, 0.0
-    while True:
-        orden, datos = conexion.recv()
-        if orden == "paso":
-            o, r, term, trunc, info = env.paso(datos)
-            largo += 1; suma += r
-            final = None
-            fin_ep = None
-            if term or trunc:
-                final = o["global"] if trunc and not term else None
-                fin_ep = (largo, suma, info["motivo"])
-                o = env.reset(); largo, suma = 0, 0.0
-            conexion.send((o, r, term, trunc, final, fin_ep))
-        elif orden == "obs":
-            conexion.send(obs)
-        elif orden == "fin":
-            conexion.close(); return
-
-
-class Entornos:
-    def __init__(self, n: int, semilla: int, cfg: dict):
-        ctx = mp.get_context("fork")
-        self.con, self.proc = [], []
-        for k in range(n):
-            a, b = ctx.Pipe()
-            p = ctx.Process(target=trabajador, args=(b, semilla * 1000 + k, cfg), daemon=True)
-            p.start(); self.con.append(a); self.proc.append(p)
-
-    def obs_inicial(self):
-        for c in self.con:
-            c.send(("obs", None))
-        return [c.recv() for c in self.con]
-
-    def paso(self, acciones):
-        for c, a in zip(self.con, acciones):
-            c.send(("paso", a))
-        return [c.recv() for c in self.con]
-
-    def cerrar(self):
-        for c in self.con:
-            c.send(("fin", None))
-
-
-def apilar(obs_lista):
-    return (torch.as_tensor(np.stack([o["patas"] for o in obs_lista])),
-            torch.as_tensor(np.stack([o["global"] for o in obs_lista])))
 
 
 def main():
@@ -93,7 +40,8 @@ def main():
     ap.add_argument("--modo", choices=("residuo", "absoluto"), default="residuo")
     ap.add_argument("--candidata", choices=tuple(CANDIDATAS), default="B")
     ap.add_argument("--semilla", type=int, default=1)
-    ap.add_argument("--entornos", type=int, default=11)
+    ap.add_argument("--procesos", type=int, default=11, help="procesos de simulación (deja un hilo para la red)")
+    ap.add_argument("--entornos", type=int, default=4, help="entornos por proceso")
     ap.add_argument("--pasos-iter", type=int, default=128, help="pasos por entorno por iteración")
     ap.add_argument("--minutos", type=float, default=10.0)
     ap.add_argument("--pasos-max", type=float, default=1e12)
@@ -105,14 +53,16 @@ def main():
     ap.add_argument("--gamma", type=float, default=0.99)
     ap.add_argument("--lam", type=float, default=0.95)
     ap.add_argument("--entropia", type=float, default=0.0)
+    ap.add_argument("--hilos-actualizacion", type=int, default=3,
+                    help="hilos de PyTorch al actualizar (los procesos de simulación están quietos en ese momento)")
     ap.add_argument("--continuar", type=Path)
     a = ap.parse_args()
     torch.manual_seed(a.semilla); np.random.seed(a.semilla)
     torch.set_num_threads(1)
     a.salida.mkdir(parents=True, exist_ok=True)
     cfg = dict(modo_accion=a.modo)
-    envs = Entornos(a.entornos, a.semilla, cfg)
-    op, og = apilar(envs.obs_inicial())
+    envs = EntornosParalelos(a.procesos, a.entornos, a.semilla, cfg, CANDIDATAS[a.candidata])
+    op, og = (torch.as_tensor(x) for x in envs.obs_inicial())
     N, P, DO = op.shape
     DG, DA = og.shape[1], 4
     actor, critico = ActorPata(DO, DA, CANDIDATAS[a.candidata]), CriticoCentral(DG)
@@ -130,7 +80,7 @@ def main():
                                                        "dim_obs_pata": DO, "dim_obs_global": DG}, indent=1))
     registro = (a.salida / "progreso.csv").open("a", newline="")
     campos = ["iter", "pasos", "minutos", "r_paso", "largo_ep", "retorno_ep", "caidas_pct", "kl", "clipfrac",
-              "perdida_v", "std", "pasos_s"]
+              "perdida_v", "std", "pasos_s", "s_recoleccion", "s_actualizacion"]
     w = csv.DictWriter(registro, fieldnames=campos)
     if registro.tell() == 0:
         w.writeheader()
@@ -139,29 +89,19 @@ def main():
     T = a.pasos_iter
     while time.time() - t0 < a.minutos * 60 and pasos_tot < a.pasos_max:
         t_it = time.time()
-        B_op = torch.zeros(T, N, P, DO); B_og = torch.zeros(T, N, DG); B_a = torch.zeros(T, N, P, DA)
-        B_lp = torch.zeros(T, N, P); B_r = torch.zeros(T, N); B_fin = torch.zeros(T, N); B_v = torch.zeros(T, N)
         norm_p.actualizar(op); norm_g.actualizar(og)
-        for t in range(T):
-            with torch.no_grad():
-                dist = actor.distribucion(norm_p(op))
-                acc = dist.sample()
-                lp = dist.log_prob(acc).sum(-1)
-                v = norm_v.desnormalizar(critico(norm_g(og)))
-            res = envs.paso(acc.clamp(-1, 1).numpy())
-            r = torch.tensor([x[1] for x in res], dtype=torch.float32)
-            term = torch.tensor([x[2] for x in res], dtype=torch.float32)
-            trunc = torch.tensor([x[3] for x in res], dtype=torch.float32)
-            for k, x in enumerate(res):                       # truncado por tiempo: suma γ·V(s_final)
-                if x[4] is not None:
-                    with torch.no_grad():
-                        vf = norm_v.desnormalizar(critico(norm_g(torch.as_tensor(x[4])[None])))[0]
-                    r[k] += a.gamma * vf
-                if x[5] is not None:
-                    eps_recientes.append(x[5])
-            B_op[t], B_og[t], B_a[t], B_lp[t], B_r[t], B_v[t] = op, og, acc, lp, r, v
-            B_fin[t] = torch.maximum(term, trunc)
-            op, og = apilar([x[0] for x in res])
+        (B_op, B_og, B_a, B_lp, B_r, TE_, TR_, finales, eps, (P_, G_)) = envs.recolectar(
+            actor.state_dict(), norm_p.media, norm_p.var, T)
+        B_op, B_og, B_a, B_lp, B_r = (torch.as_tensor(x) for x in (B_op, B_og, B_a, B_lp, B_r))
+        B_fin = torch.as_tensor(TE_ | TR_).float()
+        eps_recientes.extend(eps)
+        with torch.no_grad():                                  # crítico en un solo lote (no cambió al recolectar)
+            B_v = norm_v.desnormalizar(critico(norm_g(B_og)))
+            if finales:                                        # truncado por tiempo: suma γ·V(s_final)
+                tt, nn_ = [f[0] for f in finales], [f[1] for f in finales]
+                gf = torch.as_tensor(np.stack([f[2] for f in finales]))
+                B_r[tt, nn_] += a.gamma * norm_v.desnormalizar(critico(norm_g(gf)))
+        op, og = torch.as_tensor(P_), torch.as_tensor(G_)
         with torch.no_grad():
             v_ult = norm_v.desnormalizar(critico(norm_g(og)))
         ventaja = torch.zeros(T, N); g = torch.zeros(N)
@@ -172,6 +112,8 @@ def main():
             g = delta + a.gamma * a.lam * no_fin * g
             ventaja[t] = g
         retorno = ventaja + B_v
+        t_act = time.time()
+        torch.set_num_threads(a.hilos_actualizacion)
         norm_v.actualizar(retorno)
         # aplanar: cada (t, entorno) es una muestra; las 4 patas van juntas
         f = lambda x: x.reshape(T * N, *x.shape[2:])
@@ -200,6 +142,7 @@ def main():
                     kls.append(((ratio - 1) - ratio.log()).mean().item())
                     clips.append(((ratio - 1).abs() > a.clip).float().mean().item())
                     pvs.append(perdida_v.item())
+        torch.set_num_threads(1)
         pasos_tot += T * N; it += 1
         recientes = eps_recientes[-50:]
         fila = dict(iter=it, pasos=pasos_tot, minutos=round((time.time() - t0) / 60, 2),
@@ -208,7 +151,8 @@ def main():
                     retorno_ep=round(float(np.mean([e[1] for e in recientes])), 1) if recientes else "",
                     caidas_pct=round(100 * float(np.mean([e[2] != "" for e in recientes])), 1) if recientes else "",
                     kl=f"{np.mean(kls):.2e}", clipfrac=round(float(np.mean(clips)), 3), perdida_v=round(float(np.mean(pvs)), 4),
-                    std=round(actor.log_std.exp().mean().item(), 3), pasos_s=round(T * N / (time.time() - t_it)))
+                    std=round(actor.log_std.exp().mean().item(), 3), pasos_s=round(T * N / (time.time() - t_it)),
+                    s_recoleccion=round(t_act - t_it, 3), s_actualizacion=round(time.time() - t_act, 3))
         w.writerow(fila); registro.flush()
         if it % 10 == 0:
             print(" ".join(f"{k}={v}" for k, v in fila.items()), flush=True)

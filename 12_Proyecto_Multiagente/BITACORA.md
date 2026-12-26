@@ -6,16 +6,36 @@ empezar otra conversación). Lo más reciente va arriba.
 ---
 
 ## ▶ SIGUIENTE PASO
-**Fase 2: acelerar y entrenar en serio.**
-1. **Acelerar la simulación en paralelo:** ahora da unos 930 pasos/s con 6 entornos; el cuello de botella es el
-   paso a paso por tubería. Hacer que cada proceso trabaje con varios entornos y que la red corra en lote. Meta:
-   ≥ 4 000 pasos/s.
-2. **Entrenamiento largo**, modo residuo, red B, 3 semillas (al menos 20–30 M de pasos). Vigilar el galope (hoy
-   cae siempre) y la velocidad del trote (avanza poco).
-3. **Ajustar los pesos de la recompensa** si un premio domina, con corridas cortas, anotando cada cambio.
-4. **Después:** comparación de redes A–D con 3 semillas y video de la política por teclado (`--politica`).
+**Fase 2: entrenar en serio** (la simulación ya va a ~4 000 pasos/s).
+1. **Entrenamiento largo**, modo residuo, red B, 3 semillas, 20–30 M de pasos cada una (≈ 1,5–2 h por semilla):
+   `entrenar.py --modo residuo --minutos 130 --semilla 1|2|3`. Vigilar el seguimiento del giro, que en la corrida
+   acelerada de 10 min quedó peor que la del 23-dic (el galope ya no cae).
+2. **Ajustar los pesos de la recompensa** si un premio domina, con corridas cortas, anotando cada cambio.
+3. **Después:** comparación de redes A–D con 3 semillas y video de la política por teclado (`--politica`).
 
 ---
+
+## 26-dic-2026: simulación en paralelo 4 veces más rápida
+- **Diagnóstico:** un entorno solo da ~1 700 pasos/s, pero el MAPPO con 6 entornos llegaba a ~930 pasos/s. La
+  causa era la sincronización en cada paso: los procesos esperaban a la red y la red a los procesos.
+- **Cambio** (`codigo/mappo/entornos_paralelos.py`):
+  - cada proceso maneja **varios entornos** (por defecto 11 procesos × 4 = 44 entornos);
+  - cada proceso ejecuta **su propia copia del actor** durante los 128 pasos de la iteración y devuelve la
+    trayectoria entera;
+  - el crítico se evalúa después **en un solo lote**, incluido γ·V(s_final) de los truncados;
+  - la actualización usa 3 hilos (con 6 o 12 hilos es más lenta por el hyperthreading).
+  - El algoritmo es el mismo: las redes no cambian durante la recolección. La prueba
+    `test_entornos_paralelos.py` comprueba que la trayectoria es idéntica a la del bucle local.
+- **Resultado:** 6 × 1 entornos: 1 330 pasos/s → **11 × 4: ~4 050 pasos/s** (recolección 0,9 s + actualización
+  0,5 s por iteración de 5 632 pasos). Con 11 × 6 da ~4 400, pero con lotes más grandes por iteración.
+- Opciones nuevas de `entrenar.py`: `--procesos`, `--entornos` (por proceso), `--hilos-actualizacion`; el registro
+  ahora guarda `s_recoleccion` y `s_actualizacion`. Pasan 22 pruebas.
+- **Corrida de 10 min acelerada** (`corridas/acelerado_10min`, 2,48 M de pasos): 0 % de caídas en las 3 marchas en
+  la evaluación con empujones. **El galope ya no cae** (antes 100 %); el error de velocidad del trote baja de 0,239
+  a 0,120 m/s; el giro empeora un poco (gateo 0,091 → 0,127). Detalle en `corridas/RESULTADOS.md`.
+- **Documentos:** el README y `docs/01` (§5, ahora "Aporte frente al estado del arte") destacan que el objetivo final
+  son **varios robots navegando juntos en terreno irregular**; §5 anota antecedentes de políticas independientes del
+  cuerpo que hay que revisar antes de la fase 4. Los entregables de texto pasan a ser informes técnicos por fase.
 
 ## 23-dic-2026 (noche, 2): MAPPO funcionando y elección del modo de acción
 - **MAPPO en PyTorch** (`codigo/mappo/`):
@@ -95,7 +115,8 @@ empezar otra conversación). Lo más reciente va arriba.
 ## Cómo retomar
 ```bash
 cd ~/Documents/LabRobotica && git pull origin main
-python3 -m pytest 12_Proyecto_Multiagente/codigo/pruebas -q        # todo debe pasar
+PYTHONPATH=$(python3 -c "import pytest,os;print(os.path.dirname(os.path.dirname(pytest.__file__)))") \
+  .venv-mujoco/bin/python -m pytest 12_Proyecto_Multiagente/codigo/pruebas -q   # todo debe pasar (con MuJoCo)
 ```
 Leer **SIGUIENTE PASO** (arriba) y seguir el ciclo de `docs/04_como_se_desarrolla.md`. Al terminar cada avance,
 actualizar esta bitácora en el mismo PR.

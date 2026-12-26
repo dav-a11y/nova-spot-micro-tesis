@@ -5,7 +5,7 @@
 
 **En una frase:** un equipo de robots con patas (4, 6 y 8 patas) en el que **cada pata es un agente que aprende a
 caminar**, cada robot **navega solo** por mapas con puertas y escalones, y un **coordinador** les reparte los
-destinos.
+destinos. Lo central: **varios robots navegando juntos en terreno irregular**.
 
 ---
 
@@ -24,8 +24,8 @@ destinos que se les asignen.
    - obedezca comandos de velocidad y giro dados desde el teclado.
 2. **Percepción y otros cuerpos.** Agregar percepción del terreno a la locomoción y llevar el mismo esquema al
    hexápodo y al octópodo. Evaluar su estabilidad en escalones y ante empujones.
-3. **Navegación y equipo.** Implementar la navegación de cada robot y la coordinación del equipo (MAPPO entre robots
-   y rutas con A*) en 4–5 mapas, y compararla con alternativas: una red central y una sin jerarquía.
+3. **Navegación y equipo.** Implementar la navegación de cada robot y la coordinación de **varios robots a la vez
+   en terreno irregular** (MAPPO entre robots y rutas con A*) en 4–5 mapas, y compararla con alternativas: una red central y una sin jerarquía.
 
 ---
 
@@ -72,7 +72,7 @@ Detalle: [`docs/02_arquitectura_y_redes.md`](docs/02_arquitectura_y_redes.md).
 | Navegación | Jerarquía + cálculo de holgura ("¿cabe y con qué ángulo?") + seguridad alcanzar-evitar | Hoeller et al., Sci. Robotics 2024; He et al., RSS 2024 |
 | Equipo | MAPPO entre robots + A* y asignación | Chen et al., 2025 |
 
-Las 28 fuentes, el análisis por fase y la evaluación de qué tan publicable es el proyecto están en
+Las 28 fuentes, el análisis por fase y el aporte frente al estado del arte están en
 [`docs/01_investigacion_estado_del_arte.md`](docs/01_investigacion_estado_del_arte.md).
 
 ---
@@ -83,12 +83,12 @@ Las 28 fuentes, el análisis por fase y la evaluación de qué tan publicable es
 |---|---|---|---|
 | 0 | Viabilidad técnica: velocidad de MuJoCo en la CPU, rayos de profundidad | ✅ hecha (23-dic) | [`docs/fase0_resultados.md`](docs/fase0_resultados.md) |
 | 1 | Modelos: Nova de 12 articulaciones, sensores, terrenos; interfaz de comando y teclado | ene–feb | Robot de pie y manejable con las marchas nominales |
-| 2 | Locomoción ciega: MAPPO por pata, impedancia, 3 marchas, empujones; teclado | mar–may | **Cuadrúpedo manejable por teclado** + borrador del artículo 1 |
+| 2 | Locomoción ciega: MAPPO por pata, impedancia, 3 marchas, empujones; teclado | mar–may | **Cuadrúpedo manejable por teclado** + informe técnico |
 | 3 | Percepción: maestro → alumno, escalones y saltos | jun–jul | Locomoción con percepción en escalones |
-| 4 | Hexápodo y octópodo: el mismo agente de pata | ago–sep | 3 robots caminando + borrador del artículo 2 |
+| 4 | Hexápodo y octópodo: el mismo agente de pata | ago–sep | 3 robots caminando + informe técnico |
 | 5 | Navegación de un robot: pasillos y puertas | oct | Navegación ≥ 90 % sin choques |
 | 6 | Equipo y coordinador en los 4–5 mapas | nov | 3 robots coordinados |
-| 7 | Experimentos E1–E6, informe y código abierto | dic | Informe final + borrador del artículo 3 |
+| 7 | Experimentos E1–E6, informe y código abierto | dic | Informe final + informe técnico |
 
 Detalle semana a semana, con criterios de "listo" y riesgos:
 [`docs/03_cronograma_entregables.md`](docs/03_cronograma_entregables.md).
@@ -141,7 +141,7 @@ python3 -m pytest 12_Proyecto_Multiagente/codigo/pruebas -q
 ├── README.md                         este documento
 ├── BITACORA.md                       lo hecho con fecha y el siguiente paso
 ├── docs/
-│   ├── 01_investigacion_estado_del_arte.md   28 fuentes, técnica por fase, publicabilidad
+│   ├── 01_investigacion_estado_del_arte.md   28 fuentes, técnica por fase, aporte
 │   ├── 02_arquitectura_y_redes.md            sistemas, sensores, comando, redes y por qué
 │   ├── 03_cronograma_entregables.md          fases, semanas, entregables, criterios y riesgos
 │   ├── 04_como_se_desarrolla.md              herramientas, ciclo de trabajo, orden del código

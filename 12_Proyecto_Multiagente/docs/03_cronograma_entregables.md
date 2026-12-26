@@ -51,7 +51,7 @@ cumplirlo. Las fechas son una propuesta y se ajustan con los resultados de la fa
   - E2.1: política de locomoción del Nova;
   - E2.2: **demostración por teclado** con las 3 marchas, transiciones y giros sobre terreno irregular (video);
   - E2.3: resultados de E1, E3 y E4 con gráficas;
-  - E2.4: **borrador del artículo 1**, *Locomoción multiagente por pata con impedancia aprendida*.
+  - E2.4: **informe técnico de la fase 2** (método, resultados de E1, E3 y E4, gráficas).
 - **Listo cuando:**
   - ≥ 90 % sin caídas en terreno irregular nunca visto, con empujones;
   - error de velocidad < 20 %;
@@ -77,7 +77,7 @@ cumplirlo. Las fechas son una propuesta y se ajustan con los resultados de la fa
 - **Entregables:**
   - E4.1: 3 robots caminando con sus marchas;
   - E4.2: resultados de la comparación;
-  - E4.3: **borrador del artículo 2**, *Agente de pata independiente del cuerpo*.
+  - E4.3: **informe técnico de la fase 4** (el agente de pata en 4, 6 y 8 patas).
 - **Listo cuando:** los 3 robots cumplen el criterio de la fase 2.
 
 ## Fase 5: navegación de un robot (semanas 40–43) · OE3
@@ -114,7 +114,7 @@ cumplirlo. Las fechas son una propuesta y se ajustan con los resultados de la fa
 - **Entregables:**
   - E7.1: informe final;
   - E7.2: repositorio reproducible;
-  - E7.3: **borrador del artículo 3**, *Navegación y coordinación de un equipo heterogéneo de robots con patas*.
+  - E7.3: **informe técnico de las fases 5–6** (navegación y coordinación del equipo en terreno irregular).
 
 ---
 
