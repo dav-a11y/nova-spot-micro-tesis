@@ -6,14 +6,25 @@ empezar otra conversación). Lo más reciente va arriba.
 ---
 
 ## ▶ SIGUIENTE PASO
-**Fase 2: entrenar en serio** (la simulación ya va a ~4 000 pasos/s).
-1. **Entrenamiento largo**, modo residuo, red B, 3 semillas, 20–30 M de pasos cada una (≈ 1,5–2 h por semilla):
-   `entrenar.py --modo residuo --minutos 130 --semilla 1|2|3`. Vigilar el seguimiento del giro, que en la corrida
-   acelerada de 10 min quedó peor que la del 23-dic (el galope ya no cae).
-2. **Ajustar los pesos de la recompensa** si un premio domina, con corridas cortas, anotando cada cambio.
-3. **Después:** comparación de redes A–D con 3 semillas y video de la política por teclado (`--politica`).
+**Fase 2: estabilizar el entrenamiento largo antes de las semillas 2 y 3.**
+1. Cambios en `entrenar.py` (la semilla 1 se desestabiliza al final, ver entrada del 27-dic):
+   - σ mínima de la acción (o bono de entropía pequeño), para que no colapse a ~0,07;
+   - tasa de aprendizaje que baja linealmente hasta 0 y parada temprana por KL (objetivo ~0,02);
+   - guardar también la **mejor** política (menos caídas en el entrenamiento), no solo la última.
+2. Repetir la semilla 1 con esos cambios y luego las semillas 2 y 3 (130 min cada una, **con el PC libre**).
+3. Ajustar los pesos de la recompensa si un premio domina; después, comparación de redes A–D y video por teclado.
 
 ---
+
+## 27-dic-2026: entrenamiento largo, semilla 1
+- `corridas/largo_residuo_B_s1`: 130 min, 15,6 M de pasos (el PC estuvo ocupado con otros programas desde el
+  minuto 20 y la velocidad bajó a ~1 800 pasos/s).
+- **Evaluación:** gateo y trote mucho mejores (error de velocidad 0,038 y 0,058 m/s, 0 % de caídas); **el galope
+  empeora** (20 % de caídas, antes 0 % con 10 min).
+- **Diagnóstico:** la recompensa se estanca desde el minuto 20; la σ de la acción baja sin freno (0,40 → 0,07) y la
+  KL y la fracción recortada suben (hasta 0,26): al final la política se desestabiliza (caídas en entrenamiento
+  6 % en el minuto 80 → 19 % al final). El mejor punto se perdió porque solo se guarda la última política.
+- **Decisión:** no lanzar las semillas 2 y 3 con esta configuración; primero estabilizar (ver SIGUIENTE PASO).
 
 ## 26-dic-2026: simulación en paralelo 4 veces más rápida
 - **Diagnóstico:** un entorno solo da ~1 700 pasos/s, pero el MAPPO con 6 entornos llegaba a ~930 pasos/s. La
