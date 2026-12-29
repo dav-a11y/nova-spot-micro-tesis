@@ -6,15 +6,25 @@ empezar otra conversación). Lo más reciente va arriba.
 ---
 
 ## ▶ SIGUIENTE PASO
-**Fase 2: estabilizar el entrenamiento largo antes de las semillas 2 y 3.**
-1. Cambios en `entrenar.py` (la semilla 1 se desestabiliza al final, ver entrada del 27-dic):
-   - σ mínima de la acción (o bono de entropía pequeño), para que no colapse a ~0,07;
-   - tasa de aprendizaje que baja linealmente hasta 0 y parada temprana por KL (objetivo ~0,02);
-   - guardar también la **mejor** política (menos caídas en el entrenamiento), no solo la última.
-2. Repetir la semilla 1 con esos cambios y luego las semillas 2 y 3 (130 min cada una, **con el PC libre**).
-3. Ajustar los pesos de la recompensa si un premio domina; después, comparación de redes A–D y video por teclado.
+**En curso (29-dic, 06:59 → ~13:45): semillas 1, 2 y 3 con el entrenamiento estabilizado.**
+- Cola: `codigo/mappo/cola_semillas.sh estable_B 130 12 5 1 2 3` → `corridas/estable_B_s{1,2,3}/`, con
+  `evaluacion_politica.txt` y `evaluacion_politica_mejor.txt` en cada una; avance en `corridas/cola.log`.
+- Al terminar: tabla media ± desviación de las 3 semillas en `corridas/RESULTADOS.md` (última y mejor política),
+  comparada con la semilla 1 del 27-dic. Si el galope sigue cayendo, ajustar la recompensa con corridas cortas.
+- Después: comparación de redes A–D con 3 semillas y video de la política por teclado (`--politica`).
 
 ---
+
+## 29-dic-2026: entrenamiento estabilizado y cola de 3 semillas
+- `entrenar.py`:
+  - σ mínima de la acción, `--std-min 0.1`;
+  - tasa de aprendizaje que baja lineal hasta el 10 %, `--lr-final 0.1`;
+  - parada temprana de las épocas si la KL pasa de 1,5 × 0,02 (`--kl-objetivo`);
+  - guarda también `politica_mejor.pt` (mayor retorno medio de los últimos 100 episodios);
+  - registra `lr_factor` y `minilotes_hechos`.
+- Configuración para aprovechar todo el PC: **12 procesos × 5 entornos ≈ 4 600 pasos/s** (11×4: 4 160; 12×4:
+  4 285). La GPU no se usa: el PyTorch instalado es solo para CPU y no se descarga nada.
+- `cola_semillas.sh`: entrena varias semillas seguidas y evalúa cada una.
 
 ## 27-dic-2026: entrenamiento largo, semilla 1
 - `corridas/largo_residuo_B_s1`: 130 min, 15,6 M de pasos (el PC estuvo ocupado con otros programas desde el

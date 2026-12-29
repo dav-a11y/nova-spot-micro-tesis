@@ -9,6 +9,9 @@
   · Actor y crítico con optimizadores y recortes de gradiente SEPARADOS: el error del crítico no le quita gradiente
     al actor. Valor normalizado (media y desviación móviles de los retornos).
   · Al truncar por tiempo se suma γ·V(s_final): "se acabó el tiempo" no se confunde con "se cayó".
+  · Estabilidad (27-dic, la semilla 1 se desestabilizó al final): σ mínima de la acción (--std-min), tasa de
+    aprendizaje que baja lineal hasta --lr-final, parada temprana de las épocas si la KL pasa de 1,5 × --kl-objetivo,
+    y se guarda también la **mejor** política (politica_mejor.pt, mayor retorno medio de los últimos 100 episodios).
   · Registro por iteración (progreso.csv): recompensa por paso, duración de episodios, KL del actor, pérdidas,
     desviación de la acción, pasos/s. Si la KL queda < 1e-6 o la duración de los episodios baja, algo está mal.
 
@@ -53,6 +56,12 @@ def main():
     ap.add_argument("--gamma", type=float, default=0.99)
     ap.add_argument("--lam", type=float, default=0.95)
     ap.add_argument("--entropia", type=float, default=0.0)
+    ap.add_argument("--std-min", type=float, default=0.1,
+                    help="σ mínima de la acción (la semilla 1 del 27-dic colapsó a 0,07 y se desestabilizó)")
+    ap.add_argument("--kl-objetivo", type=float, default=0.02,
+                    help="se cortan las épocas de la iteración si la KL pasa de 1,5 × este valor (0 = sin corte)")
+    ap.add_argument("--lr-final", type=float, default=0.1,
+                    help="fracción de la tasa de aprendizaje al final (baja lineal según tiempo o pasos)")
     ap.add_argument("--hilos-actualizacion", type=int, default=3,
                     help="hilos de PyTorch al actualizar (los procesos de simulación están quietos en ese momento)")
     ap.add_argument("--continuar", type=Path)
@@ -80,15 +89,28 @@ def main():
                                                        "dim_obs_pata": DO, "dim_obs_global": DG}, indent=1))
     registro = (a.salida / "progreso.csv").open("a", newline="")
     campos = ["iter", "pasos", "minutos", "r_paso", "largo_ep", "retorno_ep", "caidas_pct", "kl", "clipfrac",
-              "perdida_v", "std", "pasos_s", "s_recoleccion", "s_actualizacion"]
+              "perdida_v", "std", "lr_factor", "minilotes_hechos", "pasos_s", "s_recoleccion", "s_actualizacion"]
     w = csv.DictWriter(registro, fieldnames=campos)
     if registro.tell() == 0:
         w.writeheader()
     t0 = time.time()
     eps_recientes = []
     T = a.pasos_iter
+    def guardar(nombre: str, **extra):
+        torch.save(dict(actor=actor.state_dict(), critico=critico.state_dict(), norm_p=norm_p.estado(),
+                        norm_g=norm_g.estado(), norm_v=norm_v.estado(), pasos=pasos_tot, iter=it,
+                        candidata=a.candidata, modo=a.modo, **extra), a.salida / nombre)
+
+    log_std_min = float(np.log(a.std_min))
+    pasos_ini = pasos_tot
+    mejor = -np.inf
     while time.time() - t0 < a.minutos * 60 and pasos_tot < a.pasos_max:
         t_it = time.time()
+        avance = min(1.0, max((t_it - t0) / (a.minutos * 60), (pasos_tot - pasos_ini) / max(1.0, a.pasos_max - pasos_ini)))
+        factor_lr = 1.0 - (1.0 - a.lr_final) * avance
+        for g_, lr0 in ((opt_a, a.lr_actor), (opt_c, a.lr_critico)):
+            for grupo in g_.param_groups:
+                grupo["lr"] = lr0 * factor_lr
         norm_p.actualizar(op); norm_g.actualizar(og)
         (B_op, B_og, B_a, B_lp, B_r, TE_, TR_, finales, eps, (P_, G_)) = envs.recolectar(
             actor.state_dict(), norm_p.media, norm_p.var, T)
@@ -123,7 +145,10 @@ def main():
         op_n, og_n, ret_n = norm_p(op_f), norm_g(og_f), norm_v(ret_f)
         idx_tot = T * N; tam = idx_tot // a.minilotes
         kls, clips, pvs = [], [], []
+        cortado = False
         for _ in range(a.epocas):
+            if cortado:
+                break
             perm = torch.randperm(idx_tot)
             for m in range(a.minilotes):
                 idx = perm[m * tam:(m + 1) * tam]
@@ -135,6 +160,8 @@ def main():
                 perdida_pi = perdida_pi - a.entropia * dist.entropy().sum(-1).mean()
                 opt_a.zero_grad(); perdida_pi.backward()
                 torch.nn.utils.clip_grad_norm_(actor.parameters(), 1.0); opt_a.step()
+                with torch.no_grad():
+                    actor.log_std.clamp_(min=log_std_min)
                 perdida_v = ((critico(og_n[idx]) - ret_n[idx]) ** 2).mean()
                 opt_c.zero_grad(); perdida_v.backward()
                 torch.nn.utils.clip_grad_norm_(critico.parameters(), 1.0); opt_c.step()
@@ -142,6 +169,9 @@ def main():
                     kls.append(((ratio - 1) - ratio.log()).mean().item())
                     clips.append(((ratio - 1).abs() > a.clip).float().mean().item())
                     pvs.append(perdida_v.item())
+                if a.kl_objetivo > 0 and kls[-1] > 1.5 * a.kl_objetivo:   # parada temprana por KL
+                    cortado = True
+                    break
         torch.set_num_threads(1)
         pasos_tot += T * N; it += 1
         recientes = eps_recientes[-50:]
@@ -151,17 +181,20 @@ def main():
                     retorno_ep=round(float(np.mean([e[1] for e in recientes])), 1) if recientes else "",
                     caidas_pct=round(100 * float(np.mean([e[2] != "" for e in recientes])), 1) if recientes else "",
                     kl=f"{np.mean(kls):.2e}", clipfrac=round(float(np.mean(clips)), 3), perdida_v=round(float(np.mean(pvs)), 4),
-                    std=round(actor.log_std.exp().mean().item(), 3), pasos_s=round(T * N / (time.time() - t_it)),
+                    std=round(actor.log_std.exp().mean().item(), 3),
+                    lr_factor=round(factor_lr, 3), minilotes_hechos=len(kls), pasos_s=round(T * N / (time.time() - t_it)),
                     s_recoleccion=round(t_act - t_it, 3), s_actualizacion=round(time.time() - t_act, 3))
         w.writerow(fila); registro.flush()
         if it % 10 == 0:
             print(" ".join(f"{k}={v}" for k, v in fila.items()), flush=True)
-            torch.save(dict(actor=actor.state_dict(), critico=critico.state_dict(), norm_p=norm_p.estado(),
-                            norm_g=norm_g.estado(), norm_v=norm_v.estado(), pasos=pasos_tot, iter=it,
-                            candidata=a.candidata, modo=a.modo), a.salida / "politica.pt")
-    torch.save(dict(actor=actor.state_dict(), critico=critico.state_dict(), norm_p=norm_p.estado(),
-                    norm_g=norm_g.estado(), norm_v=norm_v.estado(), pasos=pasos_tot, iter=it,
-                    candidata=a.candidata, modo=a.modo), a.salida / "politica.pt")
+            guardar("politica.pt")
+            ultimos = eps_recientes[-100:]
+            if len(ultimos) == 100:                   # mejor política: mayor retorno medio (las caídas lo bajan)
+                valor = float(np.mean([e[1] for e in ultimos]))
+                if valor > mejor:
+                    mejor = valor
+                    guardar("politica_mejor.pt", retorno_100=valor)
+    guardar("politica.pt")
     envs.cerrar()
     print(f"fin: {pasos_tot} pasos en {(time.time() - t0) / 60:.1f} min → {a.salida}")
 
