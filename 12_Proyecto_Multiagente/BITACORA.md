@@ -6,12 +6,18 @@ empezar otra conversación). Lo más reciente va arriba.
 ---
 
 ## ▶ SIGUIENTE PASO
-**En curso (29-dic, 06:59 → ~13:45): semillas 1, 2 y 3 con el entrenamiento estabilizado.**
-- Cola: `codigo/mappo/cola_semillas.sh estable_B 130 12 5 1 2 3` → `corridas/estable_B_s{1,2,3}/`, con
-  `evaluacion_politica.txt` y `evaluacion_politica_mejor.txt` en cada una; avance en `corridas/cola.log`.
-- Al terminar: tabla media ± desviación de las 3 semillas en `corridas/RESULTADOS.md` (última y mejor política),
-  comparada con la semilla 1 del 27-dic. Si el galope sigue cayendo, ajustar la recompensa con corridas cortas.
-- Después: comparación de redes A–D con 3 semillas y video de la política por teclado (`--politica`).
+**29-dic (programado hasta las 19:00; el usuario no supervisa después):**
+- Semilla 3 de la red B: relanzada a las 14:05 (la anterior se cortó por un reinicio del PC y se descartó); termina
+  ~16:20. Luego: tabla media ± desviación de las 3 semillas de B en `corridas/RESULTADOS.md`.
+- Comparación de redes A–D (B ya tiene 3 semillas): **130 min por corrida**, igual que B, para que la comparación
+  sea justa (la tasa de aprendizaje baja según la duración). Hoy solo cabe **red A, semilla 1** (~16:20 → ~18:35).
+- **Al volver:** lanzar las 8 corridas que faltan, de noche o con el PC libre (~18 h):
+  `nohup setsid 12_Proyecto_Multiagente/codigo/mappo/cola_redes.sh 130 12 5 "A C D" 1 2 3 &`
+  (salta las corridas ya evaluadas y descarta las que quedaron cortadas).
+- Después: video de la política por teclado (`--politica`).
+- **Pendiente para el paso a robot real (decisión del usuario, 29-dic):** el modelo no limita el torque de los
+  actuadores (sin `forcerange`) y las masas e inercias son estimaciones. Por ahora se deja así; el usuario dará después
+  los parámetros reales de los servos y piezas para ajustarlos y preparar el paso de simulación a robot real.
 
 ---
 
