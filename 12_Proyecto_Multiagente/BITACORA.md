@@ -15,6 +15,13 @@ empezar otra conversación). Lo más reciente va arriba.
 
 ---
 
+## 29-dic-2026: prueba de MJX en la GPU → se sigue en la CPU
+- Por pedido del usuario se reconsideró MJX (descartado el 23-dic). Instalado en un entorno aparte `.venv-mjx`
+  (JAX 0.6.2, MJX 3.9.0); `.venv-mujoco` no se tocó. Prueba: `codigo/fase0/medir_mjx.py`.
+- **Resultado:** en la RTX 3050 de portátil, MJX da como máximo ~6 000 pasos de control/s (solo pies y cuerpo
+  chocan, 1 024 robots) y ~2 000 con terreno irregular, frente a ~15 700 de la CPU. **No compensa: se sigue en la
+  CPU.** Detalle en `docs/fase0_resultados.md`.
+
 ## 29-dic-2026: entrenamiento estabilizado y cola de 3 semillas
 - `entrenar.py`:
   - σ mínima de la acción, `--std-min 0.1`;
