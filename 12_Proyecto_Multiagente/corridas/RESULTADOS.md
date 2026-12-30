@@ -25,7 +25,27 @@ comando fijo y empujones. Los valores son media ± desviación de las 3 semillas
 - **Se reporta la política final.** `politica_mejor` no es mejor: en la semilla 1 cae en el 20 % de los episodios
   de trote. Mide el retorno de entrenamiento, que no coincide exactamente con esta prueba.
 
-## 29-dic-2026: comparación de redes del actor, red A, semilla 1 (en curso)
+## 30-dic-2026: comparación de redes del actor (B con 3 semillas; A, C y D con 2)
+
+Política final, media ± desviación entre semillas. Todas entrenan 130 min con 12 × 5 entornos en modo residuo. C es
+más grande y en ese tiempo solo alcanza ~26 M de pasos; las demás hacen ~35 M.
+
+| Red | Gateo: error vel. / giro | Trote: error vel. / giro | Galope: error vel. / giro | Recompensa/paso galope |
+|---|---|---|---|---|
+| A (256 relu – 128 tanh) | 0,031 ± 0,004 / 0,144 | 0,038 ± 0,017 / 0,135 | 0,117 ± 0,018 / 0,352 | 1,24 |
+| **B** (256 relu – 128 relu – 64 tanh) | **0,022 ± 0,004 / 0,081** | **0,028 ± 0,003 / 0,116** | **0,036 ± 0,002 / 0,213** | **1,80** |
+| C (512 relu – 256 relu – 128 tanh) | 0,042 ± 0,012 / 0,143 | 0,037 ± 0,001 / 0,116 | 0,093 ± 0,029 / 0,366 | 1,41 |
+| D (256 elu – 128 elu – 64 elu) | 0,045 ± 0,018 / 0,114 | 0,062 ± 0,046 / 0,196 | 0,122 ± 0,108 / 0,218 | 1,45 |
+
+- **Ninguna red se cae** (0 % en todas las marchas y semillas). La diferencia está en qué tan bien siguen el comando.
+- **B es la mejor en las 3 marchas** y la más estable entre semillas. En galope su error de velocidad es 3 veces
+  menor que el de A, C y D.
+- A, la red de 2 capas, no alcanza el galope.
+- C, la más grande, aprende más lento por paso de reloj.
+- D, con elu, varía mucho entre semillas: en galope el error fue de 0,046 con una semilla y 0,199 con la otra.
+- **Decisión provisional: red B.** Faltan las semillas 3 de A, C y D para cerrar la tabla con 3 semillas por red.
+
+## 29-dic-2026: comparación de redes del actor, red A, semilla 1
 
 | Red | Capas del actor |
 |---|---|

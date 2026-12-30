@@ -6,6 +6,12 @@ empezar otra conversación). Lo más reciente va arriba.
 ---
 
 ## ▶ SIGUIENTE PASO
+**30-dic, 18:55.** Terminaron A s2, C s2 y D s2, y la cola se detuvo sola a las 18:46.
+- **Resultado: la red B es la mejor en las 3 marchas** (tabla en `corridas/RESULTADOS.md`). Decisión provisional: B.
+- **Próximo:** lanzar las semillas 3 de A, C y D, unas 6,5 h con el cargador conectado:
+  `nohup setsid 12_Proyecto_Multiagente/codigo/mappo/cola_redes.sh 130 12 5 "A C D" 3 &`
+  Luego cerrar la tabla con 3 semillas por red y pasar a terreno irregular con la red elegida.
+
 **30-dic, estado a las 12:16.**
 - Terminadas: C s1 y D s1.
 - Cortadas por apagones del PC y repetidas desde cero: C s1 en el minuto 62 y A s2 en el 79. Causa probable: la
