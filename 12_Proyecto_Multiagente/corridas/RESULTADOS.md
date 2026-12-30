@@ -1,5 +1,51 @@
 # Corridas del MAPPO
 
+## 29-dic-2026: entrenamiento estabilizado, red B, 3 semillas (residuo, 130 min, 12 × 5 entornos, ~35 M de pasos)
+
+Corridas en `corridas/estable_B_s1..3`. La evaluación usa la misma prueba que antes: 5 episodios de 15 s por marcha, con
+comando fijo y empujones. Los valores son media ± desviación de las 3 semillas.
+
+| Política | Gateo: caídas / error vel. / error giro | Trote: caídas / error vel. / error giro | Galope: caídas / error vel. / error giro |
+|---|---|---|---|
+| Semilla 1 del 27-dic, sin estabilizar (15,6 M) | 0 % / 0,038 / 0,122 | 0 % / 0,058 / 0,166 | 20 % / 0,105 / 0,258 |
+| **Estabilizado, política final** | **0 % / 0,022 ± 0,004 / 0,081 ± 0,011** | **0 % / 0,028 ± 0,003 / 0,116 ± 0,004** | **0 % / 0,036 ± 0,002 / 0,213 ± 0,049** |
+| Estabilizado, `politica_mejor` | 0 % / 0,025 ± 0,006 / 0,085 ± 0,003 | 7 ± 12 % / 0,032 ± 0,009 / 0,107 ± 0,028 | 0 % / 0,034 ± 0,007 / 0,221 ± 0,061 |
+
+**Por semilla:**
+
+| Semilla | Gateo: error vel. / giro | Trote: error vel. / giro | Galope: error vel. / giro |
+|---|---|---|---|
+| 1 | 0,025 / 0,092 | 0,030 / 0,112 | 0,033 / 0,173 |
+| 2 | 0,024 / 0,080 | 0,029 / 0,120 | 0,037 / 0,268 |
+| 3 | 0,018 / 0,071 | 0,025 / 0,116 | 0,037 / 0,197 |
+
+- **Ninguna caída en las 3 marchas con las 3 semillas.** El error de velocidad baja a la mitad o menos frente al
+  27-dic, y el galope ya no se cae.
+- Las semillas dan resultados muy parecidos. El giro del galope es lo que más varía, entre 0,17 y 0,27.
+- **Se reporta la política final.** `politica_mejor` no es mejor: en la semilla 1 cae en el 20 % de los episodios
+  de trote. Mide el retorno de entrenamiento, que no coincide exactamente con esta prueba.
+
+## 29-dic-2026: comparación de redes del actor, red A, semilla 1 (en curso)
+
+| Red | Capas del actor |
+|---|---|
+| A | 256 relu – 128 tanh |
+| **B** (propuesta) | 256 relu – 128 relu – 64 tanh |
+| C | 512 relu – 256 relu – 128 tanh |
+| D | 256 elu – 128 elu – 64 elu |
+
+Todas se entrenan igual que B: 130 min, 12 × 5 entornos, residuo.
+
+| Red, semilla 1, política final | Gateo: caídas / error vel. / error giro | Trote: caídas / error vel. / error giro | Galope: caídas / error vel. / error giro |
+|---|---|---|---|
+| B | 0 % / 0,025 / 0,092 | 0 % / 0,030 / 0,112 | 0 % / 0,033 / 0,173 |
+| A | 0 % / 0,028 / 0,163 | 0 % / 0,050 / 0,144 | 0 % / **0,105** / **0,350** |
+
+- **A** (2 capas) tampoco se cae, pero sigue peor el comando. En el galope el error de velocidad es 3 veces el de
+  B y el de giro el doble. Su recompensa por paso al final del entrenamiento es 1,82, frente a 2,13 de B.
+- Faltan las semillas 2 y 3 de A y las 3 semillas de C y D. Se lanzaron el 30-dic a las 05:03 con
+  `cola_redes.sh 130 12 5 "A C D" 1 2 3`.
+
 ## 27-dic-2026: entrenamiento largo, semilla 1 (red B, residuo, 130 min, 15,6 M de pasos)
 
 Solo 15,6 M de pasos en vez de ~32 M: desde el minuto 20 el PC estuvo ocupado con otros programas y la velocidad

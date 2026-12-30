@@ -6,20 +6,31 @@ empezar otra conversación). Lo más reciente va arriba.
 ---
 
 ## ▶ SIGUIENTE PASO
-**29-dic (programado hasta las 19:00; el usuario no supervisa después):**
-- Semilla 3 de la red B: relanzada a las 14:05 (la anterior se cortó por un reinicio del PC y se descartó); termina
-  ~16:20. Luego: tabla media ± desviación de las 3 semillas de B en `corridas/RESULTADOS.md`.
-- Comparación de redes A–D (B ya tiene 3 semillas): **130 min por corrida**, igual que B, para que la comparación
-  sea justa (la tasa de aprendizaje baja según la duración). Hoy solo cabe **red A, semilla 1** (~16:20 → ~18:35).
-- **Al volver:** lanzar las 8 corridas que faltan, de noche o con el PC libre (~18 h):
+**30-dic: corre la comparación de redes A–D.**
+- La cola `cola_redes.sh 130 12 5 "A C D" 1 2 3` arrancó a las 05:03 con 7 corridas de ~2 h 13 min cada una.
+  En orden: C s1, D s1, A s2, C s2, D s2, A s3, C s3, D s3.
+- Debe terminar hacia las 20:40 del 30-dic. El avance queda en `corridas/cola.log`.
+- Si se corta (por un reinicio, por ejemplo), basta volver a lanzar el mismo comando:
   `nohup setsid 12_Proyecto_Multiagente/codigo/mappo/cola_redes.sh 130 12 5 "A C D" 1 2 3 &`
-  (salta las corridas ya evaluadas y descarta las que quedaron cortadas).
+  La cola salta las corridas ya evaluadas y repite la que quedó cortada.
+- Al terminar:
+  - tabla media ± desviación de A, B, C y D en `corridas/RESULTADOS.md`;
+  - elegir la red.
 - Después: video de la política por teclado (`--politica`).
 - **Pendiente para el paso a robot real (decisión del usuario, 29-dic):** el modelo no limita el torque de los
   actuadores (sin `forcerange`) y las masas e inercias son estimaciones. Por ahora se deja así; el usuario dará después
   los parámetros reales de los servos y piezas para ajustarlos y preparar el paso de simulación a robot real.
 
 ---
+
+## 29-dic-2026: 3 semillas de la red B y red A semilla 1
+- La semilla 3 de B se cortó por un reinicio del PC. Se descartó y se repitió completa.
+- **Red B, 3 semillas (~35 M de pasos cada una):** 0 % de caídas en gateo, trote y galope con las 3 semillas.
+  - Error de velocidad: 0,022 ± 0,004 en gateo, 0,028 ± 0,003 en trote y 0,036 ± 0,002 m/s en galope.
+  - Frente a la semilla sin estabilizar del 27-dic, el error baja a la mitad o menos y el galope ya no se cae.
+- Se reporta la política final: `politica_mejor` cae en el 20 % del trote en la semilla 1.
+- **Red A, semilla 1:** no se cae, pero sigue peor el comando. En galope, el error de velocidad es 0,105 m/s (B: 0,033).
+- Tablas en `corridas/RESULTADOS.md`.
 
 ## 29-dic-2026: prueba de MJX en la GPU → se sigue en la CPU
 - Por pedido del usuario se reconsideró MJX (descartado el 23-dic). Instalado en un entorno aparte `.venv-mjx`
