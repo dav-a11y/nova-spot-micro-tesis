@@ -6,6 +6,15 @@ empezar otra conversación). Lo más reciente va arriba.
 ---
 
 ## ▶ SIGUIENTE PASO
+**30-dic, estado a las 12:16.**
+- Terminadas: C s1 y D s1.
+- Cortadas por apagones del PC y repetidas desde cero: C s1 en el minuto 62 y A s2 en el 79. Causa probable: la
+  batería se agotó con el cargador desconectado.
+- Hoy corren A s2, C s2 y D s2. D s2 termina hacia las 18:47 y la cola se detiene sola ahí, porque el usuario no
+  supervisa después de las 19:00.
+- **Faltan A s3, C s3 y D s3.** Se relanzan con el mismo comando (salta lo ya hecho):
+  `nohup setsid 12_Proyecto_Multiagente/codigo/mappo/cola_redes.sh 130 12 5 "A C D" 3 &`
+
 **30-dic: corre la comparación de redes A–D.**
 - La cola `cola_redes.sh 130 12 5 "A C D" 1 2 3` arrancó a las 05:03 con 7 corridas de ~2 h 13 min cada una.
   En orden: C s1, D s1, A s2, C s2, D s2, A s3, C s3, D s3.
