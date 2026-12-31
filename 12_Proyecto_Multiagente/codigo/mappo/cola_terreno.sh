@@ -14,7 +14,7 @@ for s in "$@"; do
   D=12_Proyecto_Multiagente/corridas/terreno_B_s$s
   if [ -f "$D/evaluacion_6cm.txt" ]; then continue; fi
   if [ -n "$limite" ] && [ $(( $(date +%s) + (${minutos%.*} + 6) * 60 )) -gt $(date -d "$limite" +%s) ]; then
-    echo "$(date '+%F %T') terreno semilla $s: no alcanza antes de las $limite; se deja para después" >> "$D/../cola.log"; break
+    echo "$(date '+%F %T') terreno semilla $s: no alcanza antes de las $limite; se deja para después" >> 12_Proyecto_Multiagente/corridas/cola.log; break
   fi
   rm -rf "$D"; mkdir -p "$D"
   echo "$(date '+%F %T') terreno semilla $s: entrenando → $D" >> "$D/../cola.log"

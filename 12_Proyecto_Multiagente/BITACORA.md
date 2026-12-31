@@ -6,6 +6,20 @@ empezar otra conversación). Lo más reciente va arriba.
 ---
 
 ## ▶ SIGUIENTE PASO
+**31-dic, 17:10: terreno semilla 1 TERMINADA. Cumple la meta de la fase 2** (tabla en `corridas/RESULTADOS.md`).
+- Caídas con 6 cm de desnivel: 10 / 0 / 0 % (gateo / trote / galope); con 2 y 4 cm, 0 %. Antes de entrenar en
+  terreno eran 50 / 0 / 80 % con 6 cm.
+- Error de velocidad ≤ 0,057 m/s.
+- **Próximo:**
+  1. Semillas 2 y 3 en terreno (~4,5 h, con el cargador conectado):
+     `nohup setsid 12_Proyecto_Multiagente/codigo/mappo/cola_terreno.sh 130 0.06 12_Proyecto_Multiagente/corridas/estable_B_s3/politica.pt "" 2 3 &`
+  2. Experimentos de la fase 2:
+     - E1: por pata frente a centralizado;
+     - E3: rigidez fija frente a aprendida;
+     - transiciones entre marchas (meta ≥ 90 % sin caer).
+  3. Video por teclado en terreno:
+     `simulacion_teclado.py --politica corridas/terreno_B_s1/politica.pt --terreno 0.04`
+
 **31-dic, 14:42: terreno irregular (fase 2, locomoción ciega).**
 - `nova12.xml` tiene un mapa de alturas de 16 × 16 m con celdas de 5 cm.
   - `Configuracion(terreno_max=…)` genera un relieve nuevo en cada episodio: lomas, baches y rugosidad, con el

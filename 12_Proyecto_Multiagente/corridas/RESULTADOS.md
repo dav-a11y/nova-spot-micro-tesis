@@ -1,5 +1,38 @@
 # Corridas del MAPPO
 
+## 31-dic-2026: entrenamiento en terreno irregular, semilla 1 (red B, parte de `estable_B_s3`, 130 min, +29 M de pasos)
+
+En cada episodio se genera un relieve nuevo, con un desnivel al azar entre 0 y 6 cm; σ inicial 0,2. La evaluación usa
+10 episodios de 15 s por marcha, con empujones, en relieves nunca vistos (semillas 9000+), con un desnivel fijo por
+prueba.
+
+**Caídas (gateo / trote / galope):**
+
+| Desnivel | Marcha nominal | B entrenada en plano | **B entrenada en terreno** |
+|---|---|---|---|
+| plano | 0 / 0 / 100 % | 0 / 0 / 0 % | **0 / 0 / 0 %** |
+| 2 cm | 10 / 10 / 100 % | 0 / 0 / 10 % | **0 / 0 / 0 %** |
+| 4 cm | 0 / 30 / 100 % | 10 / 0 / 50 % | **0 / 0 / 0 %** |
+| 6 cm | 0 / 20 / 100 % | 50 / 0 / 80 % | **10 / 0 / 0 %** |
+
+**Error de velocidad de la red entrenada en terreno (m/s; gateo / trote / galope):**
+
+| Desnivel | Error de velocidad |
+|---|---|
+| plano | 0,019 / 0,020 / 0,034 |
+| 2 cm | 0,018 / 0,023 / 0,037 |
+| 4 cm | 0,021 / 0,028 / 0,045 |
+| 6 cm | 0,027 / 0,034 / 0,057 |
+
+Todos quedan por debajo del 20 % de la velocidad pedida.
+
+- **Cumple la meta de la fase 2:** ≥ 90 % sin caídas en terreno nunca visto, con empujones, y error de velocidad
+  < 20 %.
+- En plano no empeora; el error de velocidad incluso baja un poco.
+- El giro empeora algo, de 0,07–0,2 a 0,10–0,23 rad/s.
+- Al final del entrenamiento: 0 % de caídas y episodios completos (1 000 pasos).
+- Faltan las semillas 2 y 3 para dar media ± desviación.
+
 ## 31-dic-2026: comparación de redes del actor, completa (3 semillas por red)
 
 Política final, media ± desviación de las semillas 1–3. Todas entrenan 130 min con 12 × 5 entornos en modo residuo.
