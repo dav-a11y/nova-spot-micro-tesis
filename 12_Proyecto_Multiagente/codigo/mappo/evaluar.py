@@ -81,14 +81,16 @@ def main():
     ap.add_argument("--nominal", action="store_true")
     ap.add_argument("--episodios", type=int, default=10)
     ap.add_argument("--video", type=Path, help="carpeta donde guardar un video por marcha")
+    ap.add_argument("--terreno", type=float, default=0.0, help="desnivel del terreno irregular (m); 0 = plano")
     a = ap.parse_args()
     if a.nominal:
         politica, modo, nombre = None, "residuo", "marcha nominal"
     else:
         actor, norm, modo = cargar(a.politica)
         politica, nombre = (actor, norm), str(a.politica)
-    env = LocomocionMultiagente(Configuracion(modo_accion=modo, duracion_s=15.0))
-    print(f"Evaluación: {nombre} (modo {modo})")
+    env = LocomocionMultiagente(Configuracion(modo_accion=modo, duracion_s=15.0, terreno_max=a.terreno,
+                                              terreno_modo="fijo"))
+    print(f"Evaluación: {nombre} (modo {modo}" + (f", terreno irregular de {100 * a.terreno:.0f} cm)" if a.terreno else ")"))
     resumen = {}
     for marcha, com in PRUEBAS.items():
         res = [episodio(env, politica, com, 9000 + k) for k in range(a.episodios)]

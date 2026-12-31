@@ -25,8 +25,14 @@ RAYO_MAX = 0.6                              # distancia máxima de un rayo (m); 
 
 
 class Nova12:
-    def __init__(self, dt_control: float = 0.02):
-        self.m = mujoco.MjModel.from_xml_path(str(MODELO))
+    def __init__(self, dt_control: float = 0.02, terreno: bool = False):
+        if terreno:   # choca el mapa de alturas y no el plano; se decide al compilar (la tabla de colisiones se arma ahí)
+            xml = MODELO.read_text()
+            xml = xml.replace('material="piso"/>', 'material="piso" contype="0" conaffinity="0" rgba="0 0 0 0"/>', 1)
+            xml = xml.replace('rgba="0.55 0.6 0.5 0" contype="0" conaffinity="0" group="1"/>', 'rgba="0.55 0.6 0.5 1" group="1"/>', 1)
+            self.m = mujoco.MjModel.from_xml_string(xml)
+        else:
+            self.m = mujoco.MjModel.from_xml_path(str(MODELO))
         self.d = mujoco.MjData(self.m)
         self.sub = max(1, round(dt_control / self.m.opt.timestep))
         self.dt = self.sub * self.m.opt.timestep

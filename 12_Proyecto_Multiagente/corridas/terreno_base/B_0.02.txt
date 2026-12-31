@@ -1,0 +1,4 @@
+Evaluación: 12_Proyecto_Multiagente/corridas/estable_B_s3/politica.pt (modo residuo, terreno irregular de 2 cm)
+  gateo   caídas   0.0 %  error vel 0.022 m/s (pedida 0.12)  error giro 0.078  r/paso 2.087
+  trote   caídas   0.0 %  error vel 0.025 m/s (pedida 0.25)  error giro 0.115  r/paso 2.165
+  galope  caídas  10.0 %  error vel 0.048 m/s (pedida 0.35)  error giro 0.237  r/paso 1.648

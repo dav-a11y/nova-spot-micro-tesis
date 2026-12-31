@@ -1,0 +1,4 @@
+Evaluación: marcha nominal (modo residuo, terreno irregular de 4 cm)
+  gateo   caídas   0.0 %  error vel 0.137 m/s (pedida 0.12)  error giro 0.276  r/paso 1.102
+  trote   caídas  30.0 %  error vel 0.188 m/s (pedida 0.25)  error giro 0.423  r/paso 0.918
+  galope  caídas 100.0 %  error vel 0.421 m/s (pedida 0.35)  error giro 0.425  r/paso 0.842

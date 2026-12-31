@@ -9,7 +9,7 @@
 3. Elegir, **para cada fase, la técnica más adecuada**, con tres criterios:
    - novedad;
    - **reproducibilidad** (código abierto, simulador libre, que corra en una RTX 3050);
-   - **peso publicable**.
+   - **aporte frente al estado del arte**.
 
 > **Nota de rigor:** las fuentes se revisaron por su resumen, su página oficial y su repositorio. Antes de citar cifras
 > concretas en un artículo hay que leer cada trabajo completo. Las marcadas *preprint* no han pasado revisión por pares
@@ -198,9 +198,9 @@ al estado del arte (★ baja, ★★ media, ★★★ alta); **Reproducible** = 
 
 ---
 
-## 5. ¿Qué tan publicable sería? (evaluación honesta)
+## 5. Aporte frente al estado del arte
 
-**Lo que ya existe** (no es novedad por sí solo):
+**Lo que ya existe** (no es aporte por sí solo):
 - MAPPO por pata [2, 3];
 - impedancia aprendida [19];
 - marchas parametrizadas [12];
@@ -208,36 +208,28 @@ al estado del arte (★ baja, ★★ media, ★★★ alta); **Reproducible** = 
 - navegación jerárquica [23, 28];
 - equipos de cuadrúpedos (complementarias).
 
-**Dónde está el aporte** (no se encontró publicado en esta búsqueda):
+**Dónde está el aporte** (no se encontró en esta búsqueda):
 1. **Impedancia variable aprendida dentro de un esquema multiagente por pata:** cada pata decide su propia rigidez.
-2. **Un mismo agente de pata que sirve para cuerpos de 4, 6 y 8 patas.** La política de pata no depende de la forma
-   del cuerpo; es el aporte más fuerte y el más fácil de defender con experimentos.
-3. **Equipo heterogéneo** (robots con distinto número de patas) **con una interfaz de comando común**, coordinado por
-   MAPPO entre robots.
+2. **Varios robots con patas (de distinto número de patas) navegando juntos en terreno irregular,** con una
+   interfaz de comando común y coordinados por MAPPO entre robots.
+3. **Un mismo agente de pata para cuerpos de 4, 6 y 8 patas.** Ojo: hay antecedentes de políticas independientes
+   del cuerpo (políticas modulares compartidas entre extremidades, Huang, Mordatch y Pathak, ICML 2020; MetaMorph,
+   ICLR 2022; Bohlinger et al., CoRL 2024; *por verificar*). El aporte aquí sería la combinación con MAPPO e
+   impedancia por pata; hay que leerlos y delimitarlo antes de la fase 4.
 4. **Comparación sistemática y reproducible** entre multiagente y centralizado, entre impedancia fija y aprendida, y
-   entre jerárquico y de extremo a extremo, todo en código abierto con MuJoCo, entrenable en una GPU de 6 GB.
+   entre jerárquico y de extremo a extremo, todo en código abierto con MuJoCo.
 
-**Estrategia de publicación** (de menor a mayor esfuerzo):
-- **Artículo 1** (fases 0–2, más corto y seguro): *Locomoción multiagente por pata con impedancia variable aprendida y
-  transiciones de marcha*.
-  - Experimentos: E1 (por pata frente a centralizado), E3 (rigidez fija frente a aprendida) y E4 (marchas).
-  - Destino: congreso regional o IEEE LARS/LACAR, o una revista como Robotics (MDPI).
-- **Artículo 2** (fases 3–4): *Un agente de pata independiente del cuerpo para robots de 4, 6 y 8 patas*.
-  - Es el de mayor novedad.
-  - Destino: IEEE RA-L o un congreso como ICRA o IROS, si los resultados son fuertes.
-- **Artículo 3** (fases 5–6): *Navegación jerárquica y coordinación de un equipo heterogéneo de robots con patas*.
-
-**Riesgos para la publicación:**
-- **Solo simulación.** Muchos congresos fuertes piden robot real. Hay que compensarlo con experimentos muy completos
-  (≥ 3 semillas, experimentos comparativos, código abierto) y con validación física (Froude, energía por distancia).
-- **Puede aparecer trabajo parecido.** Antes de escribir cada artículo hay que repetir esta búsqueda.
+**Limitaciones:**
+- **Solo simulación.** Se compensa con experimentos completos (≥ 3 semillas, comparaciones, código abierto) y con
+  validación física (Froude, energía por distancia); probar la locomoción en el Nova real sería lo más valioso.
+- **Puede aparecer trabajo parecido:** repetir esta búsqueda al cerrar cada fase.
 
 ---
 
-## 6. Requisitos de reproducibilidad (para no perder peso publicable)
+## 6. Requisitos de reproducibilidad
 
 - Código abierto y versiones fijadas: MuJoCo, PyTorch y la semilla de cada corrida.
-- Los modelos MJCF de los 3 robots publicados.
+- Los modelos MJCF de los 3 robots, incluidos en el repositorio.
 - ≥ 3 semillas en todo, con media ± desviación e intervalos de confianza.
 - Mapas y terrenos de evaluación fijos, separados del entrenamiento.
 - Métricas estándar:
