@@ -42,7 +42,7 @@ TECLAS = {"Up": "up", "Down": "down", "Left": "left", "Right": "right", "g": "g"
 
 
 class Simulacion:
-    def __init__(self, politica: Path | None = None):
+    def __init__(self, politica: Path | None = None, terreno: float = 0.0):
         self.env = None
         if politica:                                       # la política MAPPO maneja el robot dentro del entorno
             import torch
@@ -50,7 +50,8 @@ class Simulacion:
             from locomocion_multiagente import Configuracion, LocomocionMultiagente
             self.torch = torch
             self.actor, self.norm, modo = cargar(politica)
-            self.env = LocomocionMultiagente(Configuracion(modo_accion=modo, duracion_s=1e9, prob_empujon=0.0))
+            self.env = LocomocionMultiagente(Configuracion(modo_accion=modo, duracion_s=1e9, prob_empujon=0.0,
+                                                           terreno_max=terreno, terreno_modo="fijo"))
             self.obs = self.env.reset(semilla=0)
             self.robot = self.env.robot
         else:
@@ -63,12 +64,15 @@ class Simulacion:
         self.empujon = 0
         self.render = mujoco.Renderer(self.robot.m, ALTO, ANCHO)
         self.cam = mujoco.MjvCamera()
+        self.opcion = mujoco.MjvOption()
+        self.opcion.flags[mujoco.mjtVisFlag.mjVIS_RANGEFINDER] = False      # sin dibujar los rayos de profundidad
         self.cam.distance, self.cam.azimuth, self.cam.elevation = 0.9, 135.0, -20.0
         self.x0 = self.robot.lecturas()["pos"][0]
 
     def reiniciar(self):
         if self.env:
-            self.obs = self.env.reset(semilla=0)
+            self.obs = self.env.reset(semilla=0)                 # semilla fija: siempre el mismo relieve
+            mujoco.mjr_uploadHField(self.robot.m, self.render._mjr_context, self.env.hf)
         else:
             self.robot.reset()
         self.x0 = self.robot.lecturas()["pos"][0]
@@ -96,7 +100,7 @@ class Simulacion:
 
     def imagen(self):
         self.cam.lookat[:] = self.robot.d.xpos[self.robot.base]
-        self.render.update_scene(self.robot.d, camera=self.cam)
+        self.render.update_scene(self.robot.d, camera=self.cam, scene_option=self.opcion)
         return self.render.render()
 
     def texto(self, c):
@@ -108,8 +112,8 @@ class Simulacion:
                 f"{'   ¡CAÍDA! (R reinicia)' if lect['altura'] < 0.10 else ''}")
 
 
-def ventana(politica=None):
-    sim = Simulacion(politica)
+def ventana(politica=None, terreno=0.0):
+    sim = Simulacion(politica, terreno)
     raiz = tk.Tk()
     raiz.title(("MAPPO · " if politica else "Marcha nominal · ") + "Nova 12 · teclado (G/T/W marcha, ↑↓ avanzar/retroceder, ←→ dirección con ↑ o ↓, A/Z altura, espacio empujón)")
     lienzo = tk.Label(raiz); lienzo.pack()
@@ -150,9 +154,9 @@ def ventana(politica=None):
     raiz.mainloop()
 
 
-def guion(texto: str, video: Path | None, politica=None):
+def guion(texto: str, video: Path | None, politica=None, terreno=0.0):
     """Sin ventana: sigue un guion 'tecla(s):segundos,…' (p. ej. 'g:3,up:5,t:1,up+left:6') y opcionalmente graba."""
-    sim = Simulacion(politica)
+    sim = Simulacion(politica, terreno)
     sal = None
     if video:
         sal = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pixel_format", "rgb24",
@@ -179,5 +183,6 @@ if __name__ == "__main__":
     ap.add_argument("--guion", help="ejecutar sin ventana, p. ej. 'g:3,up:5,t:1,up+left:6,w:1,up:5'")
     ap.add_argument("--video", type=Path)
     ap.add_argument("--politica", type=Path, help="politica.pt del MAPPO (sin esto: marcha nominal)")
+    ap.add_argument("--terreno", type=float, default=0.0, help="desnivel del terreno irregular fijo (m), con --politica")
     a = ap.parse_args()
-    guion(a.guion, a.video, a.politica) if a.guion else ventana(a.politica)
+    guion(a.guion, a.video, a.politica, a.terreno) if a.guion else ventana(a.politica, a.terreno)

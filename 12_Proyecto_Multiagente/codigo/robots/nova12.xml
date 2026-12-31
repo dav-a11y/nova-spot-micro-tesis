@@ -22,12 +22,14 @@
     <material name="grey" rgba="0.35 0.35 0.35 1"/>
     <!-- 31-dic-2026: terreno irregular (mapa de alturas de 16 x 16 m, celdas de 5 cm, hasta 10 cm de alto).
          Las alturas las genera locomocion_multiagente.py en cada episodio; con el terreno apagado no choca. -->
+    <texture name="cuadros" type="2d" builtin="checker" rgb1="0.82 0.82 0.82" rgb2="0.62 0.62 0.62" width="300" height="300"/>
+    <material name="piso" texture="cuadros" texrepeat="40 40"/>
     <hfield name="terreno" nrow="321" ncol="321" size="8 8 0.1 0.05"/>
   </asset>
   <worldbody>
     <light pos="0 0 2" dir="0 0 -1"/>
-    <geom name="floor" type="plane" size="20 20 0.05" rgba="0.75 0.75 0.75 1"/>
-    <geom name="terreno" type="hfield" hfield="terreno" rgba="0.55 0.6 0.5 1" contype="0" conaffinity="0" group="1"/>
+    <geom name="floor" type="plane" size="20 20 0.05" material="piso"/>
+    <geom name="terreno" type="hfield" hfield="terreno" rgba="0.55 0.6 0.5 0" contype="0" conaffinity="0" group="1"/>
     <body name="base_link" pos="0 0 0.30">
       <freejoint name="base_free_joint"/>
       <inertial pos="0 0 0" mass="1.20" diaginertia="0.0020025 0.0058525 0.00673"/>
