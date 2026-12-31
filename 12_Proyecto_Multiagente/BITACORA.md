@@ -6,6 +6,12 @@ empezar otra conversación). Lo más reciente va arriba.
 ---
 
 ## ▶ SIGUIENTE PASO
+**31-dic, 14:20: comparación de redes A–D TERMINADA (3 semillas por red). Red elegida: B.**
+- Tabla en `corridas/RESULTADOS.md`. C s3 se cortó por un apagado a las 08:24 y se repitió desde cero.
+- **Siguiente fase:** terreno irregular con la red B y, después, varios robots navegando juntos.
+- Antes de eso, conviene grabar el video de la política por teclado (`--politica`).
+- Siguen pendientes los parámetros reales de servos y masas, que dará el usuario.
+
 **30-dic, 18:55.** Terminaron A s2, C s2 y D s2, y la cola se detuvo sola a las 18:46.
 - **Resultado: la red B es la mejor en las 3 marchas** (tabla en `corridas/RESULTADOS.md`). Decisión provisional: B.
 - **Próximo:** lanzar las semillas 3 de A, C y D, unas 6,5 h con el cargador conectado:

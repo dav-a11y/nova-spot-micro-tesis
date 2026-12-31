@@ -1,5 +1,27 @@
 # Corridas del MAPPO
 
+## 31-dic-2026: comparación de redes del actor, completa (3 semillas por red)
+
+Política final, media ± desviación de las semillas 1–3. Todas entrenan 130 min con 12 × 5 entornos en modo residuo.
+C hace ~26 M de pasos; las demás, ~35 M. Prueba: 5 episodios de 15 s por marcha con empujones.
+
+| Red | Gateo: error vel. / giro | Trote: error vel. / giro | Galope: caídas / error vel. / giro |
+|---|---|---|---|
+| A (256 relu – 128 tanh) | 0,031 ± 0,003 / 0,128 ± 0,034 | 0,032 ± 0,016 / 0,121 ± 0,025 | 0 % / 0,094 ± 0,043 / 0,286 ± 0,114 |
+| **B** (256 relu – 128 relu – 64 tanh) | **0,022 ± 0,004 / 0,081 ± 0,011** | **0,028 ± 0,003** / 0,116 ± 0,004 | **0 % / 0,036 ± 0,002** / 0,213 ± 0,049 |
+| C (512 relu – 256 relu – 128 tanh) | 0,036 ± 0,013 / 0,127 ± 0,042 | 0,033 ± 0,006 / **0,107 ± 0,015** | 0 % / 0,076 ± 0,036 / 0,332 ± 0,101 |
+| D (256 elu – 128 elu – 64 elu) | 0,038 ± 0,018 / 0,125 ± 0,021 | 0,050 ± 0,039 / 0,178 ± 0,059 | 7 ± 12 % / 0,103 ± 0,084 / 0,219 ± 0,037 |
+
+En gateo y trote no hubo caídas con ninguna red.
+
+**Decisión: red B.**
+- **Error de velocidad:** el menor en las 3 marchas. En galope es 2–3 veces menor que el de las otras redes.
+- **Giro:** el menor en gateo y galope. En trote, C es apenas mejor (0,107 frente a 0,116).
+- **Semillas:** es la red más regular. Su desviación de la velocidad en galope es 0,002, frente a 0,036–0,084 en las demás.
+- **A y C** a veces aprenden bien el galope: con la semilla 3 tuvieron errores de 0,046 y 0,042. Pero no siempre.
+- **D** (elu) es la más irregular: en galope tuvo un 20 % de caídas con la semilla 3 y un error de 0,199 con la 1.
+- Ninguna de las otras 3 justifica cambiar la red propuesta.
+
 ## 29-dic-2026: entrenamiento estabilizado, red B, 3 semillas (residuo, 130 min, 12 × 5 entornos, ~35 M de pasos)
 
 Corridas en `corridas/estable_B_s1..3`. La evaluación usa la misma prueba que antes: 5 episodios de 15 s por marcha, con
