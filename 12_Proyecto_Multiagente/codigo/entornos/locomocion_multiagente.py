@@ -13,6 +13,12 @@ Modos de acción (se elige con una corrida corta, ver BITACORA):
   · "residuo": ángulo = marcha nominal fluida + 0,5 rad·a  (la marcha nominal da el ritmo; la red corrige todo);
   · "absoluto": ángulo = postura de pie + rango·a          (la red decide todo desde cero).
 Los comandos y la marcha cambian al azar dentro del episodio, y hay empujones al azar.
+
+Terreno irregular (31-dic-2026, `terreno_max` > 0): en cada episodio se genera un relieve nuevo en el mapa de alturas
+del modelo (lomas suaves + baches + rugosidad), con desnivel máximo `terreno_max` (m); el inicio es plano. Con
+`terreno_modo="uniforme"` el desnivel de cada episodio se sortea entre 0 y `terreno_max` (entrenamiento); con
+"fijo" es siempre `terreno_max` (evaluación). La altura del cuerpo y la de los pies se miden respecto al suelo de
+debajo. La política sigue ciega: solo el crítico ve el terreno (rayos).
 """
 from __future__ import annotations
 
@@ -43,6 +49,8 @@ class Configuracion:
     girar_en_sitio: bool = False          # como un carro: solo se gira avanzando o retrocediendo
     prob_empujon: float = 0.004           # por paso (≈ un empujón cada 5 s)
     fuerza_empujon: tuple = (4.0, 12.0)   # N, durante 0,1 s
+    terreno_max: float = 0.0              # desnivel máximo del terreno irregular (m); 0 = piso plano
+    terreno_modo: str = "uniforme"        # "uniforme": desnivel al azar en [0, max] por episodio; "fijo": siempre max
     # pesos de premios y castigos (docs/05_recompensa.md)
     w_vel: float = 1.0
     w_giro: float = 0.5
@@ -62,12 +70,18 @@ class LocomocionMultiagente:
     def __init__(self, cfg: Configuracion | None = None, semilla: int = 0):
         self.cfg = cfg or Configuracion()
         self.rng = np.random.default_rng(semilla)
-        self.robot = Nova12(dt_control=0.02)
+        self.robot = Nova12(dt_control=0.02, terreno=self.cfg.terreno_max > 0)
         self.dt = self.robot.dt
         self.max_pasos = int(self.cfg.duracion_s / self.dt)
         m = self.robot.m
         self.geom_cuerpo = [g for g in range(m.ngeom) if m.geom_bodyid[g] == self.robot.base]
-        self.geom_piso = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "floor")
+        g_plano = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "floor")
+        g_terreno = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "terreno")
+        self.hf = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_HFIELD, "terreno")
+        self.hf_n = int(m.hfield_nrow[self.hf]); self.hf_r = float(m.hfield_size[self.hf][0])
+        self.hf_z = float(m.hfield_size[self.hf][2])
+        self.alturas = np.zeros((self.hf_n, self.hf_n))
+        self.geom_piso = (g_plano, g_terreno)
         self.sitio_pie = [mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SITE, f"{p}_foot_site")
                           for p in ("front_left", "front_right", "rear_left", "rear_right")]
         jnt = [mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, j) for j in __import__("nova12").ARTICULACIONES]
@@ -89,11 +103,49 @@ class LocomocionMultiagente:
                                     altura=float(self.rng.uniform(0.17, 0.22)), marcha=marcha)
         self.proximo_cambio = self.paso_k + int(self.rng.uniform(*self.cfg.cambio_comando_s) / self.dt)
 
+    # ── terreno irregular ──────────────────────────────────────────────────────────────────────────────────────
+    def _ruido(self, celdas: int) -> np.ndarray:
+        """Ruido suave: valores al azar en una malla gruesa de celdas×celdas, interpolados (coseno) a la fina."""
+        g = self.rng.uniform(-1, 1, (celdas + 1, celdas + 1))
+        x = np.linspace(0, celdas, self.hf_n)
+        i = np.minimum(x.astype(int), celdas - 1); t = (1 - np.cos(np.pi * (x - i))) / 2
+        filas = g[i] * (1 - t)[:, None] + g[i + 1] * t[:, None]
+        return filas[:, i] * (1 - t)[None, :] + filas[:, i + 1] * t[None, :]
+
+    def _generar_terreno(self):
+        cfg = self.cfg
+        desnivel = cfg.terreno_max if cfg.terreno_modo == "fijo" else float(self.rng.uniform(0, cfg.terreno_max))
+        n = self.hf_n
+        h = 0.5 * self._ruido(32) + 0.35 * self._ruido(80) + 0.15 * self.rng.uniform(-1, 1, (n, n))  # 0,5 m, 0,2 m, 5 cm
+        h = (h - h.min()) / max(1e-9, h.max() - h.min()) * desnivel
+        x = np.linspace(-self.hf_r, self.hf_r, n)
+        r = np.hypot(*np.meshgrid(x, x))
+        mezcla = np.clip((r - 0.3) / 0.5, 0, 1)                  # plano en los primeros 30 cm, transición hasta 80 cm
+        h = h.mean() + (h - h.mean()) * mezcla
+        self.alturas = h
+        m = self.robot.m
+        a = m.hfield_adr[self.hf]
+        m.hfield_data[a:a + n * n] = (h / self.hf_z).ravel().astype(np.float32)
+        return float(h.mean())
+
+    def altura_suelo(self, x: float, y: float) -> float:
+        """Altura del terreno (m) en (x, y), interpolación bilineal del mapa de alturas."""
+        if self.cfg.terreno_max <= 0:
+            return 0.0
+        n, R = self.hf_n, self.hf_r
+        c = np.clip((x + R) / (2 * R) * (n - 1), 0, n - 1.001); f = np.clip((y + R) / (2 * R) * (n - 1), 0, n - 1.001)
+        i, j = int(f), int(c); tf, tc = f - i, c - j
+        h = self.alturas
+        return float((h[i, j] * (1 - tc) + h[i, j + 1] * tc) * (1 - tf) + (h[i + 1, j] * (1 - tc) + h[i + 1, j + 1] * tc) * tf)
+
     # ── API ────────────────────────────────────────────────────────────────────────────────────────────────────
     def reset(self, semilla: int | None = None):
         if semilla is not None:
             self.rng = np.random.default_rng(semilla)
         self.robot.reset(ruido=0.02, rng=self.rng)
+        if self.cfg.terreno_max > 0:
+            self.robot.d.qpos[2] += self._generar_terreno()       # el inicio plano queda a la altura media
+            mujoco.mj_forward(self.robot.m, self.robot.d)
         self.gestor = GestorComandos(dt=self.dt)
         self.nominal = MarchaNominal()
         self.paso_k = 0
@@ -107,6 +159,8 @@ class LocomocionMultiagente:
 
     def _observaciones(self):
         lect = self.robot.lecturas()
+        if self.cfg.terreno_max > 0:                              # altura del cuerpo sobre el suelo de debajo
+            lect["altura"] -= self.altura_suelo(lect["pos"][0], lect["pos"][1])
         self.lect = lect
         vec = self.gestor.vector_politica()
         patas = np.stack([self.robot.observacion_pata(
@@ -164,7 +218,8 @@ class LocomocionMultiagente:
             altura=cfg.w_altura * math.exp(-(l["altura"] - c.altura) ** 2 / 0.0004))
         apoyo_deseado = (self.nominal.fases < param["apoyo"]).astype(float)
         premios["marcha"] = cfg.w_marcha * float(np.mean(l["contacto"] == apoyo_deseado))
-        z_pie = np.array([self.robot.d.site_xpos[s][2] for s in self.sitio_pie])
+        z_pie = np.array([self.robot.d.site_xpos[s][2] - self.altura_suelo(*self.robot.d.site_xpos[s][:2])
+                          for s in self.sitio_pie])
         en_vuelo = apoyo_deseado == 0
         premios["paso"] = cfg.w_paso * (float(np.mean(z_pie[en_vuelo] > 0.6 * param["altura_paso_m"])) if en_vuelo.any() else 1.0)
         d = self.robot.d
@@ -185,7 +240,7 @@ class LocomocionMultiagente:
         d = self.robot.d
         for k in range(d.ncon):
             g1, g2 = d.contact[k].geom1, d.contact[k].geom2
-            if (g1 in self.geom_cuerpo and g2 == self.geom_piso) or (g2 in self.geom_cuerpo and g1 == self.geom_piso):
+            if (g1 in self.geom_cuerpo and g2 in self.geom_piso) or (g2 in self.geom_cuerpo and g1 in self.geom_piso):
                 return True, "cuerpo tocando el suelo"
         q = l["q"]
         pegada = (q < self.lim[:, 0] + 0.02) | (q > self.lim[:, 1] - 0.02)

@@ -7,13 +7,14 @@
     R             reiniciar                        Esc       salir
 
 Teclado → GestorComandos (suaviza y recorta por marcha) → controlador → Nova12 (impedancia) → MuJoCo.
-Por ahora el controlador es la MARCHA NOMINAL (sin aprendizaje). Cuando exista la política MAPPO, se cambia con
---politica y el resto queda igual: es la idea de la interfaz de comando común.
+Sin opciones el controlador es la MARCHA NOMINAL (sin aprendizaje). Con --politica (31-dic) maneja la política MAPPO
+entrenada: el teclado da el mismo comando y la red de cada pata corrige la marcha nominal (modo residuo).
 
 La imagen se dibuja con el renderizador de MuJoCo y se muestra en una ventana de Tk (ya instalada); el visor
 interactivo de MuJoCo no se usa porque se colgaba con el controlador gráfico de este PC.
 
 Uso:   .venv-mujoco/bin/python 12_Proyecto_Multiagente/codigo/teclado/simulacion_teclado.py
+       … --politica 12_Proyecto_Multiagente/corridas/estable_B_s3/politica.pt
        … --guion "g:3,up:5,t:1,up+left:6,w:1,up:5" --video h1.mp4   (sin ventana: sigue un guion y graba)
 """
 from __future__ import annotations
@@ -29,7 +30,7 @@ import mujoco
 import numpy as np
 
 CODIGO = Path(__file__).resolve().parents[1]
-for sub in ("comandos", "robots", "marchas"):
+for sub in ("comandos", "robots", "marchas", "entornos", "mappo"):
     sys.path.insert(0, str(CODIGO / sub))
 from interfaz_comando import GestorComandos, froude  # noqa: E402
 from marchas_nominales import MarchaNominal  # noqa: E402
@@ -41,9 +42,20 @@ TECLAS = {"Up": "up", "Down": "down", "Left": "left", "Right": "right", "g": "g"
 
 
 class Simulacion:
-    def __init__(self):
-        self.robot = Nova12(dt_control=0.02)
-        self.gestor = GestorComandos(dt=self.robot.dt)
+    def __init__(self, politica: Path | None = None):
+        self.env = None
+        if politica:                                       # la política MAPPO maneja el robot dentro del entorno
+            import torch
+            from evaluar import cargar
+            from locomocion_multiagente import Configuracion, LocomocionMultiagente
+            self.torch = torch
+            self.actor, self.norm, modo = cargar(politica)
+            self.env = LocomocionMultiagente(Configuracion(modo_accion=modo, duracion_s=1e9, prob_empujon=0.0))
+            self.obs = self.env.reset(semilla=0)
+            self.robot = self.env.robot
+        else:
+            self.robot = Nova12(dt_control=0.02)
+            self.gestor = GestorComandos(dt=self.robot.dt)
         self.marcha_nominal = MarchaNominal()
         self.marcha = "gateo"
         self.altura = 0.20
@@ -54,8 +66,25 @@ class Simulacion:
         self.cam.distance, self.cam.azimuth, self.cam.elevation = 0.9, 135.0, -20.0
         self.x0 = self.robot.lecturas()["pos"][0]
 
+    def reiniciar(self):
+        if self.env:
+            self.obs = self.env.reset(semilla=0)
+        else:
+            self.robot.reset()
+        self.x0 = self.robot.lecturas()["pos"][0]
+
     def paso(self):
         objetivo, self.marcha = comando_desde_teclas(self.pulsadas, self.marcha, self.altura)
+        if self.env:
+            e = self.env
+            e.objetivo, e.proximo_cambio = objetivo, 10 ** 12
+            if self.empujon > 0:
+                e.fuerza, e.empujon, self.empujon = np.array([0.0, 6.0, 0.0]), self.empujon, 0
+            with self.torch.no_grad():
+                acc = self.actor.distribucion(self.norm(self.torch.as_tensor(self.obs["patas"]))).mean.clamp(-1, 1).numpy()
+            self.obs, *_ = e.paso(acc)
+            self.gestor = e.gestor
+            return e.comando
         comando = self.gestor.actualizar(objetivo)
         q = self.marcha_nominal.paso(self.robot.dt, comando, self.gestor.parametros_marcha())
         if self.empujon > 0:
@@ -79,10 +108,10 @@ class Simulacion:
                 f"{'   ¡CAÍDA! (R reinicia)' if lect['altura'] < 0.10 else ''}")
 
 
-def ventana():
-    sim = Simulacion()
+def ventana(politica=None):
+    sim = Simulacion(politica)
     raiz = tk.Tk()
-    raiz.title("Nova 12 · teclado (G/T/W marcha, ↑↓ avanzar/retroceder, ←→ dirección con ↑ o ↓, A/Z altura, espacio empujón)")
+    raiz.title(("MAPPO · " if politica else "Marcha nominal · ") + "Nova 12 · teclado (G/T/W marcha, ↑↓ avanzar/retroceder, ←→ dirección con ↑ o ↓, A/Z altura, espacio empujón)")
     lienzo = tk.Label(raiz); lienzo.pack()
     estado = tk.Label(raiz, font=("DejaVu Sans Mono", 11), anchor="w", justify="left"); estado.pack(fill="x")
     ayuda = tk.Label(raiz, text="G gateo · T trote · W galope · ↑↓ avanzar/retroceder · ←→ dirección (solo con ↑ o ↓) · A/Z altura · "
@@ -94,7 +123,7 @@ def ventana():
         elif k in ("a", "A"): sim.altura = min(0.24, sim.altura + 0.01)
         elif k in ("z", "Z"): sim.altura = max(0.14, sim.altura - 0.01)
         elif k == "space": sim.empujon = 5
-        elif k in ("r", "R"): sim.robot.reset(); sim.x0 = sim.robot.lecturas()["pos"][0]
+        elif k in ("r", "R"): sim.reiniciar()
         elif k == "Escape": raiz.destroy()
 
     def soltar(e):
@@ -121,9 +150,9 @@ def ventana():
     raiz.mainloop()
 
 
-def guion(texto: str, video: Path | None):
+def guion(texto: str, video: Path | None, politica=None):
     """Sin ventana: sigue un guion 'tecla(s):segundos,…' (p. ej. 'g:3,up:5,t:1,up+left:6') y opcionalmente graba."""
-    sim = Simulacion()
+    sim = Simulacion(politica)
     sal = None
     if video:
         sal = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pixel_format", "rgb24",
@@ -149,5 +178,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--guion", help="ejecutar sin ventana, p. ej. 'g:3,up:5,t:1,up+left:6,w:1,up:5'")
     ap.add_argument("--video", type=Path)
+    ap.add_argument("--politica", type=Path, help="politica.pt del MAPPO (sin esto: marcha nominal)")
     a = ap.parse_args()
-    guion(a.guion, a.video) if a.guion else ventana()
+    guion(a.guion, a.video, a.politica) if a.guion else ventana(a.politica)

@@ -6,6 +6,29 @@ empezar otra conversación). Lo más reciente va arriba.
 ---
 
 ## ▶ SIGUIENTE PASO
+**31-dic, 14:42: terreno irregular (fase 2, locomoción ciega).**
+- `nova12.xml` tiene un mapa de alturas de 16 × 16 m con celdas de 5 cm.
+  - `Configuracion(terreno_max=…)` genera un relieve nuevo en cada episodio: lomas, baches y rugosidad, con el
+    inicio plano.
+  - La altura del cuerpo y la de los pies se miden respecto al suelo de debajo.
+  - El choque con el terreno se decide al compilar el modelo (`Nova12(terreno=True)`). Activarlo después no tiene
+    efecto, porque MuJoCo arma la tabla de colisiones al compilar.
+- `evaluar.py --terreno`, `entrenar.py --terreno --std-inicial` y `simulacion_teclado.py --politica` (manejar la
+  política entrenada con el teclado).
+- **Red B entrenada en plano, probada en terreno** (10 episodios, `corridas/terreno_base`):
+  | Desnivel | Caídas: gateo / trote / galope |
+  |---|---|
+  | 2 cm | 0 / 0 / 10 % |
+  | 4 cm | 10 / 0 / 50 % |
+  | 6 cm | 50 / 0 / 80 % |
+
+  La marcha nominal cae en el 100 % de los galopes con cualquier desnivel. **Hace falta entrenar en terreno.**
+- **Corriendo:** `cola_terreno.sh 130 0.06 corridas/estable_B_s3/politica.pt "19:00" 1 2 3`.
+  - Parte de B s3, con desnivel al azar entre 0 y 6 cm y σ = 0,2.
+  - La semilla 1 termina hacia las 16:58. Las semillas 2 y 3 no alcanzan antes de las 19:00 y quedan pendientes
+    (mismo comando).
+- Meta de la fase: ≥ 90 % sin caídas en terreno nunca visto, con empujones.
+
 **31-dic, 14:20: comparación de redes A–D TERMINADA (3 semillas por red). Red elegida: B.**
 - Tabla en `corridas/RESULTADOS.md`. C s3 se cortó por un apagado a las 08:24 y se repitió desde cero.
 - **Siguiente fase:** terreno irregular con la red B y, después, varios robots navegando juntos.

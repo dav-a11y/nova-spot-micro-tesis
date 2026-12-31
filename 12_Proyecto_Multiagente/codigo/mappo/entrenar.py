@@ -64,12 +64,16 @@ def main():
                     help="fracción de la tasa de aprendizaje al final (baja lineal según tiempo o pasos)")
     ap.add_argument("--hilos-actualizacion", type=int, default=3,
                     help="hilos de PyTorch al actualizar (los procesos de simulación están quietos en ese momento)")
-    ap.add_argument("--continuar", type=Path)
+    ap.add_argument("--continuar", type=Path, help="parte de esta politica.pt (actor, crítico y normalizadores)")
+    ap.add_argument("--terreno", type=float, default=0.0,
+                    help="desnivel máximo del terreno irregular (m); cada episodio sortea entre 0 y este valor")
+    ap.add_argument("--std-inicial", type=float, default=0.0,
+                    help="al continuar, fija la σ de la acción en este valor para volver a explorar (0 = la que traía)")
     a = ap.parse_args()
     torch.manual_seed(a.semilla); np.random.seed(a.semilla)
     torch.set_num_threads(1)
     a.salida.mkdir(parents=True, exist_ok=True)
-    cfg = dict(modo_accion=a.modo)
+    cfg = dict(modo_accion=a.modo, terreno_max=a.terreno)
     envs = EntornosParalelos(a.procesos, a.entornos, a.semilla, cfg, CANDIDATAS[a.candidata])
     op, og = (torch.as_tensor(x) for x in envs.obs_inicial())
     N, P, DO = op.shape
@@ -84,6 +88,9 @@ def main():
         actor.load_state_dict(e["actor"]); critico.load_state_dict(e["critico"])
         norm_p.cargar(e["norm_p"]); norm_g.cargar(e["norm_g"]); norm_v.cargar(e["norm_v"])
         pasos_tot, it = e["pasos"], e["iter"]
+        if a.std_inicial > 0:
+            with torch.no_grad():
+                actor.log_std.fill_(float(np.log(a.std_inicial)))
     (a.salida / "config.json").write_text(json.dumps({**vars(a), "salida": str(a.salida),
                                                        "continuar": str(a.continuar) if a.continuar else None,
                                                        "dim_obs_pata": DO, "dim_obs_global": DG}, indent=1))
